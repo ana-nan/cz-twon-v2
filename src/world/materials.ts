@@ -6,7 +6,7 @@ export const worldMaterials: Record<WorldStyle, {
   day: string; night: string; horizon: number; canopies: Canopy[];
 }> = {
   classic: {
-    day: 'plaza-circle-day.png', night: 'plaza-circle-night.png', horizon: 307,
+    day: 'plaza-circle-day.png', night: 'plaza-island-pool-night.jpg', horizon: 307,
     canopies: [
       {x:105,y:55,rx:195,ry:123}, {x:1510,y:50,rx:195,ry:124},
       {x:114,y:245,rx:62,ry:77}, {x:370,y:253,rx:59,ry:77},
@@ -32,7 +32,7 @@ export const worldMaterials: Record<WorldStyle, {
  * The same water mask drives rendering and pointer interaction. No masks are
  * applied to characters, buildings or HUD. The result stays in GPU memory.
  */
-export function createMaterialMap(image: HTMLImageElement, style: WorldStyle) {
+export function createMaterialMap(image: HTMLImageElement | HTMLCanvasElement, style: WorldStyle) {
   const width = 800, height = 450;
   const source = document.createElement('canvas');
   source.width = width; source.height = height;

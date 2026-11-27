@@ -13,7 +13,8 @@ npm run dev -- --port 5173
 
 ## 当前体验
 
-- 全屏纸片下沉广场：四个入口、基础漫游、换装、聊天气泡。
+- 全屏纸片下沉广场：五个入口、基础漫游、换装、聊天气泡。
+- 创智许愿池：活动岛旁的许愿池入口，分类提交活动愿望（可选匿名），愿望墙上按类别 / 状态 / 热度 / 时间筛选，支持 +1 和留言；提交后展示「飞书机器人推送卡片」预览（纯前端模拟，不真发）；种子数据含已点亮愿望（还愿反馈 + 关联活动）示范还愿机制，头部铃铛推送还愿通知。老师管理端暂未实现，数据模型已预留状态 / 部门 / 还愿字段。
 - 心情驿站：心情打卡、参与或取消活动。
 - 匿名开麦：发帖及回复使用统一匿名展示，不显示角色装扮。
 - 小镇公告：前沿信号、活动海报分类。
@@ -29,7 +30,11 @@ npm run dev -- --port 5173
 
 ## 结构
 
-- `src/data/town.ts`：场景坐标、四类入口、装扮和示例动态。
+- `src/data/town.ts`：场景坐标、五类入口、装扮和示例动态。
+- `src/data/wishes.ts`：许愿池类别↔部门配置、愿望类型与种子数据。
+- `src/hooks/useWishes.ts`：愿望增删改、+1、留言与还愿通知（`chuangzhi-wishes-v1`）。
+- `src/components/WishingPoolScene.tsx`：许愿池场景叠层与漂浮愿望泡泡。
+- `src/components/WishDialog.tsx`（愿望墙 + 许愿表单）、`WishDiscussion.tsx`（详情与还愿反馈）、`WishPushCard.tsx`（飞书卡片预览）、`WishNotices.tsx`（头部通知铃铛）、`wish.css`。
 - `src/components/GameScene.tsx`：画面、相机、目的地交互与人物分层。
 - `src/components/PlaceExperience.tsx`：四类入口的不同体验。
 - `src/components/DailyBriefing.tsx`：日报。

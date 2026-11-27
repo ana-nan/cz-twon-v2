@@ -10,6 +10,7 @@ import { guardianPlacements } from '../world/guardian';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { WORLD, asset, scenePlaces, getPlace, type Outfit, type Place } from '../data/town';
 import { AmbientLife } from './AmbientLife';
+import { WishingPoolScene } from './WishingPoolScene';
 import { useNpcLife } from '../hooks/useNpcLife';
 import { usePlayerMovement } from '../hooks/usePlayerMovement';
 import { Character } from './Character';
@@ -43,15 +44,17 @@ export function GameScene({ worldStyle, zoom, night, outfit, disabled, travel, m
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
-  useEffect(() => { if (travel) movement.walkTo(worldStyle === 'pixel' ? pixelLandmarks[travel.place.id] : travel.place.approach); }, [travel, movement.walkTo, worldStyle]);
+  useEffect(() => { if (travel) movement.walkTo(worldStyle === 'pixel' ? pixelLandmarks[travel.place.id as keyof typeof pixelLandmarks] : travel.place.approach); }, [travel, movement.walkTo, worldStyle]);
   useEffect(() => { if (disabled) { setWheelOpen(false); setGuardianOpen(false); } }, [disabled]);
   useEffect(() => () => { if (emoteTimer.current) clearTimeout(emoteTimer.current); }, []);
   useEffect(() => {
     const distance = (place: Place) => {
-      const point = worldStyle === 'pixel' ? pixelLandmarks[place.id] : place.approach;
+      const point = worldStyle === 'pixel' ? pixelLandmarks[place.id as keyof typeof pixelLandmarks] : place.approach;
       return Math.hypot(point.x - movement.position.x, point.y - movement.position.y);
     };
-    const close = [...scenePlaces].sort((a, b) => distance(a) - distance(b))[0];
+    // The wishing pool exists only in the classic plaza; other styles skip it entirely.
+    const spots = worldStyle === 'classic' ? scenePlaces : scenePlaces.filter(place => place.id !== 'wish');
+    const close = [...spots].sort((a, b) => distance(a) - distance(b))[0];
     setNearest(distance(close) < 110 ? close : null);
   }, [movement.position, worldStyle]);
   const pickEmote = (glyph: EmoteName) => {
@@ -84,12 +87,13 @@ export function GameScene({ worldStyle, zoom, night, outfit, disabled, travel, m
           <button type="button" className="destination-hotspot" aria-label="进入活动岛" style={{ left: worldStyle==='pixel'?266:place.position.x, top: worldStyle==='pixel'?270:place.position.y, width: worldStyle==='pixel'?280:place.width, height: worldStyle==='pixel'?180:place.height }} onClick={() => onVisit(place)}><span className="destination-halo"/></button>
         </Fragment>)}
         <button className="destination-hotspot" aria-label="创智圈：打开创智圈" title="看看小镇的新动态" style={{left:235,top:worldStyle==='pixel'?775:730,width:330,height:160}} onClick={()=>onVisit(getPlace('notice'))}><span className="destination-halo"/></button>
-        <button className="venue-ui-card island-ui-card" onClick={()=>onVisit(getPlace('heart'))}><span className="venue-icon">⚑</span><span><strong>活动岛</strong><small>点击进入 · 一起参加活动</small></span><b>›</b></button>
+        <button className="venue-ui-card island-ui-card" onClick={()=>onVisit(getPlace('heart'))}>{worldStyle === 'classic' ? '活动岛' : <><span className="venue-icon">⚑</span><span><strong>活动岛</strong><small>点击进入 · 一起参加活动</small></span><b>›</b></>}</button>
         <CircleNoticeboard onOpen={()=>onVisit(getPlace('notice'))}/>
         <div className="circle-residents" aria-label="围坐交流的小龙">
           {(worldStyle==='pixel'?[{id:'player',x:156,y:674,label:'晴天小龙',anonymous:false},{id:'mushroom',x:292,y:674,label:'蘑菇小龙',anonymous:false},{id:'player',x:304,y:728,label:'匿名龙',anonymous:true}]:[{id:'player',x:146,y:657,label:'晴天小龙',anonymous:false},{id:'mushroom',x:250,y:647,label:'蘑菇小龙',anonymous:false},{id:'player',x:345,y:673,label:'匿名龙',anonymous:true}]).map(person=><button key={person.label} className={'circle-resident '+(person.anonymous?'anonymous-resident':'')} style={{left:person.x,top:person.y,zIndex:person.y}} aria-label={person.label+'：加入创智圈讨论'} onClick={()=>onVisit(getPlace(person.anonymous?'voice':'notice'))}><span className="resident-body">{worldStyle==='pixel'?<PixelDragon outfit={person.id as Outfit}/>:<img src={asset('characters/'+person.id+'.png')} alt="" draggable={false}/>}</span>{person.anonymous&&<span className="anonymous-resident-label">匿名</span>}</button>)}
         </div>
         {worldStyle==='classic'&&<AmbientLife/>}
+        {worldStyle==='classic'&&<WishingPoolScene onVisit={onVisit}/>}
         {worldStyle==='classic' && birthdayVisible && <div className="birthday-installation" role="img" aria-label="9·12 生日布置：大横幅、气球簇、蛋糕、礼物堆与生日祝福板"><img src={asset('seasonal/birthday-912-rich.png')} alt="" draggable={false}/></div>}
         {worldStyle==='classic' && birthdayVisible && townLife.celebrating && <div className="birthday-confetti" aria-hidden="true">{Array.from({ length: 18 }, (_, index) => <i key={index} style={{ left: `${(index * 37) % 100}%`, animationDelay: `${index * .13}s`, background: ['#df97ab','#dfc87f','#91c9d1','#baacdb'][index % 4] }}/>)}</div>}
         {movement.target && <span className="walk-target" style={{ left: movement.target.x, top: movement.target.y }} />}

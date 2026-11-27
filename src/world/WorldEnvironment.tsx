@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef, useState, type RefObject } from 'react';
+import { ClassicPondBank, composeDaylight, pondBankImage } from './classicDaylight';
 import { asset } from '../data/town';
 import type { WorldStyle } from '../data/worldStyle';
 import type { WorldRuntimeInput } from './types';
@@ -53,8 +54,9 @@ export const WorldEnvironment = memo(function WorldEnvironment({ style, night, b
     element.addEventListener('webglcontextrestored', contextRestored);
     document.addEventListener('visibilitychange', resume);
 
-    Promise.all([loadImage(scene.day), loadImage(scene.night)]).then(([dayImage, nightImage]) => {
+    Promise.all([loadImage(scene.day), loadImage(scene.night), style === 'classic' ? loadImage(pondBankImage) : null]).then(([base, nightImage, bank]) => {
       if (!alive) return;
+      const dayImage = bank ? composeDaylight(base, bank) : base;
       const materials = createMaterialMap(dayImage, style);
       runtime.current.isWater = materials.isWater;
       renderer = createMaterialRenderer(element, dayImage, nightImage, materials.pixels, style);
@@ -81,6 +83,7 @@ export const WorldEnvironment = memo(function WorldEnvironment({ style, night, b
     <div className={`world-environment environment-${style} ${night ? 'environment-night' : ''}`} aria-label="创智龙广场">
       {!ready && <>
         <img className="world-still" src={asset(scene.day)} alt="" draggable={false}/>
+        {style === 'classic' && <ClassicPondBank/>}
         <img className="world-still world-still-night" src={asset(scene.night)} alt="" draggable={false}/>
       </>}
       <canvas ref={canvas} className={`world-materials ${ready ? 'is-ready' : ''}`} width={1600} height={900} aria-hidden="true"/>

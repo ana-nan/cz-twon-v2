@@ -1,0 +1,67 @@
+.activity-pool {
+  position: absolute;
+  z-index: 802;
+  translate: -50% -100%;
+  touch-action: manipulation;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 50%;
+}
+/* World-space hit targets stay under the pointer throughout a press. */
+.activity-pool:active:not(:disabled) { transform: none; }
+
+.pool-sign {
+  position: absolute;
+  left: 50%; bottom: -4px;
+  opacity: 0;
+  transform: translateX(-50%) rotate(-3deg);
+  padding: 1px 7px 2px;
+  white-space: nowrap;
+  font: bold 11px/1.35 "Songti SC", serif;
+  letter-spacing: 1px;
+  color: #fff3d5;
+  background: #735438;
+  border: 1px solid #9f8055;
+  border-radius: 3px 2px 4px 2px;
+  box-shadow: 1px 2px 1px #49412b40;
+}
+.activity-pool:hover .pool-sign, .activity-pool:focus-visible .pool-sign { opacity: 1; }
+.activity-pool:focus-visible { outline: 2px solid #fff1b5; outline-offset: 4px; }
+.activity-wish-form { display: grid; gap: 20px; }
+.activity-wish-form label { display: block; font-weight: 650; }
+.activity-wish-form small { color: #73796d; font-weight: 400; }
+.activity-wish-form input, .activity-wish-form textarea {
+  display: block; width: 100%; margin-top: 8px; padding: 12px 14px; border: 1px solid #c8cbbc;
+  border-radius: 8px; background: #fffef8; color: #304c49; font: inherit; font-weight: 400;
+}
+.activity-wish-form button { justify-self: end; }
+.island-wishes { border-bottom: 1px solid #dcdccf; padding: 10px 0; margin-bottom: 14px; }
+.island-wishes summary { cursor: pointer; font-weight: 650; }
+.island-wishes li { margin: 8px 0; overflow-wrap: anywhere; }
+.island-wishes p { margin: 2px 0; }
+
+/* Place the island name at the pavilion lintel, clear of the shoreline. */
+.style-classic .island-ui-card {
+  left: 244px; top: 210px;
+  padding: 2px 10px;
+  border: 1px solid #725836;
+  border-radius: 3px;
+  background: #805b3b;
+  color: #fff0cd;
+  font: 650 13px/1.4 "Songti SC", serif;
+  letter-spacing: 2px;
+  box-shadow: 0 2px 1px #4c3f352e;
+}
+.style-classic.is-night .island-ui-card { background: #594537; color: #ffe1a7; }
+.style-classic.is-day .guardian-art { filter: saturate(.82) contrast(.94); }
+
+.activity-pool::before,.activity-pool::after {
+  content:"";position:absolute;top:44%;left:28%;width:18%;height:12%;
+  border:1.4px solid #fff3cbcc;border-radius:50%;pointer-events:none;
+  animation:shore-wake 3.8s ease-out infinite;
+}
+.activity-pool::after {top:49%;left:52%;animation-delay:-2s;}
+@keyframes shore-wake {0%{opacity:0;transform:scale(.6)}25%{opacity:.9}100%{opacity:0;transform:scale(1.45)}}
+@media(prefers-reduced-motion:reduce){.activity-pool::before,.activity-pool::after{animation:none;opacity:.5;}}

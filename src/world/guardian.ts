@@ -17,8 +17,8 @@ type GuardianPlacement = {
 // Each world has its own shore: the birthday props keep their existing position.
 export const guardianPlacements: Record<WorldStyle, GuardianPlacement> = {
   classic: {
-    anchor: { x: 1340, y: 414 }, size: 228,
-    footprint: { x: 1333, y: 403, rx: 53, ry: 15 },
+    anchor: { x: 1340, y: 414 }, size: 177,
+    footprint: { x: 1335, y: 405, rx: 42, ry: 12 },
     approach: { x: 1280, y: 430 }, image: 'guardian/classic.png',
     eyes: [{ x: 302, y: 425, rx: 30, ry: 53 }, { x: 460, y: 451, rx: 44, ry: 56 }],
     tail: { x: 813, y: 659 }, core: { x: 388, y: 639 },

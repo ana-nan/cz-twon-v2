@@ -1,0 +1,75 @@
+.immersive-app .town-dialog:has(.island-panel) {
+  position: fixed; padding: 0; width: min(720px, calc(100vw - 112px)); max-height: 87dvh;
+  overflow: visible;
+  color: #334c42; background: #fffcf3; border: 1px solid #e6d9ba; border-radius: 19px;
+  box-shadow: 0 16px 55px #192c3c45; scrollbar-color: #b4c3ac #f6f3e7;
+}
+.immersive-app .town-dialog:has(.pool-panel) { width: min(530px, calc(100vw - 28px)); }
+.immersive-app .town-dialog:has(.island-panel) .dialog-heading {
+  flex: none; border-radius: 18px 18px 0 0; padding: 25px 28px 19px; margin: 0; border-bottom: 1px solid #d3dcca;
+  background: url('/assets/landmarks/heart-gazebo.png') right 56px bottom -9px / auto 112px no-repeat, linear-gradient(104deg,#f5f0dc,#dfedce 65%,#bcdac7);
+}
+.immersive-app .town-dialog:has(.pool-panel) .dialog-heading {
+  background: url('/assets/landmarks/paper-boat-pool.png') right 48px bottom 8px / 43% auto no-repeat,linear-gradient(110deg,#f3f3df,#c8e7df);
+}
+.immersive-app .town-dialog:has(.island-panel) .dialog-heading h2 { margin: 4px 0 0; color: #264c3d; font: bold 34px/1.3 'Songti SC',serif; text-shadow:none; }
+.immersive-app .town-dialog:has(.island-panel) .small-eyebrow {color:#506e59; letter-spacing:1.5px;}
+.immersive-app .town-dialog:has(.island-panel) .dialog-heading>.icon-button { top:12px;right:12px;background:#fffdf0db;color:#45604f;border:1px solid #b7c8b1; }
+.immersive-app .town-dialog[open]:has(.island-panel) {display:flex;flex-direction:column;}
+.island-panel {min-height:0;overflow:auto;overscroll-behavior:contain;padding:17px 24px 12px;border-radius:0 0 18px 18px;}
+.island-pond-tab {
+  position:absolute;left:100%;bottom:16px;width:46px;padding:16px 0;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  color:#31574b;background:#e4edda;border:1px solid #aebda6;border-left:0;
+  border-radius:0 14px 14px 0;box-shadow:2px 3px 8px #253d3829;cursor:pointer;
+}
+.island-pond-tab span {writing-mode:vertical-rl;font:700 17px/1.3 'Songti SC',serif;letter-spacing:.15em;}
+.island-pond-tab:hover {background:#d4e6c9;}
+.island-pond-tab:focus-visible {outline:3px solid #376f62;outline-offset:2px;}
+.island-pond-tab:active:not(:disabled) {transform:none;background:#caddc1;}
+.island-toolbar,.island-tabs,.island-action {display:flex;align-items:center;gap:8px;}
+.island-toolbar { justify-content:space-between; }
+.island-tabs { gap:2px; }
+.island-panel button { cursor:pointer; }
+.island-tabs button,.island-empty button,.island-event-copy { border:0;background:transparent;color:#536b5f; }
+.island-tabs button { border-radius:6px;padding:7px 9px;font-size:13px; }
+.island-tabs button[aria-pressed=true] { background:#e1ecd9;color:#234b35;font-weight:700; }
+.island-panel .island-action { background:#356750;color:#fffdf2;border:1px solid #2f5f4a;border-radius:8px;padding:8px 13px;font-weight:650; }
+.island-panel .island-action:disabled { opacity:.5;cursor:default; }
+.island-events,.pool-letters ul {margin:13px 0 0;padding:0;list-style:none;}
+.island-events li {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:center;padding:15px 0;border-top:1px solid #e2dfd1;}
+.island-event-copy {text-align:left;display:grid;gap:5px;padding:0;min-width:0;}
+.island-event-copy strong,.pool-letters strong {font:700 18px/1.45 'Songti SC',serif;color:#294b3a;overflow-wrap:anywhere;}
+.island-event-copy:hover strong {text-decoration:underline;text-underline-offset:3px;}
+.island-event-copy>span {font-size:13px;color:#616b61;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.island-event-copy small {display:flex;align-items:center;gap:5px;font-size:11px;color:#69746a;}
+.island-event-copy img {width:22px;height:22px;object-fit:contain;}
+.island-panel .island-join,.island-mood button {border:1px solid #c2d1bf;border-radius:7px;background:#eff4e7;color:#375942;padding:7px 11px;font-size:13px;}
+.island-join[aria-pressed=true] {background:#faf6e7;color:#735e41;}
+.island-mood {grid-column:1/-1;font-size:12px;color:#536b5e;margin-top:8px;}
+.island-mood summary {cursor:pointer;}
+.island-mood div {display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.island-mood button[aria-pressed=true] {background:#356750;color:white;}
+.island-empty button {font-size:13px;font-weight:700;padding:4px 0;}
+.island-empty {padding:22px 0;line-height:1.7;color:#5b6e60;}
+.pool-panel .activity-wish-form {margin:18px 0;gap:14px;}
+.pool-panel .activity-wish-form button {justify-self:end;}
+.pool-panel .activity-wish-form textarea {resize:vertical;}
+.pool-letters {min-height:160px;}
+.pool-letters li {border-left:3px solid #95bdaf;margin:14px 0;padding:3px 12px;}
+.pool-letters p {overflow-wrap:anywhere;margin:4px 0;white-space:pre-wrap;}
+.pool-letters small {color:#66796d;font-size:12px;}
+.pool-receipt {padding:10px 0;color:#316a52;font-weight:650;}
+.island-compose-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px 0;}
+.island-compose-fields label {display:grid;gap:6px;font-size:13px;color:#465a50;}
+.island-compose-fields label:first-child {grid-column:1/-1;}
+.island-compose-fields input {min-width:0;padding:9px;border:1px solid #c9d3c6;border-radius:6px;background:#fffef7;color:#354e42;}
+.island-meeting {color:#446b58;line-height:1.55;overflow-wrap:anywhere;}
+@media(max-width:500px){
+ .immersive-app .town-dialog:has(.island-panel) {width:calc(100vw - 60px);margin-inline:8px auto;}
+ .island-panel {padding:14px 12px 10px;}
+ .island-pond-tab {width:44px;bottom:12px;padding:12px 0;}
+ .island-tabs button {padding:7px;font-size:12px;}
+ .island-events li {gap:0 6px;}
+ .island-compose-fields {grid-template-columns:1fr;}
+}

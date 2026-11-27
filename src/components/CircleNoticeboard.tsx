@@ -1,7 +1,7 @@
 import './circle-noticeboard.css';
 
 export function CircleNoticeboard({ onOpen }: { onOpen: () => void }) {
-  return <button className="circle-noticeboard" onClick={onOpen} aria-label="创智圈板报：查看讨论与分享">
+  return <button type="button" className="circle-noticeboard" onClick={onOpen} aria-label="创智圈板报：查看讨论与分享">
     <span className="noticeboard-shadow" aria-hidden="true"/>
     <span className="noticeboard-post post-left" aria-hidden="true"/>
     <span className="noticeboard-post post-right" aria-hidden="true"/>

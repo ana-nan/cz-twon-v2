@@ -111,7 +111,7 @@ void main() {
 /** Scene materials have independent time/response; React owns the social UI. */
 export function createMaterialRenderer(
   canvas: HTMLCanvasElement,
-  day: HTMLImageElement,
+  day: HTMLImageElement | HTMLCanvasElement,
   night: HTMLImageElement,
   mask: ImageData,
   style: WorldStyle,

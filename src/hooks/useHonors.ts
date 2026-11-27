@@ -1,8 +1,8 @@
 import { honors } from '../data/honors';
 import { useCallback, useEffect, useRef, useState } from 'react';
-export type HonorEvent = 'arrival' | 'island' | 'read' | 'publish' | 'reply' | 'vote';
+export type HonorEvent = 'arrival' | 'island' | 'read' | 'publish' | 'reply' | 'vote' | 'wish';
 export type HonorProgress = Record<HonorEvent, string[]>;
-const empty: HonorProgress = {arrival:[],island:[],read:[],publish:[],reply:[],vote:[]};
+const empty: HonorProgress = {arrival:[],island:[],read:[],publish:[],reply:[],vote:[],wish:[]};
 export function useHonors() {
   const [progress,setProgress] = useState<HonorProgress>(()=>{
     try {const saved=JSON.parse(localStorage.getItem('town-honors-v1')??'{}');return Object.fromEntries(Object.entries(empty).map(([key,value])=>[key,Array.isArray(saved[key])?saved[key].filter((id:unknown)=>typeof id==='string'):value])) as HonorProgress;} catch {return empty;}

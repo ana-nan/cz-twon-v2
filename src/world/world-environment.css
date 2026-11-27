@@ -7,6 +7,12 @@
   z-index: 0;
   pointer-events: none;
 }
+/* Daylight grade sampled against the original plaza reference. */
+.environment-classic:not(.environment-night),
+.style-preview.classic-day-preview {
+  filter: brightness(1.012) saturate(.84) contrast(.963);
+}
+
 .world-still,
 .world-materials {
   position: absolute;

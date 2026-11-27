@@ -3,6 +3,7 @@ import { guardianPlacements } from '../world/guardian';
 const ellipses = [
  {x:800,y:690,rx:475,ry:175},
  {x:243,y:335,rx:123,ry:26},
+ {x:445,y:331,rx:134,ry:29},
  {x:179,y:686,rx:100,ry:25},
  {x:1360,y:409,rx:108,ry:30},
 ];
@@ -64,7 +65,8 @@ function walkingRoute(start:Point, requested:Point):Point[] {
 
  return {isWalkable,nearestWalkable,walkingRoute};
 }
-export const classicNavigation=createNavigation(ellipses,corridors,[guardianPlacements.classic.footprint]);
+// The basin sits along the front edge of the activity island.
+export const classicNavigation=createNavigation(ellipses,corridors,[guardianPlacements.classic.footprint,{x:446,y:330,rx:80,ry:20}]);
 export const {isWalkable,nearestWalkable,walkingRoute}=classicNavigation;
 export const pixelNavigation=createNavigation([
  {x:875,y:535,rx:380,ry:163},

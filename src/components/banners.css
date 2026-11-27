@@ -1,0 +1,42 @@
+.home-banner { position: relative; overflow: hidden; border-radius: 12px; margin: 3px 0 14px; border: 1px solid #cedbcd; }
+.home-banner-open { display: block; width: 100%; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; }
+.home-banner button:focus-visible { outline: 3px solid #3b7064; outline-offset: -3px; }
+.banner-poster { display: flex; position: relative; isolation: isolate; align-items: center; width: 100%; height: clamp(130px, 14vw, 166px); overflow: hidden; background: #e5efe2; color: #254c42; }
+.banner-poster::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(115deg, #faf4e4 5%, #eff3df 45%, #c8e0d0 78%, #b8d3c3); }
+.banner-copy { position: relative; z-index: 1; display: grid; gap: 7px; width: 61%; padding: 0 clamp(15px, 3.5vw, 46px); text-align: left; }
+.banner-copy strong,.banner-copy small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.banner-copy strong { font: 750 clamp(22px, 2.4vw, 34px)/1.15 'Songti SC','Noto Serif CJK SC',serif; }
+.banner-copy small { font: 500 14px/1.4 system-ui,sans-serif; color: #506857; }
+.banner-poster img { align-self: stretch; width: 39%; height: 100%; object-fit: cover; }
+.banner-poster.illustrated img { object-fit: contain; padding: 5px 36px 3px 0; }
+.banner-turns { position: absolute; bottom: 8px; right: 10px; display: flex; align-items: center; gap: 1px; border-radius: 18px; background: #fffdf2ed; color: #365a4f; font: 600 11px/1 system-ui; }
+.banner-turns button { border: 0; border-radius: 50%; background: transparent; color: inherit; width: 30px; height: 28px; padding: 0; font-size: 19px; cursor: pointer; }
+@media (max-width:600px) { .banner-copy small { font-size: 12px; } .banner-poster.illustrated img { padding-right: 4px; } }
+.banner-admin { color: #354a45; }
+.banner-admin form { display: grid; gap: 13px; }
+.banner-admin label,.banner-admin legend { display: block; font-size: 13px; font-weight: 650; }
+.banner-admin input:not([type=file]),.banner-admin select { display: block; width: 100%; min-width: 0; border: 1px solid #c9ccbd; background: #fffef8; border-radius: 7px; margin-top: 4px; padding: 8px; color: #30423b; font: inherit; }
+.banner-admin fieldset { margin: 0; border: 0; padding: 0; min-width: 0; }
+.banner-admin legend { margin: 0 0 6px; padding: 0; }
+.banner-admin button,.banner-upload { border: 1px solid #cbd1c5; border-radius: 7px; background: #fffdf5; color: #394f49; padding: 6px 10px; cursor: pointer; }
+.banner-admin button:disabled { opacity: .45; }
+.banner-admin button[aria-pressed=true] { border-color: #518674; background: #e6eee1; }
+.banner-admin .banner-primary { background: #345e53; border-color: #345e53; color: white; }
+.banner-covers,.banner-actions,.banner-row-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.banner-upload { position: relative; overflow: hidden; }
+.banner-upload input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.banner-upload:focus-within { outline: 2px solid #528471; }
+.banner-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.banner-admin small { font-size: 12px; color: #58675f; }
+.banner-preview { width: 100%; overflow: hidden; border-radius: 12px; }
+.banner-preview .banner-copy small { font-size: 14px; }
+.banner-actions { justify-content: flex-end; }
+.banner-list { padding: 0; list-style: none; }
+.banner-list-head,.banner-list li { display: flex; align-items: center; gap: 10px; }
+.banner-list-head { justify-content: space-between; }
+.banner-list li { padding: 12px 0; border-top: 1px solid #dbddcd; }
+.banner-list li>img { width: 48px; height: 48px; object-fit: contain; background: #eeedd6; border-radius: 6px; }
+.banner-row-title { flex: 1; min-width: 90px; }
+.banner-row-title button { display: block; padding: 0; border: 0; font-weight: 700; text-align: left; }
+.banner-row-tools button { padding: 4px 7px; }
+@media(max-width:600px) { .banner-fields { grid-template-columns: 1fr; } .banner-list li { flex-wrap: wrap; } }

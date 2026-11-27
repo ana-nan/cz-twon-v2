@@ -12,7 +12,7 @@ export function IdentityMenu({profile,onSave}:{profile:AnonymousIdentity;onSave:
     return ()=>document.removeEventListener('pointerdown',outside);
   },[]);
   return <div className="identity-menu" ref={root} onKeyDown={event=>{if(event.key==='Escape'&&view!=='closed'){event.preventDefault();event.stopPropagation();setView('closed');}}}>
-    <button className="identity-menu-trigger" onClick={()=>setView(view==='closed'?'list':'closed')} aria-expanded={view!=='closed'}><AnonymousAvatar identity={profile}/><span>{profile.name}</span><span aria-hidden="true">⌄</span></button>
+    <button className="identity-menu-trigger" aria-label={'管理身份：' + profile.name} title={'管理身份：' + profile.name} onClick={()=>setView(view==='closed'?'list':'closed')} aria-expanded={view!=='closed'}><AnonymousAvatar identity={profile}/></button>
     {view==='list'&&<div className="identity-account-list">
       <button onClick={()=>setView('public')}><AnonymousAvatar identity={profile}/><span><small>我的身份</small><strong>{profile.name}</strong></span><b>编辑</b></button>
       <button onClick={()=>setView('anonymous')}><AnonymousAvatar identity={anonymous.identity}/><span><small>匿名分身</small><strong>{anonymous.identity.name}</strong></span><b>编辑</b></button>

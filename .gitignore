@@ -7,3 +7,5 @@ archive/
 docs/*preview.png
 .env
 .env.*
+
+.town-data/
