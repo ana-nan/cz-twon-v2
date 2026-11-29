@@ -1,3 +1,4 @@
+import { beijingTime } from './townTime';
 import { asset } from './town';
 
 export const bannerCovers = [
@@ -17,8 +18,6 @@ export const initialBanners: Banner[] = [
   { id: 'reading-notes', title: '文献阅读手记', summary: '一份可复用的笔记模板', image: bannerCovers[2].src, link: 'daily-learning' },
 ].map(banner => ({ ...banner, state: 'published', target: 'post', starts: '', ends: '' }));
 
-// The editor stores datetime-local values as Beijing wall time on every device.
-export const beijingTime = (value: string) => Date.parse(value + '+08:00');
 export function bannerStatus(banner: Banner, now: number) {
   if (banner.state === 'draft') return '草稿';
   if (banner.state === 'withdrawn') return '已撤下';

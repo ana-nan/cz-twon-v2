@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-const PALETTE = ['#35516a', '#e2557b', '#4f929a', '#e6bc71', '#7fae72', '#8b7ec8'];
+const PALETTE = [['深蓝','#35516a'], ['玫红','#e2557b'], ['湖蓝','#4f929a'], ['金黄','#e6bc71'], ['草绿','#7fae72'], ['藤紫','#8b7ec8']];
 const WIDTHS = [4, 9, 16];
 const SIZE = 320;
 
@@ -10,7 +10,7 @@ export function DragonPainter({ saved, onSave, onWear }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
   const last = useRef<{ x: number; y: number } | null>(null);
-  const [color, setColor] = useState(PALETTE[0]);
+  const [color, setColor] = useState(PALETTE[0][1]);
   const [width, setWidth] = useState(WIDTHS[1]);
   const [eraser, setEraser] = useState(false);
   const [inked, setInked] = useState(false);
@@ -54,8 +54,8 @@ export function DragonPainter({ saved, onSave, onWear }: Props) {
       onPointerCancel={() => { drawing.current = false; last.current = null; }}
     />
     <div className="painter-tools">
-      <div className="painter-colors">{PALETTE.map(item => <button key={item} className={`painter-color ${!eraser && color === item ? 'active' : ''}`} style={{ background: item }} aria-label={`换颜色`} onClick={() => { setColor(item); setEraser(false); }} />)}</div>
-      <div className="painter-widths">{WIDTHS.map(item => <button key={item} className={`painter-width ${!eraser && width === item ? 'active' : ''}`} aria-label="换笔粗细" onClick={() => { setWidth(item); setEraser(false); }}><i style={{ width: item + 3, height: item + 3 }} /></button>)}</div>
+      <div className="painter-colors">{PALETTE.map(([label,item]) => <button key={item} className={`painter-color ${!eraser && color === item ? 'active' : ''}`} style={{ background: item }} aria-label={label} aria-pressed={!eraser && color === item} onClick={() => { setColor(item); setEraser(false); }} />)}</div>
+      <div className="painter-widths">{WIDTHS.map(item => <button key={item} className={`painter-width ${!eraser && width === item ? 'active' : ''}`} aria-label={`笔宽 ${item} 像素`} aria-pressed={!eraser && width === item} onClick={() => { setWidth(item); setEraser(false); }}><i style={{ width: item + 3, height: item + 3 }} /></button>)}</div>
       <button className={`painter-eraser ${eraser ? 'active' : ''}`} aria-pressed={eraser} onClick={() => setEraser(value => !value)}>橡皮擦</button>
       <button className="painter-clear" onClick={clear}>重画</button>
     </div>

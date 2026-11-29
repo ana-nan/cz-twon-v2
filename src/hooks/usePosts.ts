@@ -17,6 +17,9 @@ function restorePost(post: Post): Post {
   const sampleTime = Date.now() - minutes * 60000;
   return anonymize({
     ...post,
+    // Update the two original invitations without rewriting user-authored posts.
+    body: seed && ['daily-heart', 'post-3'].includes(post.id) && post.body === seed.body.replace('活动岛', '心情驿站')
+      ? seed.body : post.body,
     owned: post.owned ?? !seed,
     pinnedReplyId: post.pinnedReplyId ?? seed?.pinnedReplyId,
     comments: post.comments.map(reply =>

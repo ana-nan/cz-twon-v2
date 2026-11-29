@@ -1,5 +1,6 @@
+import { beijingTime } from '../data/townTime';
 import { useEffect, useMemo, useState } from 'react';
-import { bannerStatus, beijingTime, initialBanners, type Banner } from '../data/banners';
+import { bannerStatus, initialBanners, type Banner } from '../data/banners';
 
 const key = 'chuangzhi-banners-v1';
 

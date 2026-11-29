@@ -28,7 +28,7 @@ export function PostDiscussion({ post, bookmarked, onBookmark, onReply, onPin, o
       <div className="discussion-author">
         <span className="discussion-identity">{post.category === 'voice' ? <AnonymousAvatar identity={post.anonymousIdentity}/> : <img src={post.customAvatar ?? asset('characters/' + post.avatar + '.png')} alt=""/>}</span>
         <strong>{post.author}</strong><span>{post.time}</span>
-        {onBookmark && <button className="discussion-save" aria-pressed={bookmarked} onClick={onBookmark}>{bookmarked ? '★ 已收藏' : '☆ 收藏'}</button>}
+        {onBookmark && <button className="discussion-save" aria-pressed={bookmarked} onClick={onBookmark}><Icon name="bookmark" size={16}/>{bookmarked ? '已收藏' : '收藏'}</button>}
       </div>
       {post.meeting && <p className="island-meeting"><Icon name="pin" size={16}/> {post.meeting.when} · {post.meeting.where}</p>}
       <p className="discussion-body"><PostText post={post}/></p>

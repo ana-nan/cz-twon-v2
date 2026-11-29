@@ -1,3 +1,4 @@
+import { beijingTime, beijingInputValue } from '../data/townTime';
 import { PostTextEditor } from './PostTextEditor';
 import { MessageText } from './PostText';
 import { emptyMessage, trimmedRuns, type MessageDraft } from '../data/postText';
@@ -9,9 +10,8 @@ import { Icon } from './Icon';
 import './expert-talks.css';
 
 const labels = { live:'互动中', upcoming:'即将开始', ended:'已结束' };
-const date = new Intl.DateTimeFormat('zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
-const timing = (talk:ExpertTalk) => date.format(talk.start)+' — '+date.format(talk.end);
-function localTime(n:number) { const d=new Date(n);return new Date(n-d.getTimezoneOffset()*60000).toISOString().slice(0,16); }
+const date = new Intl.DateTimeFormat('zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Shanghai'});
+const timing = (talk:ExpertTalk) => date.format(talk.start)+' — '+date.format(talk.end)+'（北京时间）';
 
 export function ExpertTalks({name, words}:{name:string; words:string[]}) {
   const {board,now,busy,error,execute,staticView}=useExpertTalks();
@@ -24,7 +24,7 @@ export function ExpertTalks({name, words}:{name:string; words:string[]}) {
   const [replyTo,setReplyTo]=useState('');
   const [reply,setReply]=useState<MessageDraft>(emptyMessage);
   const [sort,setSort]=useState<'recent'|'popular'>('recent');
-  const [draft,setDraft]=useState(()=>({title:'',guest:'',affiliation:'',start:localTime(Date.now()),end:localTime(Date.now()+2*3600000)}));
+  const [draft,setDraft]=useState(()=>({title:'',guest:'',affiliation:'',start:beijingInputValue(Date.now()),end:beijingInputValue(Date.now()+2*3600000)}));
   const talk=board?.talks.find(t=>t.id===selected);
   const guest=board?.talks.find(t=>t.id===board.guestTalk && now<t.end);
   const live=talk && phaseOf(talk,now)==='live';
@@ -44,7 +44,7 @@ export function ExpertTalks({name, words}:{name:string; words:string[]}) {
   }
   async function create(e:FormEvent) {
     e.preventDefault();
-    const data=await execute({...draft,type:'create',start:new Date(draft.start).getTime(),end:new Date(draft.end).getTime()});
+    const data=await execute({...draft,type:'create',start:beijingTime(draft.start),end:beijingTime(draft.end)});
     if(data?.invitation){setInvitation(data.talks[0].guest+' · '+data.talks[0].title+'\n'+data.invitation);setDraft({...draft,title:'',guest:'',affiliation:''});}
   }
   async function ask(e:FormEvent) {
@@ -72,7 +72,7 @@ export function ExpertTalks({name, words}:{name:string; words:string[]}) {
       <form className="expert-form" onSubmit={create}><h4>开设限时话题</h4>
         <label>话题名称<input required maxLength={80} value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})}/></label>
         <div className="expert-pair"><label>来访嘉宾<input required maxLength={30} value={draft.guest} onChange={e=>setDraft({...draft,guest:e.target.value})}/></label><label>单位或研究方向<input required maxLength={80} value={draft.affiliation} onChange={e=>setDraft({...draft,affiliation:e.target.value})}/></label></div>
-        <div className="expert-pair"><label>开始时间<input type="datetime-local" required value={draft.start} onChange={e=>setDraft({...draft,start:e.target.value})}/></label><label>结束时间<input type="datetime-local" required value={draft.end} onChange={e=>setDraft({...draft,end:e.target.value})}/></label></div>
+        <div className="expert-pair"><label>开始时间（北京）<input type="datetime-local" required value={draft.start} onChange={e=>setDraft({...draft,start:e.target.value})}/></label><label>结束时间（北京）<input type="datetime-local" required value={draft.end} onChange={e=>setDraft({...draft,end:e.target.value})}/></label></div>
         <button className="expert-primary" disabled={busy}>创建场次并签发嘉宾邀请码</button></form>
       {invitation && <div className="expert-invite" role="status"><strong>本场嘉宾邀请码</strong><pre>{invitation}</pre><small>将邀请码交给本场嘉宾，到结束时间自动失效。</small></div>}
       {activeTalks.map(t=><div key={t.id} className="expert-manage-row"><strong>{t.title}</strong><button disabled={busy} onClick={async()=>{const d=await execute({type:'invite',talk:t.id});if(d?.invitation)setInvitation(t.guest+' · '+t.title+'\n'+d.invitation);}}>换发邀请码</button></div>)}

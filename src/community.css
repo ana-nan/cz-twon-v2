@@ -259,6 +259,7 @@
 .hot-discussions button:hover span {text-decoration:underline;text-underline-offset:3px;}
 .hot-discussions i {font:italic 600 15px Georgia,serif;color:#947149;}
 .hot-discussions button small {margin-left:auto;}
+.discussion-save {display:inline-flex;align-items:center;gap:5px;}
 .discussion-save,.pin-action {border:0;padding:5px;background:transparent;color:#526c5e;cursor:pointer;}
 .discussion-save,.pin-action {margin-left:auto;font-size:12px;white-space:nowrap;}
 .discussion-save[aria-pressed=true] {color:#865e2f;}

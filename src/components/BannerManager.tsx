@@ -1,5 +1,6 @@
+import { beijingTime } from '../data/townTime';
 import { useRef, useState, type FormEvent } from 'react';
-import { bannerCovers, bannerStatus, beijingTime, isHttps, type Banner } from '../data/banners';
+import { bannerCovers, bannerStatus, isHttps, type Banner } from '../data/banners';
 import type { Post } from '../data/town';
 import { BannerPoster } from './BannerPoster';
 

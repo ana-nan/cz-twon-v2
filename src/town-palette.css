@@ -148,18 +148,18 @@
   border:0;
   border-radius:14px;
 }
-#root .editorial-paper .banner-poster.illustrated::before {
+#root :is(.editorial-paper,.banner-preview) .banner-poster.illustrated::before {
   background:linear-gradient(97deg,#16334b 5%,#193c53 32%,#214956e6 53%,#21495d54 83%),
              url('/assets/plaza-island-pool-day.jpg') center 42% / cover;
 }
-#root .editorial-paper .banner-copy {gap:9px;}
-#root .editorial-paper .banner-copy strong {
+#root :is(.editorial-paper,.banner-preview) .banner-copy {gap:9px;}
+#root :is(.editorial-paper,.banner-preview) .banner-copy strong {
   color:#fff6e5;
   font-size:clamp(23px,3.2vw,42px);
   line-height:1.17;
   letter-spacing:-.025em;
 }
-#root .editorial-paper .illustrated img {padding:5px 8% 0 0;object-position:center bottom;}
+#root :is(.editorial-paper,.banner-preview) .illustrated img {padding:5px 8% 0 0;object-position:center bottom;}
 #root .editorial-paper .banner-turns {background:#12253ce8;backdrop-filter:blur(8px);}
 #root .editorial-paper .editorial-search {
   min-height:42px;
@@ -211,6 +211,7 @@
 #root .editorial-paper .editorial-story h4 {margin:4px 0 7px;font-size:20px;line-height:1.5;color:#f3f6f9;}
 #root .editorial-paper .editorial-story p {font-size:15px;line-height:1.75;color:#cedae5;}
 #root .editorial-paper .editorial-card footer {border:0;margin:14px 0 0;padding:0;}
+#root .discussion-save[aria-pressed=true] svg,
 #root .editorial-paper .editorial-card footer button[aria-pressed=true] svg {fill:currentColor;}
 @media(min-width:820px) {
   #root .editorial-paper .hot-discussions ol {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:8px;}
@@ -226,7 +227,7 @@
   #root .editorial-paper .editorial-story h4 {font-size:18px;}
 }
 @media(max-height:650px) {
-  #root .editorial-paper .banner-copy {gap:2px;}
-  #root .editorial-paper .banner-copy strong {font-size:21px;-webkit-line-clamp:1;}
-  #root .editorial-paper .banner-copy small {-webkit-line-clamp:1;}
+  #root :is(.editorial-paper,.banner-preview) .banner-copy {gap:2px;}
+  #root :is(.editorial-paper,.banner-preview) .banner-copy strong {font-size:21px;-webkit-line-clamp:1;}
+  #root :is(.editorial-paper,.banner-preview) .banner-copy small {-webkit-line-clamp:1;}
 }

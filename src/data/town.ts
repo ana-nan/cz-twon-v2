@@ -51,7 +51,7 @@ export const saveCustomDragon = (dataUrl: string) => {
 };
 export const neighbors: { name: string; outfit: Outfit; position: Point; greeting: string; height: number }[] = [
   { name: '小蓝子', outfit: 'mushroom', position: { x: 662, y: 679 }, greeting: '要来参加今晚的活动岛散步吗？', height: 91 },
-  { name: '阿柚', outfit: 'explorer', position: { x: 952, y: 754 }, greeting: '刚在日报读到一个有趣的小故事～', height: 96 },
+  { name: '阿柚', outfit: 'explorer', position: { x: 952, y: 754 }, greeting: '刚在创智圈读到一个有趣的小故事～', height: 96 },
   { name: '程序龙', outfit: 'campus', position: { x: 1040, y: 680 }, greeting: '公告栏贴了新的创客活动，一起去吧！', height: 90 },
 ];
 export type Reply = { textRuns?: TextRun[]; sticker?: StickerId; createdAt?: number; fromMe?: boolean; avatar?: Outfit; customAvatar?: string; anonymousIdentity?: AnonymousIdentity; id: string; text: string; author: string };
@@ -64,7 +64,7 @@ export const initialPosts: Post[] = [
   { id:'daily-culture', category:'notice', editorialBoard:'culture', title:'周末骑行之后，把沿途的风景留给你', body:'从湖边出发，沿着绿道慢慢骑。不赶路，遇到好看的风景就停下来。我们把路线、集合地点和出行准备整理在这里，欢迎一起补充你喜欢的校园周边路线。记得带水、戴头盔，出发前检查车况。', author:'小镇编辑部', time:'推荐阅读', avatar:'explorer', replies:0, comments:[] },
   { id:'daily-learning', category:'notice', editorialBoard:'learning', title:'一份可以反复使用的文献阅读笔记模板', body:'读论文时，可以先记录四件事：研究问题、关键方法、主要结论，以及还没想明白的问题。最后加一句“这篇文章能怎样帮助我的课题”。不用一开始就写得很完整，先留下自己的理解，再慢慢补充。收藏起来，下次读文献时试试看。', author:'学习互助小组', time:'推荐阅读', avatar:'campus', replies:0, comments:[] },
   { id:'daily-voice', category:'notice', editorialBoard:'voice', title:'本期开麦：你希望校园多一个什么空间？', body:'一个能安静看书的角落，还是一个可以放声排练的小房间？欢迎在评论中提出具体想法。若想匿名表达，可以到广场的匿名开麦区发言。', author:'小镇编辑部', time:'本期话题', avatar:'player', replies:0, comments:[] },
-  { id:'daily-heart', category:'notice', editorialBoard:'heart', title:'给忙碌的一周，留半小时散步时间', body:'想参加小活动的同学，可以到心情驿站发起邀约：写清集合地点、时间和大致时长。两三个人也可以出发，聊聊天，看看湖面，让自己的节奏慢下来。', author:'小镇编辑部', time:'本期推荐', avatar:'mushroom', replies:0, comments:[] },
+  { id:'daily-heart', category:'notice', editorialBoard:'heart', title:'给忙碌的一周，留半小时散步时间', body:'想参加小活动的同学，可以到活动岛发起邀约：写清集合地点、时间和大致时长。两三个人也可以出发，聊聊天，看看湖面，让自己的节奏慢下来。', author:'小镇编辑部', time:'本期推荐', avatar:'mushroom', replies:0, comments:[] },
   { id:'daily-ideas', category:'notice', editorialBoard:'ideas', title:'从一个小问题开始，做一个有用的小作品', body:'找一个身边的小麻烦：资料总找不到、实验记录不整齐，或者活动信息太分散。先做一个能解决问题的最小版本，再邀请同学试用。欢迎在评论区分享你的想法和需要的帮助。', author:'创客互助小组', time:'推荐阅读', avatar:'campus', replies:0, comments:[] },
 
   { id: 'town-life-01', category: 'heart', title: '傍晚有人想一起绕湖走一圈吗', body: '六点二十在驿站旁边等，走半小时就回来。我会带一件浅蓝色外套，找不到的话在这里留个言。', author: '小满', time: '2 分钟前', replies: 2, avatar: 'mushroom', comments: [{ id: 'tl-r1', author: '阿柚', text: '算我一个，可能晚到五分钟。' }, { id: 'tl-r2', author: '小满', text: '好，我们在长椅那儿等你。' }] },
@@ -77,7 +77,7 @@ export const initialPosts: Post[] = [
   { id: 'town-life-08', category: 'bottle', title: '小猫今天又占了那块晒太阳的台阶', body: '本来想坐那里看书，结果它比我先到。最后我坐旁边，它睡了四十分钟，我只看了六页。', author: '奶茶龙', time: '28 分钟前', replies: 0, avatar: 'mushroom', comments: [] },
   { id: 'post-1', category: 'bottle', title: '送你一份今天的晚霞', body: '今天路过湖边，看到一片粉色的晚霞，就突然觉得慢一点也挺好。捞到这只瓶子的你，今天有遇见什么小小的美好吗？', author: '阿柚', time: '5 分钟前', replies: 1, avatar: 'explorer', comments: [{ id: 'r1', text: '今天买到了最后一份喜欢的面包！', author: '程序龙' }] },
   { id: 'post-2', category: 'notice', noticeType: 'poster', title: '周五创客夜，来展示你的小作品', body: '从一张手绘海报到会走路的小机器人，什么作品都欢迎。周五晚上七点，我们在创智龙广场见。', author: '小蓝子', time: '18 分钟前', replies: 0, avatar: 'mushroom', comments: [] },
-  { id: 'post-3', category: 'heart', title: '日落散步，收集今天的小确幸', body: '今晚六点半，在心情驿站集合。沿着湖边走一小段，每个人带来一件今天的小确幸。不用准备，来就好。', author: '奶茶龙', time: '35 分钟前', replies: 0, avatar: 'player', comments: [] },
+  { id: 'post-3', category: 'heart', title: '日落散步，收集今天的小确幸', body: '今晚六点半，在活动岛集合。沿着湖边走一小段，每个人带来一件今天的小确幸。不用准备，来就好。', author: '奶茶龙', time: '35 分钟前', replies: 0, avatar: 'player', comments: [] },
   { id: 'post-4', category: 'notice', noticeType: 'signal', title: '本周灵感速递：让 AI 帮你做个小作品', body: '从一个小想法开始，做一张互动明信片、一个小游戏，或者记录生活的小工具。带着你的发现，来广场交换灵感。', author: '星河', time: '42 分钟前', replies: 0, avatar: 'campus', comments: [] },
   { id: 'post-5', category: 'voice', title: '你的第一个科研坑是什么？', body: '那些踩过的坑，后来都成了故事。想听听大家第一次做项目时发生的小插曲。', author: '墨枝', time: '1 小时前', replies: 24, avatar: 'explorer', comments: [] },
   { id: 'post-6', category: 'heart', title: '给今天的心情选一个颜色', body: '这一周，一起记录心情的颜色。开心、平静、低落都可以，给自己的感受留一点位置。到驿站选一个今天的心情吧。', author: '云云', time: '1 小时前', replies: 0, avatar: 'mushroom', comments: [] },
