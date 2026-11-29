@@ -1,4 +1,5 @@
-export type TalkQuestion = { id:string; author:string; text:string; likes:number; liked?:boolean; answer?:string; featured?:boolean };
+import type { TextRun } from './postText';
+export type TalkQuestion = { textRuns?:TextRun[]; answerRuns?:TextRun[]; id:string; author:string; text:string; likes:number; liked?:boolean; answer?:string; featured?:boolean };
 export type ExpertTalk = { id:string; title:string; guest:string; affiliation:string; start:number; end:number; questions:TalkQuestion[] };
 export type TalkBoard = { talks:ExpertTalk[]; host:boolean; guestTalk:string|null; now:number };
 export const phaseOf = (talk:ExpertTalk, now:number) => now < talk.start ? 'upcoming' : now < talk.end ? 'live' : 'ended';

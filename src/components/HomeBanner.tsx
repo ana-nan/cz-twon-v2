@@ -18,11 +18,11 @@ export function HomeBanner({ banners, onOpen }: { banners: Banner[]; onOpen: (ba
   if (!current) return null;
 
   const turn = (step: number) => setSelected(banners[(index + step + banners.length) % banners.length].id);
-  return <section className="home-banner" aria-label="首页轮播海报"
+  return <section className="home-banner" aria-label="创智圈轮播海报"
     onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
     onFocus={() => setFocus(true)} onBlur={event => setFocus(event.currentTarget.contains(event.relatedTarget))}>
     <button className="home-banner-open" onClick={() => onOpen(current)} aria-label={'查看海报：' + current.title}>
-      <BannerPoster banner={current}/>
+      <BannerPoster key={current.id} banner={current}/>
     </button>
     {banners.length > 1 && <div className="banner-turns">
       <button type="button" aria-label="上一张海报" onClick={() => turn(-1)}>‹</button>

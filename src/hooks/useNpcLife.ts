@@ -46,7 +46,8 @@ function avoidParty(point: Point, active: boolean): Point {
 const makeAgents = (): Agent[] => neighbors.map((person,index) => ({ person: { ...person, position: { ...person.position }, walking: false, left: false, gesture: 'idle' }, route: [], nextMove: .4 + index*1.1, speed: 45 + index*7, bubbleUntil: 0, linger: 3 }));
 
 export function useNpcLife(paused: boolean, birthdayVisible: boolean, player: Point) {
-  const agents = useRef<Agent[]>(makeAgents());
+  const [initialAgents] = useState(makeAgents);
+  const agents = useRef(initialAgents);
   const simulation = useRef(0);
   const options = useRef({ paused, birthdayVisible, player });
   options.current = { paused, birthdayVisible, player };

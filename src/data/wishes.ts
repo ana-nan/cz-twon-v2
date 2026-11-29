@@ -1,3 +1,4 @@
+import type { TextRun } from './postText';
 import type { AnonymousIdentity } from './anonymousIdentity';
 import type { Outfit } from './town';
 
@@ -35,9 +36,10 @@ export const wishStatusMeta: Record<WishStatus, { name: string; note: string }> 
   fulfilled: { name: '已点亮', note: '愿望实现，泡泡点亮啦' },
 };
 
-export type WishComment = { id: string; text: string; author: string; avatar?: Outfit; customAvatar?: string; anonymousIdentity?: AnonymousIdentity; time?: string };
+export type WishComment = { textRuns?: TextRun[]; id: string; text: string; author: string; avatar?: Outfit; customAvatar?: string; anonymousIdentity?: AnonymousIdentity; time?: string };
 export type WishFulfillment = { summary: string; activity: string; when: string; by: string; images?: string[] };
 export type Wish = {
+  textRuns?: TextRun[];
   id: string;
   category: WishCategoryId;
   title: string;

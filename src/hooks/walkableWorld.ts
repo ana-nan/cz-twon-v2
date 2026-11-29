@@ -51,6 +51,7 @@ function clearLine(a:Point,b:Point) {
 }
 function walkingRoute(start:Point, requested:Point):Point[] {
  const end=nearestWalkable(requested);
+ if(clearLine(start,end))return [end];
  const nodes=[start,end,...corridors.flatMap(([a,b])=>[a,b]),...ellipses.map(e=>({x:e.x,y:e.y})),...obstacleCorners.filter(isWalkable)];
  const costs=nodes.map(()=>Infinity),prev=nodes.map(()=>-1),done=new Set<number>();costs[0]=0;
  while(done.size<nodes.length) {

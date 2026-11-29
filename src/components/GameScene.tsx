@@ -7,7 +7,7 @@ import { CircleNoticeboard } from './CircleNoticeboard';
 import { KnowledgeGuardian } from './KnowledgeGuardian';
 import { GuardianSpeech } from './GuardianSpeech';
 import { guardianPlacements } from '../world/guardian';
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type CSSProperties, Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { WORLD, asset, scenePlaces, getPlace, type Outfit, type Place } from '../data/town';
 import { AmbientLife } from './AmbientLife';
 import { WishingPoolScene } from './WishingPoolScene';
@@ -69,7 +69,10 @@ export function GameScene({ worldStyle, zoom, night, outfit, disabled, travel, m
   const guardianNearby = Math.hypot(movement.position.x - guardian.approach.x, movement.position.y - guardian.approach.y) < 125;
   return <section className="scene-shell" aria-label="可漫游的创智龙广场">
     <div className="scene-viewport" ref={viewport}>
-      <div className={`scene-canvas ${movement.position.x > 275 && movement.position.x < 505 && movement.position.y > 330 && movement.position.y < 440 ? 'on-stepping-stones' : ''}`} ref={canvas} style={{ transform: `translate3d(${cameraX}px, ${cameraY}px, 0) scale(${scale})` }} onPointerDown={event => {
+      <div className={`scene-canvas ${movement.position.x > 275 && movement.position.x < 505 && movement.position.y > 330 && movement.position.y < 440 ? 'on-stepping-stones' : ''}`} ref={canvas} style={{
+        '--scene-label-size': Math.max(16, 15 / (scale || 1)) + 'px',
+        transform: `translate3d(${cameraX}px, ${cameraY}px, 0) scale(${scale})`
+      } as CSSProperties} onPointerDown={event => {
         if (disabled || event.button !== 0 || (event.target as HTMLElement).closest('button')) return;
         setWheelOpen(false);
         const rect = canvas.current!.getBoundingClientRect();
@@ -88,7 +91,7 @@ export function GameScene({ worldStyle, zoom, night, outfit, disabled, travel, m
         </Fragment>)}
         <button className="destination-hotspot" aria-label="创智圈：打开创智圈" title="看看小镇的新动态" style={{left:235,top:worldStyle==='pixel'?775:730,width:330,height:160}} onClick={()=>onVisit(getPlace('notice'))}><span className="destination-halo"/></button>
         <button className="venue-ui-card island-ui-card" onClick={()=>onVisit(getPlace('heart'))}>{worldStyle === 'classic' ? '活动岛' : <><span className="venue-icon">⚑</span><span><strong>活动岛</strong><small>点击进入 · 一起参加活动</small></span><b>›</b></>}</button>
-        <CircleNoticeboard onOpen={()=>onVisit(getPlace('notice'))}/>
+        <CircleNoticeboard worldStyle={worldStyle} onOpen={()=>onVisit(getPlace('notice'))}/>
         <div className="circle-residents" aria-label="围坐交流的小龙">
           {(worldStyle==='pixel'?[{id:'player',x:156,y:674,label:'晴天小龙',anonymous:false},{id:'mushroom',x:292,y:674,label:'蘑菇小龙',anonymous:false},{id:'player',x:304,y:728,label:'匿名龙',anonymous:true}]:[{id:'player',x:146,y:657,label:'晴天小龙',anonymous:false},{id:'mushroom',x:250,y:647,label:'蘑菇小龙',anonymous:false},{id:'player',x:345,y:673,label:'匿名龙',anonymous:true}]).map(person=><button key={person.label} className={'circle-resident '+(person.anonymous?'anonymous-resident':'')} style={{left:person.x,top:person.y,zIndex:person.y}} aria-label={person.label+'：加入创智圈讨论'} onClick={()=>onVisit(getPlace(person.anonymous?'voice':'notice'))}><span className="resident-body">{worldStyle==='pixel'?<PixelDragon outfit={person.id as Outfit}/>:<img src={asset('characters/'+person.id+'.png')} alt="" draggable={false}/>}</span>{person.anonymous&&<span className="anonymous-resident-label">匿名</span>}</button>)}
         </div>

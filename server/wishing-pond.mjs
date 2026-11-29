@@ -8,7 +8,7 @@ function required(value, limit) {
   return value.trim();
 }
 
-export function wishingPond(seeds, directory = resolve('.town-data')) {
+export function wishingPond(seeds, directory = resolve('.town-data'), readTextRuns) {
   const file = resolve(directory, 'pond.json');
   function read() {
     if (existsSync(file)) return JSON.parse(readFileSync(file, 'utf8'));
@@ -39,7 +39,7 @@ export function wishingPond(seeds, directory = resolve('.town-data')) {
           let size = 0;
           for await (const chunk of req) {
             size += chunk.length;
-            if (size > 12000) return send(413, {});
+            if (size > 96 * 1024) return send(413, {});
             chunks.push(chunk);
           }
           action = JSON.parse(Buffer.concat(chunks).toString());
@@ -53,7 +53,7 @@ export function wishingPond(seeds, directory = resolve('.town-data')) {
           const author = action.name === '我' ? '小镇旅人·' + guest.slice(0, 4) : required(action.name, 20);
           if (type === 'launch') {
             if (!uuid.test(id) || typeof action.detail !== 'string' || action.detail.length > 500) return send(400, {});
-            if (!boat) boats.unshift({ id, title: required(action.title, 60), detail: action.detail.trim(), author, createdAt: Date.now(), time: '刚刚', category: 'misc', expect: 'anytime', status: 'proposed', plusOnes: 0, comments: [], supporters: [] });
+            if (!boat) boats.unshift({ id, title: required(action.title, 60), detail: action.detail.trim(), textRuns:readTextRuns?.(action.textRuns,action.detail.trim()), author, createdAt: Date.now(), time: '刚刚', category: 'misc', expect: 'anytime', status: 'proposed', plusOnes: 0, comments: [], supporters: [] });
           } else if (!boat) return send(404, {});
           else if (type === 'support' && typeof action.on === 'boolean' && boat.status !== 'fulfilled') {
             const present = boat.supporters.includes(guest);
@@ -62,7 +62,7 @@ export function wishingPond(seeds, directory = resolve('.town-data')) {
               boat.plusOnes += action.on ? 1 : -1;
             }
           } else if (type === 'reply' && uuid.test(action.replyId)) {
-            if (!boat.comments.some(comment => comment.id === action.replyId)) boat.comments.push({ id: action.replyId, text: required(action.text, 400), author });
+            if (!boat.comments.some(comment => comment.id === action.replyId)) boat.comments.push({ id: action.replyId, text: required(action.text, 400), textRuns:readTextRuns?.(action.textRuns,action.text.trim()), author });
           } else return send(400, {});
           save(boats);
         }

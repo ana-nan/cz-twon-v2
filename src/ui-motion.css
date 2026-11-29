@@ -1,0 +1,21 @@
+.portrait-art img, .outfit-card img { transform-origin: 50% 85%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .immersive-app .town-dialog[open],
+  .town-dialog[open]::backdrop { animation: town-fade-in 150ms ease-out; }
+  .immersive-app .town-dialog.daily-drawer[open],
+  .immersive-app .town-dialog.daily-drawer[open]:has(.editorial-paper) {
+    animation: town-sheet-arrive 220ms cubic-bezier(.18,.8,.32,1);
+  }
+  .home-banner-open .banner-poster img { animation: town-fade-in 220ms ease-out; }
+  .pond-sheet-layer .pond-letter { animation: town-letter-open 200ms ease-out; }
+  .poll-option i { transform-origin:left; animation:town-vote-fill 320ms ease-out; }
+  .honor-tabs button, .editorial-card footer button[aria-pressed], .pond-letter .pond-support {
+    transition: color 140ms ease-out, border-color 140ms ease-out, background-color 140ms ease-out;
+  }
+  .honor-collection li { animation: town-fade-in 160ms ease-out; }
+}
+@keyframes town-sheet-arrive { from {opacity:.65;translate:0 10px;} to {opacity:1;translate:0 0;} }
+@keyframes town-letter-open { from {opacity:.6;rotate:-.6deg;} to {opacity:1;rotate:0deg;} }
+@keyframes town-fade-in { from {opacity:0;} to {opacity:1;} }
+@keyframes town-vote-fill { from {scale:0 1;} to {scale:1 1;} }

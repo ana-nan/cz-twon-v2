@@ -1,9 +1,10 @@
+import type { TextRun } from '../data/postText';
 import { useEffect, useRef, useState } from 'react';
 import type { Wish } from '../data/wishes';
 
-type Action = { type: 'launch'; id: string; title: string; detail: string }
+type Action = { type: 'launch'; id: string; title: string; detail: string; textRuns?:TextRun[] }
   | { type: 'support'; id: string; on: boolean }
-  | { type: 'reply'; id: string; replyId: string; text: string };
+  | { type: 'reply'; id: string; replyId: string; text: string; textRuns?:TextRun[] };
 
 const endpoint = import.meta.env.BASE_URL + 'api/wishing-pond';
 

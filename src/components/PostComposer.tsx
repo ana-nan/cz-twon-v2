@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { asset, type ActivityMeeting, type PostCategoryId, type NoticeType, type Poll } from '../data/town';
 import { type AnonymousIdentity } from '../data/anonymousIdentity';
 import { useAnonymousIdentity } from '../hooks/useAnonymousIdentity';
@@ -6,7 +6,7 @@ import { AnonymousAvatar, AnonymousIdentityPicker } from './AnonymousIdentityPic
 
 import { readTextRuns, trimmedRuns, type TextRun } from '../data/postText';
 
-const PostTextEditor = lazy(() => import('./PostTextEditor').then(module => ({ default: module.PostTextEditor })));
+import { PostTextEditor } from './PostTextEditor';
 
 type Draft = {textRuns?:TextRun[];activityName?:string;when?:string;where?:string;body:string;images:string[];withPoll:boolean;options:string[];category:'heart'|'voice'|'notice';noticeType:NoticeType};
 function readDraft(category:PostCategoryId):Draft {
@@ -54,7 +54,7 @@ export function PostComposer({initialCategory='notice',publicName='我',publicAv
     <label>集合时间<input required maxLength={80} value={draft.when ?? ''} onChange={e=>update({when:e.target.value})} placeholder="周六下午两点"/></label>
     <label>集合地点<input required maxLength={80} value={draft.where ?? ''} onChange={e=>update({where:e.target.value})} placeholder="活动岛凉亭"/></label>
   </div>}
-  <Suspense fallback={<p role="status">正在打开编辑器…</p>}><PostTextEditor label={isActivity?'活动说明':'动态内容'} autoFocus={!isActivity} body={body} textRuns={draft.textRuns} onChange={update} placeholder={withPoll?'添加投票问题…':isActivity?'活动怎么玩？需要带什么？（选填）':'分享新鲜事…'}/></Suspense>
+  <PostTextEditor label={isActivity?'活动说明':'动态内容'} autoFocus={!isActivity} body={body} textRuns={draft.textRuns} onChange={update} placeholder={withPoll?'添加投票问题…':isActivity?'活动怎么玩？需要带什么？（选填）':'分享新鲜事…'}/>
   {images.length>0&&<div className={'x-media-preview media-count-'+images.length}>{images.map((src,index)=><div key={src}><img src={src} alt={'待发布图片 '+(index+1)}/><button type="button" aria-label={'移除图片 '+(index+1)} onClick={()=>update({images:images.filter((_,i)=>i!==index)})}>×</button></div>)}</div>}
   {withPoll&&<section className="x-poll-editor" aria-label="投票选项"><header><span>投票</span><button type="button" onClick={()=>update({withPoll:false})}>移除投票</button></header>{options.map((value,index)=><div key={index}><input maxLength={80} aria-label={'投票选项 '+(index+1)} placeholder={'选项 '+(index+1)} value={value} onChange={event=>update({options:options.map((v,i)=>i===index?event.target.value:v)})}/>{options.length>2&&<button type="button" aria-label={'删除选项 '+(index+1)} onClick={()=>update({options:options.filter((_,i)=>i!==index)})}>×</button>}</div>)}{options.length<6&&<button type="button" className="x-add-choice" onClick={()=>update({options:[...options,'']})}>＋ 添加选项</button>}{new Set(choices.filter(Boolean)).size!==choices.filter(Boolean).length&&<small role="alert">请使用不同的选项。</small>}</section>}
   {!isActivity&&<div className="x-compose-options"><label className="x-anonymous-toggle"><input type="checkbox" checked={category==='voice'} onChange={event=>{update({category:event.target.checked?'voice':'notice'});setIdentityOpen(false);}}/><span>匿名发布</span></label></div>}

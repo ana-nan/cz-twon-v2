@@ -1,0 +1,232 @@
+/* Shared materials for the plaza HUD, game windows and their floating tools. */
+:root {
+  --ui-paper:#182b47;
+  --ui-surface:#223956;
+  --ui-tint:#1d324f;
+  --ui-selected:#314f70;
+  --ui-line:#48627f;
+  --ui-ink:#f4f5f3;
+  --ui-muted:#bdccdc;
+  --ui-action:#9ad9f1;
+  --ui-action-hover:#beeafa;
+  --ui-gold:#ffe5af;
+  --ui-input:#142840;
+  --ui-heart:#ffc3be;
+  --ui-heart-bg:#503643;
+  --ui-heart-line:#ac7280;
+  --ui-rim:#738da9;
+  --ui-radius:16px;
+  --ui-title-font:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  --ui-chrome:linear-gradient(150deg,#324e74,#213956 72%,#20344f);
+  --ui-button:linear-gradient(#3e6591,#31547b);
+  --ui-lift:inset 0 1px 0 #ffffff21,0 2px 0 #10233988,0 5px 14px #14283e30;
+}
+.town-app.immersive-app {--hud-panel:var(--ui-chrome);--hud-shadow:var(--ui-lift);}
+.immersive-app :is(.world-status,.header-map-button,.scene-settings-button,.wardrobe-dock,.chat-input,.game-action) {
+  background:var(--ui-chrome);border-color:var(--ui-rim);box-shadow:var(--ui-lift);
+}
+.immersive-app .wardrobe-slot {background:var(--ui-input);border-color:var(--ui-line);}
+.immersive-app .wardrobe-slot:is(:hover,.equipped) {background:var(--ui-selected);border-color:var(--ui-action);}
+.immersive-app .player-portrait {border-color:var(--ui-rim);}
+.immersive-app .emote-wheel button {background:var(--ui-chrome);border-color:var(--ui-rim);}
+
+#root .town-dialog,.editor-popover,.honor-unlock-card {
+  color-scheme:dark;color:var(--ui-ink);background:var(--ui-paper);border:1px solid var(--ui-rim);
+  border-radius:var(--ui-radius);box-shadow:var(--ui-lift),0 16px 54px #0b1d373d;
+  scrollbar-color:var(--ui-line) var(--ui-paper);
+}
+#root .town-dialog::backdrop {background:#10243d52;backdrop-filter:blur(3px);}
+#root .town-dialog .dialog-heading {
+  background:var(--ui-chrome);border-color:var(--ui-line);color:var(--ui-gold);
+  border-radius:var(--ui-radius) var(--ui-radius) 0 0;
+}
+#root .town-dialog .dialog-heading h2,#root .town-dialog :is(.island-event-copy strong,.pond-location h2,.pond-letter h3,.expert-poster h4,.expert-room h4,.honor-caption h3,.banner-copy strong,.island-pond-tab span) {
+  font-family:var(--ui-title-font);font-weight:700;letter-spacing:.01em;color:var(--ui-gold);text-shadow:none;
+}
+#root .town-dialog .dialog-heading .small-eyebrow {color:var(--ui-muted);}
+#root .town-dialog .dialog-heading>.icon-button,.honor-unlock-close {
+  width:34px;height:34px;background:var(--ui-tint);border:1px solid var(--ui-rim);border-radius:11px;
+  color:var(--ui-ink);box-shadow:inset 0 1px 0 #ffffff19;
+}
+#root .town-dialog .dialog-heading>.icon-button:hover {background:var(--ui-selected);color:white;}
+#root .daily-drawer .dialog-heading::before {background:var(--ui-rim);}
+#root .town-dialog:has(.honor-album)>.dialog-heading::before {background:linear-gradient(90deg,#243c5d 20%,#243c5dcf 53%,#243c5d75),url('/assets/plaza-island-pool-day.jpg') right 40% / cover;}
+#root .town-dialog:has(.island-panel)>.dialog-heading {background:url('/assets/landmarks/heart-gazebo.png') right 55px bottom -9px / auto 104px no-repeat,var(--ui-chrome);}
+#root .town-dialog:has(.wishing-water)>.dialog-heading {background:transparent;}
+#root .town-dialog:has(.honor-album)>.dialog-heading h2 {color:var(--ui-gold);}
+#root .town-dialog:not(.daily-drawer):not(:has(.island-panel,.wishing-water,.world-atlas,.x-composer,.honor-album,.post-discussion))>.dialog-heading {
+  background:transparent;border-bottom:1px solid var(--ui-line);padding-bottom:12px;border-radius:0;
+}
+
+/* Backgrounds follow content roles. Artwork, avatar colors and user-selected inks remain independent. */
+#root .town-dialog :where(.editorial-paper,.daily-sheet-body,.editorial-nav,.discussion-compose,.x-composer,.scene-preferences,.banner-admin,.island-panel,.honor-album,.pond-letter-body) {
+  background:var(--ui-paper);color:var(--ui-ink);
+}
+#root .town-dialog :where(.editorial-card,.comment,.post-card,.post-poll,.hot-discussions,.outfit-card,.honor-summary,.pond-letter,.pond-dock,.identity-editor,.identity-account-list,.x-poll-editor,.expert-question,.expert-form,.expert-archive,.atlas-directory,.post-text-editor:not(.compact-editor),.identity-avatar.public-avatar,.style-choice-label,.lighting-options button,.world-style-options button) {
+  background:var(--ui-surface);border-color:var(--ui-line);color:var(--ui-ink);
+}
+#root .town-dialog :where(.editorial-card,.post-card,.outfit-card,.expert-question,.hot-discussions,.expert-archive,.identity-editor,.post-poll) {
+  border:1px solid var(--ui-line);border-radius:12px;box-shadow:inset 0 1px 0 #ffffff08;
+}
+#root .town-dialog :where(.editorial-feed-heading,.editorial-card footer,.discussion-replies,.island-events li,.honor-collection li,.honor-tabs,.pond-reading h4,.expert-list-title,.preference-row,.x-compose-toolbar,.banner-list li,.post-formats,.post-inks,.daily-footer) {border-color:var(--ui-line);}
+#root .town-dialog :where(h3,h4,h5,p,label,legend,summary,time,strong,.small-eyebrow,.post-footer,.post-category,.honor-status,.feed-account,.x-char-count,.discussion-author,.pin-label,.expert-phase,.atlas-heading,.directory-number,.atlas-status,.banner-upload) {color:var(--ui-ink);}
+#root .town-dialog :where(small,time,.quiet-text,.discussion-author>span,.feed-account,.editorial-board-tag,.editorial-card footer button,.expert-muted,.honor-footnote,.dialog-intro,.post-category,.pond-dock-copy p,.pond-reading h4 span,.honor-status b,.outfit-card>span,.editorial-nav button>span,.post-poll header>span,.daily-mark-read,.style-choice-label small,.x-char-count,.island-event-copy>span,.atlas-detail p,.honor-status,.banner-admin small) {color:var(--ui-muted);}
+#root .town-dialog :where(.editorial-nav,.hot-discussions,.honor-summary,.honor-footnote,.pond-notice,.post-text-limit,.discussion-author,.editorial-feed-heading,.identity-editor,.identity-account-list,.island-panel,.expert-board,.banner-admin,.scene-preferences,.atlas-detail,.help-steps) {color:var(--ui-ink);}
+#root .town-dialog :where(.editorial-nav>button,.hot-discussions button,.editorial-story,.honor-tabs button,.discussion-save,.pin-action,.pond-return,.island-event-copy,.island-tabs button,.expert-back,.expert-list-title button,.atlas-directory button,.identity-account-list button,.x-attachments button,.x-identity-switch) {
+  background:transparent;color:var(--ui-muted);border-color:transparent;
+}
+
+#root .town-dialog :where(.editorial-nav>button,.island-tabs button,.honor-tabs button,.atlas-directory button,.x-attachments button):hover {background:var(--ui-selected);color:white;}
+#root .town-dialog :where(.editorial-story h4,.expert-question h5,.honor-summary b,.post-card strong,.world-style-picker h3,.pond-sender,.feed-heading-actions strong) {color:var(--ui-ink);}
+#root .town-dialog :where(.discussion-save[aria-pressed=true],.editorial-card footer button[aria-pressed=true],.hot-discussions i,.honor-status.collected,.honor-summary strong) {color:var(--ui-gold);}
+#root .town-dialog :where(.hot-discussions header strong,.editorial-board-tag:hover,.pond-return,.pin-action,.editorial-nav button[aria-pressed=true]>span,.pond-comment strong,.atlas-directory em,.expert-verified,.style-choice-label b,.island-empty button,.honor-empty button) {color:var(--ui-action);}
+
+#root .town-dialog :where(input:not([type=file],[type=checkbox],[type=range]),select,textarea,.editorial-search,.search-field,.reply-form,.pond-reply,.post-edit-surface,.identity-menu-trigger,.identity-editor .identity-custom,.expert-form .compact-editor) {
+  background:var(--ui-input);border-color:var(--ui-line);color:var(--ui-ink);
+}
+#root .town-dialog :where(input,textarea)::placeholder {color:var(--ui-muted);opacity:1;}
+#root .town-dialog :where(.post-edit-surface[data-empty=true])::before {color:var(--ui-muted);}
+#root .town-dialog :where(.reply-form,.pond-reply,.editorial-search,.post-text-editor:not(.compact-editor)):focus-within {border-color:var(--ui-action);box-shadow:0 0 0 2px #9ad9f121;}
+#root .town-dialog :where(.compact-editor,.compact-editor .post-edit-surface,.editorial-search input,.search-field input) {background:transparent;}
+#root .town-dialog :where(.discussion-replies h3 span,.post-formats,.message-toolbar,.pond-letter-heading,.expert-question blockquote,.expert-invite,.outfit-card small,.honor-footnote,.pond-notice,.poll-option,.x-attachments button,.identity-avatar-choices button,.expert-book,.island-join,.island-mood button,.banner-admin button,.banner-upload,.secondary-button,.settings-zoom button,.draw-slot,.painter-width,.painter-eraser,.painter-clear,.painter-wear,.atlas-scale,.x-identity-switch,.identity-editor footer button) {
+  background:var(--ui-tint);color:var(--ui-muted);border-color:var(--ui-line);
+}
+#root .town-dialog :where(.primary-button,.x-post-button,.island-action,.expert-primary,.atlas-enter,.painter-save,.identity-save,.pond-ink,.pond-gold,.banner-primary,.poll-submit,.post-poll footer button,.feed-heading-actions>button,.editorial-search button[type=submit],.reply-form>.icon-button,.island-pond-tab,.daily-footer .primary-button) {
+  background:var(--ui-button);color:#fff4d9;border:1px solid var(--ui-rim);border-radius:10px;
+  box-shadow:inset 0 1px 0 #ffffff20,0 2px 0 #0c203954;font-weight:650;
+}
+#root .town-dialog :where(.primary-button,.x-post-button,.pond-ink,.pond-gold,.island-action,.expert-primary,.atlas-enter,.banner-primary,.island-pond-tab,.feed-heading-actions>button):hover:enabled {background:#41698e;border-color:var(--ui-action);}
+#root .town-dialog :where(.primary-button,.x-post-button,.pond-ink,.island-action,.expert-primary,.atlas-enter,.reply-form>.icon-button,.painter-save):disabled {background:#25394e;color:#a4b4c5;border-color:#3e5369;box-shadow:none;opacity:1;}
+#root .town-dialog :focus-visible {outline-color:var(--ui-action);}
+#root .town-dialog :where(.expert-question footer button,.expert-head button) {color:var(--ui-muted);background:var(--ui-tint);border-color:var(--ui-line);}
+#root .town-dialog .expert-primary {background:var(--ui-button);color:var(--ui-gold);}
+#root .town-dialog :where(.expert-room,.expert-poster) {background:var(--ui-chrome);}
+#root .town-dialog .banner-poster::before {background:linear-gradient(112deg,#284563 5%,#365f80 60%,#4d7893);}
+#root .town-dialog :where(.banner-poster,.banner-turns,.banner-actions,.banner-row-tools,.editorial-empty,.x-add-choice,.anonymous-profile-summary,.pond-letter-heading) {color:var(--ui-ink);}
+#root .town-dialog .banner-copy small {color:#e0eaf4;}
+#root .town-dialog .banner-turns {background:var(--ui-input);color:var(--ui-ink);}
+#root .town-dialog .home-banner {border-color:var(--ui-rim);}
+#root .town-dialog .banner-turns button {color:inherit;}
+#root .town-dialog :where(.pond-letter,.pond-dock) {border:1px solid var(--ui-rim);box-shadow:var(--ui-lift);}
+#root .town-dialog .pond-letter {border-radius:var(--ui-radius);background:var(--ui-paper);}
+#root .town-dialog .pond-letter-heading {padding-bottom:8px;background:var(--ui-chrome);border-bottom:1px solid var(--ui-line);}
+#root .town-dialog .pond-reading {padding-top:14px;}
+#root .town-dialog .pond-location button {color:var(--ui-action);}
+#root .town-dialog .pond-support {display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:10px;background:var(--ui-tint);color:var(--ui-ink);border:1px solid var(--ui-line);}
+#root .town-dialog .pond-support[aria-pressed=true] {background:var(--ui-heart-bg);color:var(--ui-heart);border-color:var(--ui-heart-line);}
+.pond-support[aria-pressed=true] svg {fill:currentColor;}
+.pond-support .support-count {font-variant-numeric:tabular-nums;padding-left:7px;border-left:1px solid currentColor;line-height:1;}
+#root .town-dialog :where(.island-pond-tab) {border-radius:0 12px 12px 0;}
+#root .town-dialog :where(.expert-error,.identity-error,.x-compose-error) {background:#4e3343;color:#ffd2c8;}
+#root .town-dialog .preference-switch[aria-checked=true] {background:#477a99;}
+#root .town-dialog :where(.poll-option i) {background:#35587a;}
+#root .town-dialog :where(.atlas-region,.boat-caption,.atlas-scale) {background:var(--ui-tint);border-color:var(--ui-rim);color:var(--ui-ink);}
+#root .town-dialog :where(.region-open,.region-selected) {background:var(--ui-selected);border-color:var(--ui-gold);}
+#root .town-dialog .atlas-region small {color:var(--ui-muted);}
+#root .town-dialog :where(.post-edit-surface,.expression-tabs,.message-tools,.post-formats button) {color:var(--ui-ink);}
+#root .town-dialog :where(.post-formats>button,.expression-tabs button,.expression-grid button,.expression-stickers button):hover {background:var(--ui-selected);}
+#root .town-dialog :where(.editor-popover,.identity-editor,.identity-account-list) {background:var(--ui-surface);border:1px solid var(--ui-rim);box-shadow:var(--ui-lift);}
+.honor-unlock-card {background:var(--ui-chrome);color:var(--ui-gold);}
+.honor-unlock-copy :is(small,p,span) {color:var(--ui-muted);}
+
+#root .town-dialog :where(.editorial-nav button[aria-pressed=true],.honor-tabs button[aria-pressed=true],.island-tabs button[aria-pressed=true],.outfit-card.selected,.world-style-options button[aria-pressed=true],.lighting-options button.chosen,.atlas-directory button.selected,.category-tabs button[aria-pressed=true],.poll-option[aria-pressed=true],.island-join[aria-pressed=true],.island-mood button[aria-pressed=true],.painter-width.active,.painter-eraser.active,.post-formats button[aria-pressed=true],.banner-covers button[aria-pressed=true]) {
+  color:var(--ui-action);background:var(--ui-selected);border-color:var(--ui-action);
+}
+
+/* The circle shares the town's navy palette, with flatter surfaces for reading. */
+#root .daily-drawer:has(.editorial-paper) {
+  --ui-paper:#17283e;
+  --ui-surface:#20354c;
+  --ui-line:#3c5269;
+  --ui-selected:#294862;
+  --ui-muted:#b9cbdb;
+}
+#root .daily-drawer:has(.editorial-paper) > .dialog-heading {
+  background:var(--ui-paper);
+}
+#root .editorial-paper .home-banner {
+  border:0;
+  border-radius:14px;
+}
+#root .editorial-paper .banner-poster.illustrated::before {
+  background:linear-gradient(97deg,#16334b 5%,#193c53 32%,#214956e6 53%,#21495d54 83%),
+             url('/assets/plaza-island-pool-day.jpg') center 42% / cover;
+}
+#root .editorial-paper .banner-copy {gap:9px;}
+#root .editorial-paper .banner-copy strong {
+  color:#fff6e5;
+  font-size:clamp(23px,3.2vw,42px);
+  line-height:1.17;
+  letter-spacing:-.025em;
+}
+#root .editorial-paper .illustrated img {padding:5px 8% 0 0;object-position:center bottom;}
+#root .editorial-paper .banner-turns {background:#12253ce8;backdrop-filter:blur(8px);}
+#root .editorial-paper .editorial-search {
+  min-height:42px;
+  padding:4px 5px 4px 14px;
+  background:#1d3147;
+  border:1px solid var(--ui-line);
+  border-radius:10px;
+  color:var(--ui-muted);
+}
+#root .editorial-paper .editorial-search:focus-within {border-color:var(--ui-action);}
+#root .editorial-paper .editorial-search button[type=submit] {
+  padding:7px 16px;border:0;border-radius:7px;background:#304960;box-shadow:none;color:var(--ui-ink);
+}
+#root .editorial-paper .editorial-nav {gap:3px;}
+#root .editorial-paper .editorial-nav button {
+  position:relative;
+  min-height:38px;
+  gap:11px;
+  border-radius:8px;
+  font-weight:500;
+}
+#root .editorial-paper .editorial-nav button svg {flex:none;}
+#root .editorial-paper .editorial-nav button[aria-pressed=true] {
+  background:#25445b;color:#a9e4f1;font-weight:650;
+}
+#root .editorial-paper .editorial-feed-heading {border-bottom:0;}
+#root .editorial-paper .editorial-feed-heading h3 {font-size:21px;letter-spacing:0;}
+#root .editorial-paper .feed-heading-actions>button {
+  display:inline-flex;align-items:center;gap:5px;
+  padding:8px 14px;border:0;border-radius:9px;
+  background:#a5e1eb;color:#153346;box-shadow:none;
+}
+#root .editorial-paper .feed-heading-actions>button:hover {background:#c6f0f4;}
+#root .editorial-paper .hot-discussions {
+  margin-top:0;padding:13px 17px;border:0;border-radius:10px;
+  background:#21364b;box-shadow:none;
+}
+#root .editorial-paper .hot-discussions header {align-items:center;gap:8px;}
+#root .editorial-paper .hot-discussions header strong {font-size:14px;color:var(--ui-ink);}
+#root .editorial-paper .hot-discussions small {font-size:12px;}
+#root .editorial-paper .hot-discussions i {font:600 14px/1.4 system-ui;color:#eac790;}
+#root .editorial-paper .editorial-cards {padding-top:4px;}
+#root .editorial-paper .editorial-card {
+  padding:22px 4px 17px;margin:0;
+  border:0;border-bottom:1px solid var(--ui-line);border-radius:0;background:transparent;box-shadow:none;
+}
+#root .editorial-paper .editorial-card header {margin:0 0 10px;align-items:center;}
+#root .editorial-paper .editorial-board-tag {font-size:13px;}
+#root .editorial-paper .editorial-story h4 {margin:4px 0 7px;font-size:20px;line-height:1.5;color:#f3f6f9;}
+#root .editorial-paper .editorial-story p {font-size:15px;line-height:1.75;color:#cedae5;}
+#root .editorial-paper .editorial-card footer {border:0;margin:14px 0 0;padding:0;}
+#root .editorial-paper .editorial-card footer button[aria-pressed=true] svg {fill:currentColor;}
+@media(min-width:820px) {
+  #root .editorial-paper .hot-discussions ol {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:8px;}
+  #root .editorial-paper .hot-discussions li+li {border-left:1px solid var(--ui-line);padding-left:14px;}
+  #root .editorial-paper .hot-discussions button {display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:baseline;}
+  #root .editorial-paper .hot-discussions button span {white-space:normal;line-height:1.45;color:var(--ui-ink);}
+  #root .editorial-paper .hot-discussions button small {grid-column:2;margin:0;}
+}
+@media(max-width:600px) {
+  #root .editorial-paper .editorial-nav button {gap:6px;}
+  #root .editorial-paper .editorial-nav button svg {width:15px;height:15px;}
+  #root .editorial-paper .editorial-card {padding:17px 2px;}
+  #root .editorial-paper .editorial-story h4 {font-size:18px;}
+}
+@media(max-height:650px) {
+  #root .editorial-paper .banner-copy {gap:2px;}
+  #root .editorial-paper .banner-copy strong {font-size:21px;-webkit-line-clamp:1;}
+  #root .editorial-paper .banner-copy small {-webkit-line-clamp:1;}
+}

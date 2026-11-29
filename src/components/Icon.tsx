@@ -1,6 +1,13 @@
 import type { CSSProperties } from 'react';
 
 const paths = {
+  home: <><path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/></>,
+  bookmark: <path d="M6 4h12v17l-6-4-6 4Z"/>,
+  poster: <><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.4"/><path d="m4 18 5-5 3 3 4-6 5 7"/></>,
+  coffee: <><path d="M3 8h13v5a6.5 6.5 0 0 1-13 0ZM16 8h2a3 3 0 0 1 0 6h-2M3 21h15M7 3v2m4-2v2"/></>,
+  mic: <><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></>,
+  heart: <path d="M20.8 4.9a5.3 5.3 0 0 0-7.5 0L12 6.2l-1.3-1.3a5.3 5.3 0 0 0-7.5 7.5L12 21l8.8-8.6a5.3 5.3 0 0 0 0-7.5Z"/>,
+  medal: <><circle cx="12" cy="9" r="6.5"/><circle cx="12" cy="9" r="3"/><path d="m7.5 14-2 7 4.5-2 2 2 1.5-5.5M16.5 14l2 7-4-1.8"/></>,
   map: <><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16" /></>,
   chat: <><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-1 1v-9.5a8.5 8.5 0 0 1 17 0Z"/><path d="M8 9h8M8 13h5"/></>,
   shirt: <path d="m8 3-5 3 3 5 2-1v11h8V10l2 1 3-5-5-3c0 4-8 4-8 0Z"/>,

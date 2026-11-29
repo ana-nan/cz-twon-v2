@@ -1,3 +1,4 @@
+import type { TextRun } from '../data/postText';
 import { normalizeIdentity, readAnonymousIdentity, type AnonymousIdentity } from '../data/anonymousIdentity';
 import { useEffect, useState } from 'react';
 import { initialWishes, initialWishNotices, wishCategories, wishStatusMeta, type ExpectWhenId, type Wish, type WishCategoryId, type WishComment, type WishNotice } from '../data/wishes';
@@ -42,10 +43,10 @@ export function useWishes(profile: { name: string; avatar: Outfit; customAvatar?
   useEffect(() => { setWishes(current => { const missing = initialWishes.filter(seed => !current.some(wish => wish.id === seed.id)); return missing.length ? [...missing, ...current] : current; }); }, []);
   useEffect(() => { try { localStorage.setItem(key, JSON.stringify(wishes)); setStorageError(false); } catch { setStorageError(true); } }, [wishes]);
 
-  const addWish = (title: string, detail: string, category: WishCategoryId, expect: ExpectWhenId, anonymousIdentity?: AnonymousIdentity) => {
+  const addWish = (title: string, detail: string, category: WishCategoryId, expect: ExpectWhenId, anonymousIdentity?: AnonymousIdentity, textRuns?: TextRun[]) => {
     const anonymous = anonymousIdentity ? normalizeIdentity(anonymousIdentity) : undefined;
     const wish: Wish = {
-      id: crypto.randomUUID(), category, title, detail, expect,
+      id: crypto.randomUUID(), category, title, detail, textRuns, expect,
       author: anonymous ? anonymous.name : profile.name,
       avatar: anonymous ? 'player' : profile.avatar,
       customAvatar: anonymous ? undefined : profile.customAvatar,
@@ -58,10 +59,10 @@ export function useWishes(profile: { name: string; avatar: Outfit; customAvatar?
     return wish.id;
   };
   const togglePlusOne = (id: string) => setWishes(current => current.map(wish => wish.id === id && wish.status !== 'fulfilled' ? { ...wish, plusByMe: !wish.plusByMe, plusOnes: wish.plusOnes + (wish.plusByMe ? -1 : 1) } : wish));
-  const commentWish = (id: string, text: string) => setWishes(current => current.map(wish => {
+  const commentWish = (id: string, text: string, textRuns?: TextRun[]) => setWishes(current => current.map(wish => {
     if (wish.id !== id) return wish;
     const anonymous = wish.anonymousIdentity ? readAnonymousIdentity() : undefined;
-    const comment: WishComment = { id: crypto.randomUUID(), text, author: anonymous ? anonymous.name : profile.name, avatar: anonymous ? undefined : profile.avatar, customAvatar: anonymous ? undefined : profile.customAvatar, anonymousIdentity: anonymous, time: '刚刚' };
+    const comment: WishComment = { id: crypto.randomUUID(), text, textRuns, author: anonymous ? anonymous.name : profile.name, avatar: anonymous ? undefined : profile.avatar, customAvatar: anonymous ? undefined : profile.customAvatar, anonymousIdentity: anonymous, time: '刚刚' };
     return { ...wish, comments: [...wish.comments, comment] };
   }));
   return { wishes, addWish, togglePlusOne, commentWish, storageError };

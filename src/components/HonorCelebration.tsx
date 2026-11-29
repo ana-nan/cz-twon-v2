@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
+import { HonorStamp } from './HonorWall';
 import { honors } from '../data/honors';
 
 type Props = { honor?: typeof honors[number]; onDismiss: () => void; surface: string };
@@ -22,7 +23,7 @@ export function HonorCelebration({honor,onDismiss,surface}:Props) {
   return createPortal(<div ref={element} popover="manual" className="honor-unlock-layer" key={honor.id}>
     <div className="honor-unlock-card" role="status" aria-live="polite" aria-atomic="true">
       <div className="honor-burst" aria-hidden="true">{Array.from({length:14},(_,i)=><i key={i} style={{'--angle':`${i*360/14}deg`,'--delay':`${i%4*.08}s`} as CSSProperties}/>)}</div>
-      <div className="honor-unlock-emblem" aria-hidden="true"><span>{honor.symbol}</span></div>
+      <HonorStamp honor={honor} earned/>
       <div className="honor-unlock-copy"><small>✦ 新荣誉已解锁</small><strong>{honor.name}</strong><p>{honor.description}</p><span>已收录到你的荣誉墙</span></div>
       <button type="button" className="honor-unlock-close" aria-label="关闭荣誉提示" onClick={onDismiss}>×</button>
     </div>

@@ -46,9 +46,9 @@ export function usePosts(profile: {name:string;avatar:Outfit;customAvatar?:strin
     const post: Post = anonymize({ owned: true, id: crypto.randomUUID(), title, body, textRuns, category, images, poll, meeting: category === 'heart' ? meeting : undefined, anonymousIdentity:category==='voice'?normalizeIdentity(anonymousIdentity??{name:anonymousName}):undefined, anonymousName: category === 'voice' ? anonymousName?.trim().slice(0,20) : undefined, noticeType: category === 'notice' ? noticeType ?? 'poster' : undefined, author: profile.name, avatar: category==='voice'?'player':profile.avatar, customAvatar:category==='voice'?undefined:profile.customAvatar, time: '刚刚', replies: 0, comments: [] });
     setPosts(current => [post, ...current]);
   };
-  const replyToPost = (id: string, text: string, sticker?: StickerId) => {
+  const replyToPost = (id: string, text: string, sticker?: StickerId, textRuns?: TextRun[]) => {
     if (!text.trim() && !sticker) return;
-    const reply = { id: crypto.randomUUID(), createdAt: Date.now(), fromMe: true, text: text.trim(), sticker };
+    const reply = { id: crypto.randomUUID(), createdAt: Date.now(), fromMe: true, text: text.trim(), textRuns, sticker };
     setPosts(current => current.map(post => {
       if (post.id !== id) return post;
       const anonymousIdentity = post.category === 'voice' ? readAnonymousIdentity() : undefined;

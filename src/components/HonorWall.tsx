@@ -1,8 +1,63 @@
 import { useState } from 'react';
 import { honors } from '../data/honors';
+import { asset } from '../data/town';
 import type { HonorProgress } from '../hooks/useHonors';
-export function HonorWall({progress,saveError}:{progress:HonorProgress;saveError:boolean}) {
- const [filter,setFilter]=useState('all');
- const count=honors.filter(item=>progress[item.event].length>=item.goal).length;
- return <div className="honor-wall"><section className="honor-intro"><div><span>每一份参与，都值得纪念</span><h3>你在小镇留下的光</h3><p>探索、分享、回应。让平凡的小事，成为闪亮的徽章。</p></div><div className="honor-total"><b>{count}<small> / {honors.length}</small></b><span>已点亮徽章</span></div></section><nav className="honor-filters" aria-label="成就筛选">{[['all','全部徽章'],['earned','已点亮'],['locked','待解锁']].map(([id,label])=><button key={id} aria-pressed={filter===id} onClick={()=>setFilter(id)}>{label}</button>)}</nav><div className="honor-grid">{honors.filter(item=>filter==='all'||(filter==='earned')===(progress[item.event].length>=item.goal)).map(item=>{const value=Math.min(item.goal,progress[item.event].length),earned=value===item.goal;return <article key={item.id} className={'honor-card '+(earned?'earned':'locked')}><span className="honor-medal" aria-hidden="true">{item.symbol}</span><small>{earned?'已点亮':'待解锁'}</small><h4>{item.name}</h4><p>{item.description}</p><progress aria-label={item.name+'进度'} max={item.goal} value={value}/><span className="honor-progress">{value} / {item.goal}</span></article>;})}</div>{filter==='earned'&&count===0&&<p>来小镇逛逛，点亮第一枚徽章吧。</p>}<p className="honor-storage">{saveError?'暂时无法保存，当前进度仅在本次打开期间保留。':'成就从本功能上线后开始记录，保存在当前浏览器。匿名发言仅计入个人进度，不展示帖子内容。'}</p></div>;
+import './honor-wall.css';
+
+type Honor = typeof honors[number];
+const filters = [
+  { id: 'all', text: '全部' },
+  { id: 'earned', text: '已获得' },
+  { id: 'locked', text: '待解锁' },
+] as const;
+
+export function HonorStamp({ honor, earned }: { honor: Honor; earned: boolean }) {
+  return <span aria-hidden="true" className={'honor-stamp tint-' + honor.tint + (earned ? '' : ' unearned')}>
+    <img src={asset(honor.art)} alt="" draggable={false}/>
+  </span>;
+}
+
+export function HonorWall({ progress, saveError }: { progress: HonorProgress; saveError: boolean }) {
+  const [filter, setFilter] = useState<typeof filters[number]['id']>('all');
+  const collection = honors.map(honor => {
+    const value = Math.min(honor.goal, progress[honor.event].length);
+    return { honor, value, earned: value === honor.goal };
+  });
+  const count = collection.filter(item => item.earned).length;
+  const visible = collection.filter(item => filter === 'all' || (filter === 'earned') === item.earned);
+  const next = collection.filter(item => !item.earned).sort((a, b) =>
+    (a.honor.goal - a.value) - (b.honor.goal - b.value) || b.value / b.honor.goal - a.value / a.honor.goal
+  )[0];
+
+  return <div className="honor-album">
+    <div className="honor-summary">
+      <p><strong>{count}</strong> / {collection.length} 枚已获得</p>
+      {next ? <p>下一枚 <b>{next.honor.name}</b><span>{next.honor.description}（{next.value}/{next.honor.goal}）</span></p>
+        : <p>九枚小镇徽章已集齐。</p>}
+    </div>
+    <nav className="honor-tabs" aria-label="徽章筛选">
+      {filters.map(tab => <button key={tab.id} type="button" aria-pressed={filter === tab.id}
+        onClick={() => setFilter(tab.id)}>{tab.text}</button>)}
+    </nav>
+    <ul className="honor-collection" aria-label="徽章收藏">
+      {visible.map(({ honor, earned, value }) => <li key={honor.id}>
+        <HonorStamp honor={honor} earned={earned}/>
+        <div className="honor-caption">
+          <h3>{honor.name}</h3>
+          <p>{honor.description}</p>
+          <span className={'honor-status' + (earned ? ' collected' : '')}>
+            {earned ? '✓ 已获得' : value ? '进行中' : '待解锁'}
+            {!earned && <b>{value} / {honor.goal}</b>}
+          </span>
+        </div>
+      </li>)}
+    </ul>
+    {!visible.length && <p role="status" className="honor-empty">
+      {filter === 'earned' ? '还没有获得徽章。' : '所有徽章都已获得。'}
+      <button onClick={() => setFilter('all')}>查看全部</button>
+    </p>}
+    <footer className="honor-footnote" role={saveError ? 'alert' : undefined}>
+      {saveError ? '当前进度暂时无法保存，关闭后可能丢失。' : '进度从荣誉墙上线时开始记录，保存在此浏览器。匿名发言仅计入个人进度。'}
+    </footer>
+  </div>;
 }

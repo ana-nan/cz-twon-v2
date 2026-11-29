@@ -6,21 +6,19 @@ import { nearestWalkable, classicNavigation, pixelNavigation } from './walkableW
 export const constrainToPlaza = nearestWalkable;
 
 export function usePlayerMovement(disabled: boolean, interact: () => void, wave: () => void, style: WorldStyle='classic') {
-  const {nearestWalkable,isWalkable,walkingRoute}=style==='pixel'?pixelNavigation:classicNavigation;
+  const {isWalkable,walkingRoute}=style==='pixel'?pixelNavigation:classicNavigation;
   const [motion, setMotion] = useState({ position: style==='pixel'?{x:875,y:560}:{ x: 800, y: 716 }, moving: false, left: false });
   const [target, setTarget] = useState<Point | null>(null);
   const current = useRef(motion.position);
   const route = useRef<Point[]>([]);
-  const destination = useRef<Point | null>(null);
   const keys = useRef(new Set<string>());
   const callbacks = useRef({ disabled, interact, wave });
   callbacks.current = { disabled, interact, wave };
 
   const walkTo = useCallback((point: Point) => {
     route.current = walkingRoute(current.current,point);
-    destination.current = route.current.shift() ?? null;
-    setTarget(destination.current ? nearestWalkable(point) : null);
-  }, []);
+    setTarget(route.current[route.current.length - 1] ?? null);
+  }, [walkingRoute]);
 
   useEffect(() => {
     const directions: Record<string, Point> = {
@@ -30,7 +28,7 @@ export function usePlayerMovement(disabled: boolean, interact: () => void, wave:
     const down = (event: KeyboardEvent) => {
       if (callbacks.current.disabled || (event.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"]')) return;
       const key = event.key.toLowerCase();
-      if (directions[key]) { event.preventDefault(); keys.current.add(key); route.current = []; destination.current = null; setTarget(null); }
+      if (directions[key]) { event.preventDefault(); keys.current.add(key); route.current = []; setTarget(null); }
       if (key === 'e' && !event.repeat) callbacks.current.interact();
       if (key === ' ' && !event.repeat && (event.target as HTMLElement).tagName !== 'BUTTON') { event.preventDefault(); callbacks.current.wave(); }
     };
@@ -43,31 +41,44 @@ export function usePlayerMovement(disabled: boolean, interact: () => void, wave:
     let previous = 0;
     let wasMoving = false;
     let facingLeft = false;
+    let speed = 0;
     const tick = (now: number) => {
-      const elapsed = Math.min((now - previous) / 1000 || 0, .035);
+      const elapsed = previous ? Math.min((now - previous) / 1000, .05) : 0;
       previous = now;
-      let dx = 0; let dy = 0;
-      if (!callbacks.current.disabled) {
-        keys.current.forEach(key => { dx += directions[key]?.x ?? 0; dy += directions[key]?.y ?? 0; });
-        if (!dx && !dy && destination.current) {
-          dx = destination.current.x - current.current.x;
-          dy = destination.current.y - current.current.y;
-          if (Math.hypot(dx, dy) < 5) { dx = 0; dy = 0; destination.current = route.current.shift() ?? null; if (!destination.current) setTarget(null); }
+      const start = current.current;
+      let dx = 0, dy = 0;
+      if (callbacks.current.disabled) keys.current.clear();
+      else keys.current.forEach(key => { dx += directions[key].x; dy += directions[key].y; });
+      const keyboardDistance = Math.hypot(dx, dy);
+      const followingRoute = !callbacks.current.disabled && route.current.length > 0;
+      speed = keyboardDistance || followingRoute ? Math.min(195, speed + 2400 * elapsed) : 0;
+      let remaining = speed * elapsed;
+      if (keyboardDistance) {
+        const next = { x: start.x + dx / keyboardDistance * remaining, y: start.y + dy / keyboardDistance * remaining };
+        const horizontal = { x: next.x, y: start.y };
+        const vertical = { x: start.x, y: next.y };
+        current.current = isWalkable(next) ? next : isWalkable(horizontal) ? horizontal : isWalkable(vertical) ? vertical : start;
+      } else if (followingRoute) {
+        // Spend the rest of this frame's travel on the next segment at a corner.
+        while (remaining > 0 && route.current.length) {
+          const from = current.current, to = route.current[0];
+          const length = Math.hypot(to.x - from.x, to.y - from.y);
+          const step = Math.min(length, remaining);
+          const next = step === length ? to : {
+            x: from.x + (to.x - from.x) * step / length,
+            y: from.y + (to.y - from.y) * step / length,
+          };
+          if (!isWalkable(next)) { route.current = []; break; }
+          current.current = next;
+          remaining -= step;
+          if (step === length) route.current.shift();
         }
-      } else keys.current.clear();
-      const distance = Math.hypot(dx, dy);
-      let moving = false;
-      if (distance) {
-        const amount = Math.min(195 * elapsed, destination.current ? distance : Infinity);
-        const proposed = { x: current.current.x + dx / distance * amount, y: current.current.y + dy / distance * amount };
-        const horizontal = {x:proposed.x,y:current.current.y};
-        const vertical = {x:current.current.x,y:proposed.y};
-        const next = isWalkable(proposed) ? proposed : isWalkable(horizontal) ? horizontal : isWalkable(vertical) ? vertical : current.current;
-        moving = Math.hypot(next.x - current.current.x, next.y - current.current.y) > .03;
-        if (Math.abs(dx) > .05) facingLeft = dx < 0;
-        current.current = next;
+        if (!route.current.length) setTarget(null);
       }
-      if (moving || wasMoving !== moving) setMotion({ position: { ...current.current }, moving, left: facingLeft });
+      const movedX = current.current.x - start.x;
+      const moving = Math.hypot(movedX, current.current.y - start.y) > .001;
+      if (Math.abs(movedX) > .01) facingLeft = movedX < 0;
+      if (moving || wasMoving !== moving) setMotion({ position: current.current, moving, left: facingLeft });
       wasMoving = moving;
       frame = requestAnimationFrame(tick);
     };
@@ -78,7 +89,7 @@ export function usePlayerMovement(disabled: boolean, interact: () => void, wave:
       window.removeEventListener('keyup', up);
       window.removeEventListener('blur', reset);
     };
-  }, []);
+  }, [isWalkable]);
 
   return { ...motion, target, walkTo };
 }

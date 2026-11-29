@@ -12,5 +12,7 @@ import './editorial.css';
 import './community.css';
 import './components/wish.css';
 import './world-styles.css';
+import './ui-motion.css';
+import './town-palette.css';
 
 createRoot(document.getElementById('root')!).render(<StrictMode><PaperCharacterFilter/><App /></StrictMode>);

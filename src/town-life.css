@@ -33,7 +33,23 @@
 @media(max-height:570px) and (min-width:701px){.scene-mode-tools{top:69px;right:126px}.scene-mode-tools button{min-height:30px}}
 @media(prefers-reduced-motion:reduce){.lake-ripples i,.butterfly-flight,.butterfly i,.butterfly b,.character:not(.is-player) .character-art{animation:none}.lake-ripples i{opacity:.15}}
 .birthday-installation{top:685px;width:530px;z-index:685}.birthday-installation img{filter:brightness(1.12) saturate(1.22) contrast(1.035) drop-shadow(0 4px 2px #70573816)}
-.immersive-app .character:not(.is-player).is-walking .character-art{animation:walk .3s ease-in-out infinite alternate}.immersive-app .character:not(.is-player).gesture-wave:not(.is-walking) .character-art{animation:npc-hello .58s ease-in-out 4}.immersive-app .character:not(.is-player).gesture-celebrate:not(.is-walking) .character-art{animation:npc-party .72s ease-in-out 5}.character:not(.is-player) .speech-bubble{font-size:12px;line-height:1.6;max-width:180px;padding:9px 12px;border-width:1px;bottom:calc(100% + 9px);background:#fff6e3;color:#5f6c66;box-shadow:0 3px 6px #58735c24}.birthday-confetti{position:absolute;left:535px;top:470px;width:530px;height:245px;z-index:1050;pointer-events:none;overflow:hidden}.birthday-confetti i{position:absolute;top:-10px;width:5px;height:8px;opacity:0;animation:party-paper 3.2s ease-out 2}.birthday-confetti i:nth-child(3n){border-radius:50%;height:5px}
+/* NPC positions are published at about 20 Hz. Interpolate the root only.
+   The artwork carries the gait; the hit area and name stay at foot level. */
+.immersive-app .character {will-change:translate;transition:none;}
+.immersive-app .character:not(.is-player) {transition:translate 60ms linear;}
+@media(prefers-reduced-motion:no-preference){
+  .immersive-app .character.is-walking .character-art {animation:town-stride .52s ease-in-out infinite;}
+  .immersive-app .character:not(.is-player).is-walking .character-art {animation-duration:.76s;}
+}
+@keyframes town-stride {
+  0%,100% {transform:translateY(0) rotate(-1.2deg) scale(1.012,.988);}
+  25% {transform:translateY(-3px) rotate(.4deg) scale(.995,1.012);}
+  50% {transform:translateY(0) rotate(1.2deg) scale(1.012,.988);}
+  75% {transform:translateY(-3px) rotate(-.4deg) scale(.995,1.012);}
+}
+@media(prefers-reduced-motion:reduce){
+  .immersive-app .character.is-walking .character-art {animation:none;}
+}.immersive-app .character:not(.is-player).gesture-wave:not(.is-walking) .character-art{animation:npc-hello .58s ease-in-out 4}.immersive-app .character:not(.is-player).gesture-celebrate:not(.is-walking) .character-art{animation:npc-party .72s ease-in-out 5}.character:not(.is-player) .speech-bubble{font-size:12px;line-height:1.6;max-width:180px;padding:9px 12px;border-width:1px;bottom:calc(100% + 9px);background:#fff6e3;color:#5f6c66;box-shadow:0 3px 6px #58735c24}.birthday-confetti{position:absolute;left:535px;top:470px;width:530px;height:245px;z-index:1050;pointer-events:none;overflow:hidden}.birthday-confetti i{position:absolute;top:-10px;width:5px;height:8px;opacity:0;animation:party-paper 3.2s ease-out 2}.birthday-confetti i:nth-child(3n){border-radius:50%;height:5px}
 @keyframes npc-hello{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg) translateY(-2px)}75%{transform:rotate(6deg)}}
 @keyframes npc-party{0%,100%{transform:translateY(0) rotate(-3deg)}45%{transform:translateY(-11px) rotate(4deg)}75%{transform:translateY(0) scaleY(.97)}}
 @keyframes party-paper{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:.85}100%{opacity:0;transform:translate(32px,240px) rotate(420deg)}}

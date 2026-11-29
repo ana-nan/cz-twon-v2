@@ -1,11 +1,18 @@
+import { stickers, type StickerId } from './discussions';
 export const POST_LIMIT = 1500;
 export const textColors = [
-  { label: '砖红', value: '#a83d3d' }, { label: '琥珀', value: '#8c591a' },
-  { label: '松绿', value: '#27674f' }, { label: '湖蓝', value: '#295e93' },
-  { label: '藤紫', value: '#754897' },
+  { label: '砖红', value: '#a83d3d', display: '#ffa69f' }, { label: '琥珀', value: '#8c591a', display: '#f3c178' },
+  { label: '松绿', value: '#27674f', display: '#98dbb7' }, { label: '湖蓝', value: '#295e93', display: '#9dcfff' },
+  { label: '藤紫', value: '#754897', display: '#d4b4f4' },
 ];
+export function displayTextColor(value?: string) {
+  return textColors.find(color => color.value === value)?.display;
+}
 export const textSizes = [14, 16, 20, 24, 30];
-export type TextRun = { text: string; bold?: boolean; italic?: boolean; color?: string; size?: number };
+export type MessageDraft = {body: string; textRuns?: TextRun[]};
+export const emptyMessage: MessageDraft = {body:''};
+export function stickerText(id: StickerId) { return '[' + stickers[id].label + ']'; }
+export type TextRun = { text: string; sticker?: StickerId; bold?: boolean; italic?: boolean; color?: string; size?: number };
 
 export function readTextRuns(value: unknown, body: string): TextRun[] | undefined {
   if (!Array.isArray(value) || !value.length || value.length > POST_LIMIT) return;
@@ -13,13 +20,14 @@ export function readTextRuns(value: unknown, body: string): TextRun[] | undefine
   for (const part of value) {
     if (!part || typeof part.text !== 'string' || !part.text) return;
     const run: TextRun = { text: part.text };
+    if (typeof part.sticker === 'string' && Object.hasOwn(stickers, part.sticker) && part.text === stickerText(part.sticker as StickerId)) run.sticker = part.sticker as StickerId;
     if (part.bold === true) run.bold = true;
     if (part.italic === true) run.italic = true;
     if (textColors.some(color => color.value === part.color)) run.color = part.color;
     if (textSizes.includes(part.size)) run.size = part.size;
     runs.push(run);
   }
-  if (runs.map(run => run.text).join('') === body && runs.some(run => run.bold || run.italic || run.size || run.color)) return runs;
+  if (runs.map(run => run.text).join('') === body && runs.some(run => run.bold || run.italic || run.size || run.color || run.sticker)) return runs;
 }
 
 export function trimmedRuns(runs: TextRun[] | undefined, body: string) {

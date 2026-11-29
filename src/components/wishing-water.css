@@ -1,6 +1,6 @@
 .immersive-app .town-dialog:has(.wishing-water) {
-  position:fixed; width:min(880px,calc(100vw - 24px)); max-height:92dvh; padding:0; overflow:auto;
-  background:#fff6df; color:#324e59; border:2px solid #fff1d1; border-radius:20px;
+  position:fixed; width:min(880px,calc(100vw - 24px)); max-height:92dvh; padding:0; overflow:clip;
+  background:#fcf9ed; color:#324e59; border:1px solid #dedbc9; border-radius:18px;
   box-shadow:0 16px 52px #193e4a55,0 3px 0 #9b865e; scrollbar-color:#b0c7ae #fff6df;
 }
 .immersive-app .town-dialog:has(.wishing-water)>.dialog-heading {position:absolute;inset:0 0 auto;z-index:4;margin:0;padding:0;height:0;border:0;}
@@ -8,28 +8,27 @@
 .immersive-app .town-dialog:has(.wishing-water)>.dialog-heading>.icon-button {
   top:13px;right:13px;width:34px;height:34px;color:#394f55;background:#fff8e8;border:1px solid #beac8e;box-shadow:0 2px 0 #998c7150;
 }
-.wishing-water {position:relative;color:#304e58;}
+.wishing-water {position:relative;color:#304e58;display:grid;grid-template-rows:min(clamp(390px,57dvh,510px),calc(92dvh - 72px)) auto;}
 .wishing-water button {cursor:pointer;font:inherit;}
 .wishing-water button:focus-visible {outline:3px solid #295d91;outline-offset:3px;}
 .wishing-water button:disabled {opacity:.55;cursor:default;}
-.pond-heading {position:absolute;z-index:2;top:15px;left:16px;max-width:calc(100% - 72px);pointer-events:none;}
-.pond-heading>div {border:1px solid #dfcdaa;border-radius:4px 12px 7px 8px;background:#fff5dc;box-shadow:1px 3px 0 #806f5040;}
-.pond-heading>div {padding:9px 15px 8px;transform:rotate(-1deg);}
-.pond-heading h2 {margin:0;color:#304b57;font:800 clamp(24px,3.4vw,33px)/1.2 'PingFang SC','Microsoft Yahei',sans-serif;letter-spacing:.045em;}
-.pond-heading p {margin:4px 0 0;color:#576966;font-size:12px;}
-.pond-stage {position:relative;isolation:isolate;overflow:hidden;display:grid;align-items:center;height:min(clamp(390px,57dvh,510px),calc(92dvh - 72px));}
+.pond-stage {position:relative;isolation:isolate;overflow:hidden;display:grid;align-items:center;grid-area:1/1/3/2;min-height:0;}
 .pond-stage::before {content:"";z-index:-2;position:absolute;inset:0;background:#7cd0c3 url('/assets/landmarks/pond-island-closeup.jpg') center center / 100% 100% no-repeat;}
 .is-night .pond-stage::before {filter:brightness(.64) saturate(.83) hue-rotate(9deg);}
-.pond-boats {position:absolute;inset:23% 4% 7%;isolation:isolate;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#579e9680 transparent;}
+.pond-boats {position:absolute;inset:21% 4% calc(7% + 52px);isolation:isolate;container-type:inline-size;overflow:visible;}
+@media(prefers-reduced-motion:no-preference){
+  .pond-boat .boat-figure {animation:drift-in .8s ease-out both;}
+  @keyframes drift-in {from{opacity:0;translate:-9px 2px}to{opacity:1;translate:0 0}}
+}
 .pond-boat {position:absolute;left:var(--x);top:var(--y);display:grid;place-items:center;width:calc(var(--hull) + 10px);height:48px;padding:0;border:0;background:none;transform:translate(-50%,-50%);color:#374e54;text-align:center;}
 .pond-boat:active:not(:disabled) {transform:translate(-50%,-50%);}
-.boat-current {width:100%;display:grid;justify-items:center;animation:boat-current var(--pace) var(--phase) ease-in-out infinite;}
+.boat-current {position:relative;width:100%;display:grid;justify-items:center;animation:boat-current var(--pace) var(--phase) ease-in-out infinite;}
 .boat-figure {position:relative;display:grid;place-items:center;height:44px;}
 .boat-figure::after {content:"";position:absolute;bottom:0;width:55px;height:10px;background:var(--paper);clip-path:polygon(0 80%,30% 40%,12% 38%,50% 0,94% 35%,74% 50%,100% 63%,66% 73%,41% 98%);opacity:.29;animation:boat-reflect 3.7s var(--phase) ease-in-out infinite alternate;}
 @keyframes boat-reflect {from{transform:scaleX(.77) translateX(1px)}to{transform:scaleX(1.12) translateX(-2px);opacity:.13}}
-.boat-caption {position:absolute;top:100%;left:50%;width:max-content;max-width:clamp(106px,16vw,176px);padding:2px 6px;transform:translate(-50%,2px);border-radius:5px 2px 5px 3px;background:#fff8dfef;box-shadow:1px 2px 0 #266e5830;opacity:0;pointer-events:none;transition:opacity .16s;}
-.boat-caption strong {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:650 12px/1.5 'Songti SC',serif;color:#304d54;}
-.boat-caption small {display:none;font-size:10px;color:#577069;}
+.boat-caption {position:absolute;top:100%;left:50%;width:max-content;max-width:min(205px,35cqw);padding:4px 8px;transform:translate(-50%,2px);border-radius:5px 2px 5px 3px;background:#fff9e6;border:1px solid #b1a785;box-shadow:0 2px 3px #23483e38;opacity:0;pointer-events:none;transition:opacity .16s;}
+.boat-caption strong {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:650 15px/1.45 system-ui,sans-serif;color:#263e42;}
+.boat-caption small {display:none;font-size:14px;color:#475a50;}
 .pond-boat.has-note .boat-caption,.pond-boat:is(:hover,:focus-visible) .boat-caption {opacity:1;pointer-events:auto;}
 .pond-boat:is(:hover,:focus-visible) {z-index:2;}
 .pond-boat:is(:hover,:focus-visible) .boat-current {animation-play-state:paused;}
@@ -66,48 +65,91 @@
 .just-launched .boat-figure {animation:boat-arrives 1.3s cubic-bezier(.16,.7,.25,1) both;}
 @keyframes boat-arrives {from{opacity:.15;transform:translate(-55px,65px) rotate(-16deg)}to{opacity:1;transform:none}}
 .pond-dock,.pond-sign,.pond-reply,.pond-letter-heading {display:flex;align-items:center;gap:9px;}
-.pond-dock {justify-content:space-between;background:#fff7e4;border-top:1px solid #d5bd90;padding:12px 18px;}
-.pond-dock button {padding:7px 12px;color:#435b60;font-weight:650;font-size:13px;}
-.pond-dock button {border:1px solid #d7c9aa;border-radius:11px;background:#fffdf3;}
-.pond-dock .pond-gold {display:inline-flex;align-items:center;gap:7px;border-color:#31537d;background:#304d76;color:#fff5d7;box-shadow:0 2px 0 #223c5f;padding:9px 14px;}
+.pond-dock {
+  grid-area:2/1/3/2; position:relative; justify-content:space-between; gap:16px;
+  padding:12px 24px; background:#faf8ef; border-top:1px solid #d9d6c4;
+}
+.pond-location {display:flex; align-items:baseline; gap:10px;}
+.pond-location button,.pond-letter .pond-return {
+  border:0; background:transparent; color:#465f66; font-size:15px; font-weight:550;
+}
+.pond-location button {padding:5px 0;}
+.pond-location button:hover,.pond-letter .pond-return:hover {text-decoration:underline; text-underline-offset:4px;}
+.pond-location>span {color:#aba999;}
+.pond-location h2 {margin:0; font:700 22px/1.3 'Songti SC','STSong',serif; color:#2c4750;}
+.pond-dock-copy p {margin:3px 0 0; font-size:14px; line-height:1.5; color:#475b57;}
+.pond-dock .pond-gold,.pond-letter .pond-ink {
+  display:inline-flex; justify-content:center; align-items:center; gap:8px; border:0;
+  padding:10px 15px; border-radius:9px; background:#315866; color:#fffaf0;
+  font-size:16px; font-weight:650; white-space:nowrap;
+}
+.pond-gold:hover,.pond-ink:hover:enabled {background:#264854;}
 .pond-sheet-layer {position:absolute;inset:0;z-index:1;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;padding:38px 16px;background:#e7f4e42b;}
-.pond-stage:has(.pond-notice) .pond-sheet-layer {padding-bottom:48px;}
-.pond-letter {width:min(100%,510px);max-height:100%;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;margin:0;padding:22px 25px;animation:paper-opens .16s ease-out;color:#34483e;background:#fff8e6;border:1px solid #ebdfc1;border-radius:5px 17px 5px 10px;box-shadow:3px 4px 0 #d7cba5,0 7px 23px #0a343b70;}
+
+.pond-sheet-backdrop {position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:transparent;}
+.pond-letter {
+  position:relative; display:grid; grid-template-rows:auto minmax(0,1fr); width:min(100%,540px); max-height:100%;
+  overflow:hidden; background:#fffcf3; color:#33474d; border:1px solid #e1dac4; border-radius:5px 13px 6px 5px;
+  box-shadow:0 2px 0 #d9ceb1,0 9px 26px #203e4438; animation:paper-opens .16s ease-out;
+}
+.pond-read .pond-letter {height:min(100%,420px);grid-template-rows:auto minmax(0,1fr) auto;}
+.pond-letter .pond-reading {padding-bottom:6px;}
+.pond-letter>.pond-reply {margin:8px 28px 22px;}
+.pond-read .pond-dock,.pond-write .pond-dock {visibility:hidden;}
+.pond-water .pond-notice {bottom:83px;}
 .pond-letter-heading,.pond-sign {justify-content:space-between;}
-.pond-letter-heading .folded-boat {width:42px;height:28px;filter:drop-shadow(0 1px 1px #6a574766);}
-.pond-letter h3 {margin:3px 0 12px;font:700 23px/1.5 'Songti SC',serif;color:#3f5140;overflow-wrap:anywhere;}
-.pond-letter small {font-size:12px;color:#64735e;}
-.pond-letter label {display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px;font-size:14px;font-weight:650;margin:13px 0;}
-.pond-letter input,.pond-letter textarea {grid-column:1/-1;min-width:0;width:100%;background:#fffdf3;border:1px solid #c9c8af;border-radius:5px;color:#344940;font-family:inherit;font-size:14px;line-height:1.7;padding:8px 10px;}
+.pond-letter-heading {padding:16px 28px 0;}
+.pond-sender {display:inline-flex; align-items:center; gap:8px; color:#465951; font-size:15px; overflow-wrap:anywhere;}
+.pond-letter-heading .folded-boat {width:29px; height:20px; filter:none;}
+.pond-letter .pond-return {display:inline-flex; align-items:center; gap:5px; min-height:36px; padding:4px 0 4px 8px; white-space:nowrap;}
+.pond-return svg {transform:rotate(180deg);}
+.pond-letter-body {padding:8px 28px 24px; min-height:0; overflow:auto; overscroll-behavior:contain;}
+.pond-letter h3 {margin:1px 0 12px; color:#2c454b; font:700 clamp(21px,3vw,26px)/1.45 'Songti SC','STSong',serif; overflow-wrap:anywhere;}
+.pond-letter small {font-size:14px; font-weight:400; color:#4b5c57;}
+.pond-letter label {display:grid; grid-template-columns:auto 1fr; align-items:baseline; gap:5px; font-size:15px; font-weight:650; margin:15px 0;}
+.pond-letter input,.pond-letter textarea {
+  grid-column:1/-1; width:100%; min-width:0; background:#fffdf7; border:1px solid #d8d8c9;
+  border-radius:7px; color:#33474d; font:inherit; font-size:16px; font-weight:400; line-height:1.6; padding:8px 11px;
+}
+.pond-letter :is(input,textarea):focus-visible {outline:2px solid #477581; outline-offset:1px;}
 .pond-letter textarea {resize:vertical;}
-.pond-letter .pond-ink,.pond-letter .pond-support {border-radius:18px;border:1px solid #457466;padding:7px 14px;background:#346454;color:#fff7df;font-size:13px;font-weight:650;white-space:nowrap;}
-.pond-letter .pond-support {background:#eaf0de;color:#395e4c;border-color:#c7d6bf;}
-.pond-letter .pond-support[aria-pressed=true] {background:#f6dec6;color:#754734;border-color:#d5b396;}
-.pond-message,.pond-comment {white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.75;}
-.pond-message {margin:4px 0 14px;}
-.pond-fulfilled {font-size:13px;color:#426849;}
-.pond-reading h4 {border-top:1px dashed #c8c6a7;padding-top:12px;margin:18px 0 8px;font-size:14px;}
-.pond-reading h4 span {font-size:12px;color:#61715c;}
+.pond-letter :is(input,textarea)::placeholder {color:#596965; opacity:1;}
+.pond-boat.caption-above .boat-caption {top:auto; bottom:100%;}
+.pond-sign {margin-top:17px;}
+.pond-letter .pond-support {
+  padding:6px 11px; min-height:34px; border:1px solid #d7dccc; border-radius:8px;
+  background:#f2f5eb; color:#425e55; font-size:15px; font-weight:600;
+}
+.pond-letter .pond-support[aria-pressed=true] {background:#f9e9dc; color:#824e3c; border-color:#e7cbb6;}
+.pond-message,.pond-comment {white-space:pre-wrap; overflow-wrap:anywhere; font-size:17px; line-height:1.8;}
+.pond-message {margin:0 0 16px;}
+.pond-fulfilled {font-size:15px; color:#426849;}
+.pond-reading h4 {border-top:1px solid #dfdfd0; padding-top:16px; margin:19px 0 8px; font-size:14px;}
+.pond-reading h4 span {font-weight:400; color:#60706a;}
 .pond-comment {margin:6px 0;}
-.pond-comment strong {font-size:12px;margin-right:9px;color:#637351;}
-.pond-reply {margin-top:13px;}
+.pond-comment strong {font-size:15px; margin-right:9px; color:#50665f;}
+.pond-reply {gap:5px; padding:4px; border:1px solid #d5d8ca; background:#fffdf7; border-radius:9px;}
+.pond-reply:focus-within {border-color:#477581;}
+.pond-reply input {background:transparent; border:0;}
+.pond-reply .pond-ink {padding:7px 13px;}
+.pond-reply .pond-ink:disabled {background:transparent; opacity:1; color:#737e79;}
 @keyframes paper-opens {from{opacity:0}to{opacity:1}}
 .pond-letter h3:focus {outline:none;}
-.pond-notice {position:absolute;z-index:2;inset:auto 10px 5px;width:fit-content;max-width:calc(100% - 20px);margin:0 auto;padding:5px 10px;border-radius:6px;background:#fff7df;color:#40554b;font-size:12px;text-align:center;pointer-events:none;}
-.pond-legacy {display:grid;justify-items:start;gap:7px;margin:10px 0;font-size:12px;color:#586b59;}
+.pond-notice {position:absolute;z-index:2;inset:auto 10px 5px;width:fit-content;max-width:calc(100% - 20px);margin:0 auto;padding:5px 10px;border-radius:6px;background:#fff7df;color:#40554b;font-size:14px;text-align:center;pointer-events:none;}
+.pond-legacy {display:grid;justify-items:start;gap:7px;margin:10px 0;font-size:14px;color:#586b59;}
 @media(max-width:550px){
- .pond-stage {height:min(clamp(400px,62dvh,480px),calc(92dvh - 64px));}
+ .wishing-water {grid-template-rows:min(clamp(400px,62dvh,480px),calc(92dvh - 64px)) auto;}
  .pond-stage::before {background-size:auto 100%;}
- .pond-heading {left:10px;top:12px;}
- .pond-heading>div {padding:7px 9px;}
- .pond-heading p {font-size:11px;}
- .pond-boats {inset:25% 3% 7%;}
- .boat-caption {max-width:110px;}
- .pond-dock {padding:9px;}.pond-dock {gap:5px;}
- .pond-dock button,.pond-dock .pond-gold {padding:7px 8px;font-size:12px;}
- .pond-letter {padding:16px;}
+ .pond-boats {inset:23% 3% calc(7% + 60px);}
+ .boat-caption {max-width:36cqw;}
+ .pond-dock {padding:10px 13px; gap:10px;}
+ .pond-location {gap:6px;} .pond-location h2 {font-size:19px;}
+ .pond-dock-copy p {line-height:1.45;}
+ .pond-dock .pond-gold {padding:10px; font-size:15px;}
+ .pond-letter>.pond-reply {margin:6px 18px 16px;}
+ .pond-letter-heading {padding:10px 18px 0;} .pond-letter-body {padding:8px 18px 18px;}
+ .pond-letter input,.pond-letter textarea {font-size:16px;}
 }
-@media(max-width:680px){.pond-boat{left:var(--nx);top:var(--ny);}}
 @media(prefers-reduced-motion:reduce){
  .boat-current,.boat-figure .folded-boat,.boat-figure::after,.boat-wake,.pond-letter,.just-launched .boat-figure,.pond-life *,.touch-ripple,.pond-life *::after {animation:none;}
  .pond-glint{opacity:.35;}.touch-ripple{display:none;}

@@ -54,7 +54,7 @@ export const neighbors: { name: string; outfit: Outfit; position: Point; greetin
   { name: '阿柚', outfit: 'explorer', position: { x: 952, y: 754 }, greeting: '刚在日报读到一个有趣的小故事～', height: 96 },
   { name: '程序龙', outfit: 'campus', position: { x: 1040, y: 680 }, greeting: '公告栏贴了新的创客活动，一起去吧！', height: 90 },
 ];
-export type Reply = { sticker?: StickerId; createdAt?: number; fromMe?: boolean; avatar?: Outfit; customAvatar?: string; anonymousIdentity?: AnonymousIdentity; id: string; text: string; author: string };
+export type Reply = { textRuns?: TextRun[]; sticker?: StickerId; createdAt?: number; fromMe?: boolean; avatar?: Outfit; customAvatar?: string; anonymousIdentity?: AnonymousIdentity; id: string; text: string; author: string };
 export type NoticeType = 'signal' | 'poster';
 export type Poll = { question: string; options: { label: string; votes: number }[]; selected?: number };
 export type ActivityMeeting = { when: string; where: string };

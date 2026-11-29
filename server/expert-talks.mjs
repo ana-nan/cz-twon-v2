@@ -10,7 +10,7 @@ function field(value, limit) {
   return value.trim();
 }
 
-export function expertTalks(seed, archive, directory = resolve('.town-data')) {
+export function expertTalks(seed, archive, directory = resolve('.town-data'), readTextRuns) {
   const file = resolve(directory,'expert-talks.json');
   const keyFile = resolve(directory,'expert-host.key');
   function write(data) {
@@ -29,7 +29,7 @@ export function expertTalks(seed, archive, directory = resolve('.town-data')) {
           if (!req.headers['content-type']?.startsWith('application/json')) reject(415,'请求格式无效。');
           const chunks=[]; let bytes=0;
           for await (const chunk of req) {
-            bytes+=chunk.length; if (bytes>8192) reject(413,'内容太长了。');
+            bytes+=chunk.length; if (bytes>192*1024) reject(413,'内容太长了。');
             chunks.push(chunk);
           }
           try { action=JSON.parse(Buffer.concat(chunks).toString()); } catch { reject(400,'请求格式无效。'); }
@@ -70,7 +70,7 @@ export function expertTalks(seed, archive, directory = resolve('.town-data')) {
               if (now<talk.start || now>=talk.end) reject(409,'本场当前未开放互动。');
               if (action.type==='ask') {
                 const id=field(action.question,64);
-                if (!talk.questions.some(q=>q.id===id)) talk.questions.unshift({id,author:field(action.author,30),text:field(action.text,300),likes:0});
+                if (!talk.questions.some(q=>q.id===id)) talk.questions.unshift({id,author:field(action.author,30),text:field(action.text,300),textRuns:readTextRuns?.(action.textRuns,action.text.trim()),likes:0});
               } else if (!question) reject(404,'问题已不存在。');
               else if (action.type==='like') {
                 const voters=question.voters??=[];
@@ -83,6 +83,7 @@ export function expertTalks(seed, archive, directory = resolve('.town-data')) {
                 if (guest?.id!==talk.id) reject(403,'请使用本场认证嘉宾的凭证。');
                 if (question.answer) reject(409,'这个问题已经有回复了。');
                 question.answer=field(action.text,1200);
+                question.answerRuns=readTextRuns?.(action.textRuns,question.answer);
               } else reject(400,'未知操作。');
             }
           }

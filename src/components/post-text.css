@@ -18,3 +18,46 @@
 .post-edit-surface[data-empty=true]::before {content:attr(data-placeholder);position:absolute;top:12px;left:14px;right:14px;pointer-events:none;color:#848f88;}
 .post-text-limit {display:block;padding:0 12px 8px;color:#895326;font-size:12px;}
 @media(max-width:450px){.post-formats{padding:5px;gap:1px;}.post-inks{padding-left:3px;}.post-inks button{width:23px;}.post-formats>button{width:26px;}}
+
+.message-toolbar,.message-tools,.compact-editor {display:flex;align-items:center;}
+.message-toolbar {justify-content:space-between;background:var(--ui-tint);border-bottom:1px solid var(--ui-line);padding-right:6px;}
+.message-toolbar .post-formats {border:0;background:transparent;}
+.message-tools {gap:1px;flex:none;}
+.post-text-editor .message-tool {
+  flex:none;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:7px;
+  padding:0;background:transparent;color:var(--ui-muted);font:600 15px/1 system-ui;cursor:pointer;
+}
+.post-text-editor .message-tool:is(:hover,[aria-expanded=true]) {background:var(--ui-selected);color:var(--ui-action);}
+.post-text-editor.compact-editor {position:relative;flex:1;min-width:0;margin:0;overflow:visible;padding:2px;border:0;border-radius:8px;background:transparent;box-shadow:none;}
+.compact-editor .post-edit-surface {flex:1;min-width:0;}
+.compact-editor .post-edit-surface .ProseMirror {min-height:34px;max-height:90px;padding:5px 7px;font:15px/24px system-ui,sans-serif;}
+.compact-editor .post-edit-surface[data-empty=true]::before {inset:5px 7px auto;font:15px/24px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.post-edit-surface[data-empty=true]::before {color:var(--ui-muted);}
+.compact-editor .post-text-limit {position:absolute;bottom:100%;left:0;margin:0;background:var(--ui-surface);border-radius:6px;padding:4px 8px;}
+.pond-letter .pond-detail-field {margin:15px 0;}
+.pond-detail-field .post-text-editor {margin:6px 0;}
+.pond-detail-field .ProseMirror {min-height:80px;max-height:150px;}
+.pond-reply .pond-ink {flex:none;white-space:nowrap;}
+.inline-dragon img {height:34px;width:34px;object-fit:contain;vertical-align:middle;}
+.editor-popover {
+  position:fixed;inset:auto;margin:0;width:min(302px,calc(100vw - 16px));box-sizing:border-box;
+  padding:9px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--ui-line);border-radius:14px;
+  background:var(--ui-surface);color:var(--ui-ink);box-shadow:0 8px 30px #25473f2b;
+}
+.editor-popover .post-formats {border:0;border-radius:8px;background:var(--ui-surface);}
+.post-formats select {max-width:92px;font:14px/1.5 system-ui;color:var(--ui-ink);background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:5px;}
+.expression-tabs {display:flex;gap:2px;border-bottom:1px solid var(--ui-line);padding-bottom:7px;}
+.expression-tabs button,.expression-grid button,.expression-stickers button {border:0;border-radius:7px;background:transparent;color:var(--ui-muted);cursor:pointer;}
+.expression-tabs button {padding:6px 9px;font:600 13px/1.4 system-ui;}
+.expression-tabs button[aria-pressed=true] {background:var(--ui-selected);color:var(--ui-action);}
+.expression-grid,.expression-stickers {display:grid;padding-top:6px;gap:3px;grid-template-columns:repeat(6,minmax(0,1fr));}
+.expression-grid button {height:39px;padding:0;font:25px/1 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;}
+.expression-stickers {grid-template-columns:repeat(4,minmax(0,1fr));}
+.expression-stickers button {padding:3px 0;}
+.expression-stickers .dragon-sticker {width:100%;margin:0;}
+.expression-stickers .dragon-sticker img {max-width:100%;}
+.expression-stickers .dragon-sticker b {padding:4px;font-size:11px;}
+.editor-popover button:is(:hover,:focus-visible) {background:var(--ui-tint);}
+.post-text-editor :focus-visible,.editor-popover :focus-visible {outline:2px solid var(--ui-action);outline-offset:-2px;}
+.post-text-editor .ProseMirror:focus-visible {outline:none;}
+.expert-form .compact-editor {border:1px solid var(--ui-line);background:var(--ui-surface);}
