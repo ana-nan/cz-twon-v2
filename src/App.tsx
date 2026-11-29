@@ -2,7 +2,6 @@ import { BannerManager } from './components/BannerManager';
 import { useBanners } from './hooks/useBanners';
 import { isHttps, type Banner } from './data/banners';
 import { characterArt } from './data/characterArt';
-import { readWorldStyle, type WorldStyle } from './data/worldStyle';
 import { IdentityMenu } from './components/IdentityMenu';
 import { usePublicIdentity } from './hooks/usePublicIdentity';
 import { HonorCelebration } from './components/HonorCelebration';
@@ -43,8 +42,6 @@ function initialOutfit(): Outfit {
 }
 
 export default function App() {
-  const [worldStyle,setWorldStyle] = useState<WorldStyle>(readWorldStyle);
-  useEffect(()=>{try{localStorage.setItem('town-world-style',worldStyle);}catch{/* Keep the session preference. */}},[worldStyle]);
   const [birthdayVisible, setBirthdayVisible] = useState(() => { try { return localStorage.getItem('chuangzhi-birthday-visible') !== 'false'; } catch { return true; } });
   const [night, setNight] = useState(() => { try { return localStorage.getItem('chuangzhi-light-mode') === 'night'; } catch { return false; } });
   const [musicOn, setMusicOn] = useState(() => { try { return localStorage.getItem('chuangzhi-music') !== 'false'; } catch { return true; } });
@@ -122,7 +119,7 @@ export default function App() {
     else setDialog(null);
   };
 
-  return <div className={`town-app immersive-app style-${worldStyle} ${night ? 'is-night' : 'is-day'}`}>
+  return <div className={`town-app immersive-app style-classic ${night ? 'is-night' : 'is-day'}`}>
     <header className="app-header">
       <a className="brand" href="#" onClick={event => { event.preventDefault(); closeDialog(); }}><img className="brand-logo" src={asset('ui/chuangzhi-town-logo.png')} alt="创智小镇"/></a>
       <div className="world-status"><span className="presence"><i/><span className="presence-copy">4 人在<small>{currentScene.name}</small></span></span><span className="status-divider"/><span className="daylight-symbol" aria-label={night ? '夜晚' : '白天'}>{night ? '☾' : '☀'}</span><span className="hud-date">{today}</span></div>
@@ -130,9 +127,9 @@ export default function App() {
     </header>
 
     <main className="game-world">
-      <GameScene key={worldStyle} worldStyle={worldStyle} zoom={zoom} night={night} outfit={outfit} disabled={!!dialog} travel={travel} selected={selected} message={message} birthdayVisible={birthdayVisible} onVisit={visit} onInteract={visit}/>
+      <GameScene zoom={zoom} night={night} outfit={outfit} disabled={!!dialog} travel={travel} selected={selected} message={message} birthdayVisible={birthdayVisible} onVisit={visit} onInteract={visit}/>
     </main>
-    <PlayerDock worldStyle={worldStyle} outfit={outfit} onOutfit={wearOutfit} onWardrobe={() => setDialog({ type: 'wardrobe' })} onMessage={speak}/>
+    <PlayerDock outfit={outfit} onOutfit={wearOutfit} onWardrobe={() => setDialog({ type: 'wardrobe' })} onMessage={speak}/>
 
     {dialog?.type === 'honors' && <Modal wide title="荣誉墙" onClose={closeDialog}><HonorWall progress={honors.progress} saveError={honors.saveError}/></Modal>}
     {dialog?.type === 'briefing' && <Modal drawer title="创智圈" onClose={closeDialog}><DailyBriefing position={circlePosition} saved={saved} identityMenu={<IdentityMenu profile={publicIdentity.identity} onSave={publicIdentity.save}/>} publicName={publicIdentity.identity.name} banners={banners.active} onBanner={openBanner} onVote={vote} initialBoard={dailyBoard} onCompose={() => { setSelected(getPlace(dailyBoard === 'voice' ? 'voice' : 'notice')); setDialog({ type: 'compose', fromBriefing:true }); }} onBoard={setDailyBoard} posts={posts} unread={unread} onPost={post => openPost(post, true)} onDismiss={closeDialog} onMarkAll={() => markRead(posts)}/></Modal>}
@@ -153,11 +150,11 @@ export default function App() {
       if (outfit === item.id) return;
       animateOutfitChange(event.currentTarget.querySelector('img'));
       wearOutfit(item.id);
-    }}><img src={characterArt(item.id,worldStyle)} alt=""/><strong>{item.name}</strong><span>{item.description}</span><small>{outfit === item.id ? '✓ 正在穿' : '试试看'}</small></button>)}</div></Modal>}
+    }}><img src={characterArt(item.id)} alt=""/><strong>{item.name}</strong><span>{item.description}</span><small>{outfit === item.id ? '✓ 正在穿' : '试试看'}</small></button>)}</div></Modal>}
     {dialog?.type === 'painter' && <Modal title="自己画一只小龙" kicker="DRAW YOUR DRAGON" onClose={closeDialog}><DragonPainter saved={customDragon} onSave={url => { saveCustomDragon(url); setCustomDragon(url); wearOutfit('custom', '你的手绘小龙上线啦'); setDialog(null); }} onWear={() => { wearOutfit('custom', '已换上自己画的小龙'); setDialog(null); }}/></Modal>}
     {dialog?.type === 'map' && <Modal wide title="小镇地图" kicker="CHUANGZHI TOWN · 世界导览" onClose={closeDialog}><TownMap onEnter={() => setDialog(null)}/></Modal>}
     {dialog?.type === 'banners' && <Modal wide title="创智圈首页海报管理" onClose={() => setDialog({ type: 'settings' })}><BannerManager items={banners.items} now={banners.now} update={banners.update} posts={posts}/></Modal>}
-    {dialog?.type === 'settings' && <Modal title="小镇氛围" kicker="按你的节奏，慢慢逛" onClose={closeDialog}><SceneSettings onManageBanners={() => setDialog({ type: 'banners' })} worldStyle={worldStyle} onWorldStyle={setWorldStyle} night={night} onNight={setNight} birthday={birthdayVisible} onBirthday={() => setBirthdayVisible(v => !v)} music={musicOn} onMusic={() => setMusicOn(v => !v)} zoom={zoom} onZoom={setZoom}/></Modal>}
+    {dialog?.type === 'settings' && <Modal title="小镇氛围" kicker="按你的节奏，慢慢逛" onClose={closeDialog}><SceneSettings onManageBanners={() => setDialog({ type: 'banners' })} night={night} onNight={setNight} birthday={birthdayVisible} onBirthday={() => setBirthdayVisible(v => !v)} music={musicOn} onMusic={() => setMusicOn(v => !v)} zoom={zoom} onZoom={setZoom}/></Modal>}
     {dialog?.type === 'help' && <Modal title="在小镇里，慢慢逛" kicker="MAKE YOURSELF AT HOME" onClose={closeDialog}><div className="help-steps"><p><b>01</b><span><strong>走到想去的地方</strong>点击广场地面，或按 WASD / 方向键移动。</span></p><p><b>02</b><span><strong>推开一扇门</strong>点建筑查看动态，靠近后按 E 进入讨论。</span></p><p><b>03</b><span><strong>和小伙伴碰个面</strong>点击小龙，或按空格打开表情轮盘；底部可以聊天和换装。</span></p><p><b>04</b><span><strong>留下你的小故事</strong>到创智圈发帖、回复，分享今天的新鲜事。</span></p></div></Modal>}
     {(storageError || saved.storageError || localPond.storageError) && <div className="post-storage-warning" role="alert">浏览器存储空间不足，新内容仅在本次打开期间保留。请减少上传图片大小。</div>}
     <HonorCelebration honor={honors.celebration} onDismiss={honors.dismissCelebration} surface={dialog?.type ?? 'scene'}/>

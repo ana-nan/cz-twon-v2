@@ -9,8 +9,6 @@
 }
 .circle-noticeboard:hover {--board-light:1.07;}
 .circle-noticeboard:focus-visible {outline:3px solid #fff5c7;outline-offset:4px;border-radius:8px;}
-.style-pixel .circle-noticeboard {left:225px;top:507px;z-index:650;}
-.style-pixel .circle-noticeboard img {image-rendering:pixelated;}
 .is-night .circle-noticeboard {--board-light:.75;}
 .is-night .circle-noticeboard:hover {--board-light:.86;}
 

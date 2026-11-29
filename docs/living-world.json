@@ -1,12 +1,11 @@
 {
   "updated": "2026-10-24",
-  "implementation": "Shared WebGL 2 material renderer for classic and pixel town",
+  "implementation": "WebGL 2 material renderer for the illustrated town",
   "artwork": "Existing day/night illustrations retain their composition, palette and lighting. No replacement terrain or foliage sprite is shipped.",
   "modules": {
     "WorldEnvironment.tsx": "Asset loading, requestAnimationFrame lifecycle, context loss recovery and still-art fallback.",
     "materials.ts": "Scene-specific material regions. Daylight color classification provides water, foliage, grass and cloud channels. Raw RGBA upload avoids canvas alpha premultiplication.",
     "materialRenderer.ts": "Continuous water refraction and local ripples; trunk-anchored canopy movement with delayed branch response; coherent grass wind and light; slow cloud displacement and ground shadows; day/night interpolation.",
-    "pixelScene.ts": "Pixel destination coordinates, independent of classic navigation coordinates.",
     "types.ts": "Small shared runtime contract for lighting, player position and local water events."
   },
   "motionDesign": {

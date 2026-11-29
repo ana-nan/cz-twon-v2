@@ -1,9 +1,8 @@
 import { memo, useEffect, useRef, useState, type RefObject } from 'react';
 import { ClassicPondBank, composeDaylight, pondBankImage } from './classicDaylight';
 import { asset } from '../data/town';
-import type { WorldStyle } from '../data/worldStyle';
 import type { WorldRuntimeInput } from './types';
-import { createMaterialMap, worldMaterials } from './materials';
+import { createMaterialMap, worldMaterials as scene } from './materials';
 import { createMaterialRenderer } from './materialRenderer';
 import './world-environment.css';
 
@@ -14,13 +13,12 @@ const loadImage = (path: string) => new Promise<HTMLImageElement>((resolve, reje
   image.src = asset(path);
 });
 
-type Props = { style: WorldStyle; night: boolean; birthday: boolean; runtime: RefObject<WorldRuntimeInput> };
+type Props = { night: boolean; runtime: RefObject<WorldRuntimeInput> };
 
-export const WorldEnvironment = memo(function WorldEnvironment({ style, night, birthday, runtime }: Props) {
+export const WorldEnvironment = memo(function WorldEnvironment({ night, runtime }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
   const [contextVersion, setContextVersion] = useState(0);
-  const scene = worldMaterials[style];
 
   useEffect(() => {
     const element = canvas.current;
@@ -54,12 +52,12 @@ export const WorldEnvironment = memo(function WorldEnvironment({ style, night, b
     element.addEventListener('webglcontextrestored', contextRestored);
     document.addEventListener('visibilitychange', resume);
 
-    Promise.all([loadImage(scene.day), loadImage(scene.night), style === 'classic' ? loadImage(pondBankImage) : null]).then(([base, nightImage, bank]) => {
+    Promise.all([loadImage(scene.day), loadImage(scene.night), loadImage(pondBankImage)]).then(([base, nightImage, bank]) => {
       if (!alive) return;
-      const dayImage = bank ? composeDaylight(base, bank) : base;
-      const materials = createMaterialMap(dayImage, style);
+      const dayImage = composeDaylight(base, bank);
+      const materials = createMaterialMap(dayImage);
       runtime.current.isWater = materials.isWater;
-      renderer = createMaterialRenderer(element, dayImage, nightImage, materials.pixels, style);
+      renderer = createMaterialRenderer(element, dayImage, nightImage, materials.pixels);
       renderer.frame(0, runtime.current, reduced.matches);
       setReady(true);
       resume();
@@ -77,19 +75,16 @@ export const WorldEnvironment = memo(function WorldEnvironment({ style, night, b
       renderer?.dispose();
       runtime.current.isWater = undefined;
     };
-  }, [scene, style, runtime, contextVersion]);
+  }, [runtime, contextVersion]);
 
-  return <>
-    <div className={`world-environment environment-${style} ${night ? 'environment-night' : ''}`} aria-label="创智龙广场">
+  return (
+    <div className={`world-environment environment-classic ${night ? 'environment-night' : ''}`} aria-label="创智龙广场">
       {!ready && <>
         <img className="world-still" src={asset(scene.day)} alt="" draggable={false}/>
-        {style === 'classic' && <ClassicPondBank/>}
+        <ClassicPondBank/>
         <img className="world-still world-still-night" src={asset(scene.night)} alt="" draggable={false}/>
       </>}
       <canvas ref={canvas} className={`world-materials ${ready ? 'is-ready' : ''}`} width={1600} height={900} aria-hidden="true"/>
     </div>
-    {style === 'pixel' && birthday && <div className="pixel-birthday" role="img" aria-label="9·12 生日桌">
-      <img src={asset('pixel/birthday.png')} alt="" draggable={false}/>
-    </div>}
-  </>;
+  );
 });

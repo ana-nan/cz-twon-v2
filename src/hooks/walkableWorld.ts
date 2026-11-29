@@ -1,5 +1,5 @@
 import type { Point } from '../data/town';
-import { guardianPlacements } from '../world/guardian';
+import { guardianPlacement } from '../world/guardian';
 const ellipses = [
  {x:800,y:690,rx:475,ry:175},
  {x:243,y:335,rx:123,ry:26},
@@ -67,25 +67,5 @@ function walkingRoute(start:Point, requested:Point):Point[] {
  return {isWalkable,nearestWalkable,walkingRoute};
 }
 // The basin sits along the front edge of the activity island.
-export const classicNavigation=createNavigation(ellipses,corridors,[guardianPlacements.classic.footprint,{x:446,y:330,rx:80,ry:20}]);
+export const classicNavigation=createNavigation(ellipses,corridors,[guardianPlacement.footprint,{x:446,y:330,rx:80,ry:20}]);
 export const {isWalkable,nearestWalkable,walkingRoute}=classicNavigation;
-export const pixelNavigation=createNavigation([
- {x:875,y:535,rx:380,ry:163},
- {x:266,y:218,rx:87,ry:24},
- {x:227,y:718,rx:125,ry:53},
- {x:1400,y:550,rx:88,ry:24},
-],[
- [{x:280,y:229},{x:321,y:258},17],
- [{x:321,y:258},{x:361,y:284},17],
- [{x:361,y:284},{x:402,y:312},17],
- [{x:402,y:312},{x:451,y:339},17],
- [{x:451,y:339},{x:505,y:363},17],
- [{x:505,y:363},{x:564,y:414},25],
- [{x:564,y:414},{x:680,y:465},25],
- [{x:227,y:718},{x:365,y:654},28],
- [{x:365,y:654},{x:490,y:543},27],
- [{x:490,y:543},{x:650,y:535},30],
- [{x:875,y:660},{x:875,y:895},56],
- [{x:1190,y:535},{x:1465,y:547},24],
- [{x:490,y:543},{x:60,y:566},20],
-],[guardianPlacements.pixel.footprint]);

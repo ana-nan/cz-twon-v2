@@ -1,14 +1,13 @@
 import { memo } from 'react';
 import { asset } from '../data/town';
-import type { WorldStyle } from '../data/worldStyle';
-import { guardianPlacements } from '../world/guardian';
+import { guardianPlacement } from '../world/guardian';
 import './knowledge-guardian.css';
 
-type Props = { worldStyle: WorldStyle; nearby: boolean; speaking: boolean; disabled: boolean; onOpen: () => void };
+type Props = { nearby: boolean; speaking: boolean; disabled: boolean; onOpen: () => void };
 
-export const KnowledgeGuardian = memo(function KnowledgeGuardian({ worldStyle, nearby, speaking, disabled, onOpen }: Props) {
-  const { anchor, size, image, eyes, tail, core } = guardianPlacements[worldStyle];
-  return <button type="button" className={`knowledge-guardian guardian-${worldStyle} ${nearby ? 'is-nearby' : ''}`}
+export const KnowledgeGuardian = memo(function KnowledgeGuardian({ nearby, speaking, disabled, onOpen }: Props) {
+  const { anchor, size, image, eyes, tail, core } = guardianPlacement;
+  return <button type="button" className={`knowledge-guardian ${nearby ? 'is-nearby' : ''}`}
     style={{ left: anchor.x, top: anchor.y, width: size, height: size, zIndex: anchor.y }}
     aria-label="和创智小龙说句话" aria-expanded={speaking} aria-controls={speaking ? 'guardian-speech' : undefined} disabled={disabled} onClick={onOpen}>
     <span className="guardian-art" aria-hidden="true">

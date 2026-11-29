@@ -1,4 +1,3 @@
-import type { WorldStyle } from '../data/worldStyle';
 import type { WorldRuntimeInput } from './types';
 import { worldMaterials } from './materials';
 
@@ -82,7 +81,6 @@ void main() {
       * band * life * 1.8 * ripple.w * water;
   }
 
-  // Keep pixel silhouettes, but interpolate movement continuously to avoid jitter.
   offset *= uMotion;
   vec2 uv = clamp(vUv + offset / WORLD, vec2(.001), vec2(.999));
   vec3 daylight = texture(uDay, uv).rgb;
@@ -101,8 +99,7 @@ void main() {
   artwork *= 1. - cloudShadow * .045 * (1. - water) * (1. - uNightAmount) * uMotion;
   if (p.y < 125. && min(night.r, min(night.g, night.b)) > .7) {
     float smallStar = 1. - smoothstep(35., 52., distance(p, vec2(1240., 78.)));
-    float pixelMoon = 1. - smoothstep(35., 52., distance(p, vec2(987., 65.)));
-    artwork *= 1. - (1. - max(smallStar, pixelMoon)) * uNightAmount * uMotion
+    artwork *= 1. - (1. - smallStar) * uNightAmount * uMotion
       * (.08 + .08 * sin(time * .85 + p.x * .2));
   }
   result = vec4(artwork, 1.);
@@ -114,7 +111,6 @@ export function createMaterialRenderer(
   day: HTMLImageElement | HTMLCanvasElement,
   night: HTMLImageElement,
   mask: ImageData,
-  style: WorldStyle,
 ) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' });
   if (!gl) throw new Error('WebGL 2 is unavailable');
@@ -166,7 +162,7 @@ export function createMaterialRenderer(
     });
     gl.viewport(0, 0, canvas.width, canvas.height);
     const canopies = new Float32Array(12 * 4);
-    worldMaterials[style].canopies.forEach((tree, index) => canopies.set([tree.x, tree.y, tree.rx, tree.ry], index * 4));
+    worldMaterials.canopies.forEach((tree, index) => canopies.set([tree.x, tree.y, tree.rx, tree.ry], index * 4));
     gl.uniform4fv(gl.getUniformLocation(program, 'uCanopies[0]'), canopies);
   } catch (error) { dispose(); throw error; }
 

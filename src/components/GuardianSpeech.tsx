@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Point } from '../data/town';
-import type { WorldStyle } from '../data/worldStyle';
 import { requestGuardianReply } from '../services/guardianSpeech';
 import { Icon } from './Icon';
 
-type Props = { anchor: Point; viewport: { width: number; height: number }; worldStyle: WorldStyle; onClose: () => void };
+type Props = { anchor: Point; viewport: { width: number; height: number }; onClose: () => void };
 
-export function GuardianSpeech({ anchor, viewport, worldStyle, onClose }: Props) {
+export function GuardianSpeech({ anchor, viewport, onClose }: Props) {
   const root = useRef<HTMLElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const request = useRef<AbortController | null>(null);
@@ -51,7 +50,7 @@ export function GuardianSpeech({ anchor, viewport, worldStyle, onClose }: Props)
     }
   };
 
-  return <section ref={root} id="guardian-speech" className={`guardian-speech guardian-speech-${worldStyle}`} style={{ left, top, width }} aria-label="对创智小龙说话"
+  return <section ref={root} id="guardian-speech" className="guardian-speech" style={{ left, top, width }} aria-label="对创智小龙说话"
     onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); onClose(); document.querySelector<HTMLButtonElement>('.knowledge-guardian')?.focus({ preventScroll: true }); } }}>
     {(pending || answer || error) && <div className="guardian-speech-bubble" role="status" aria-live="polite">
       <small>创智小龙</small>

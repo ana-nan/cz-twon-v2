@@ -18,9 +18,6 @@
 .is-night .guardian-ground-light{opacity:1}.is-night .guardian-tail-light{background:radial-gradient(ellipse,#ffebb9b3,#ffc26b42 35%,transparent 72%);width:20%;height:20%}
 .is-night .guardian-core-light{background:radial-gradient(circle,#d6ffffd6,#60ddff45 40%,transparent 70%);width:9%;height:9%}
 .is-night .guardian-label{background:#203b58f5;border-color:#688ba5;color:#f5f1dc}.is-night .guardian-label b{color:#c6e1e5;border-color:#608296}
-.guardian-pixel .guardian-art>img{image-rendering:pixelated;filter:none}.guardian-pixel .guardian-face{shape-rendering:crispEdges}
-.guardian-pixel .guardian-label{border-radius:3px;border-width:2px;box-shadow:2px 3px 0 #203b5830}
-.guardian-pixel .guardian-tail-light{width:12%;height:12%}.guardian-pixel .guardian-core-light{animation-timing-function:steps(4,end)}
 @keyframes guardian-blink{0%,40%,42.6%,100%{opacity:0}40.6%,41.9%{opacity:1}}
 @keyframes guardian-tail{0%,100%{opacity:.55}30%{opacity:.87}68%{opacity:.65}83%{opacity:1}}
 @keyframes guardian-core{0%,100%{opacity:.45}50%{opacity:1}}
@@ -44,8 +41,6 @@
 .guardian-thinking{display:flex;align-items:center;gap:5px;height:35px}
 .guardian-thinking i{width:5px;height:5px;background:#7d9e8a;border-radius:50%;animation:guardian-thinking 1s ease-in-out infinite}
 .guardian-thinking i:nth-child(2){animation-delay:.15s}.guardian-thinking i:nth-child(3){animation-delay:.3s}
-.guardian-speech-pixel .guardian-speech-bubble,.guardian-speech-pixel .guardian-speech-input{border-radius:5px;border-width:2px;box-shadow:3px 4px 0 #203b5826}
-.guardian-speech-pixel .guardian-speech-input button{border-radius:3px}
 @keyframes guardian-speech-appear{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 @keyframes guardian-thinking{0%,100%{opacity:.4;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){.guardian-eyelid{animation:none;opacity:0}.guardian-tail-light,.guardian-core-light,.guardian-speech,.guardian-thinking i{animation:none}.guardian-art,.guardian-ground-light,.guardian-label{transition:none}}

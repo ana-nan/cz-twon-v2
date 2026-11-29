@@ -47,17 +47,31 @@ export function DailyBriefing({ position, saved, identityMenu, publicName, banne
   const visible = entries.filter(post => ((board === 'home') || (board === 'saved' ? bookmarks.includes(post.id) : boardOf(post) === board)) && words.every(word => [post.title,post.body,post.author,editorialBoards.find(item => item.id === boardOf(post))?.name].join(' ').toLocaleLowerCase().includes(word))).sort((a,b) => Number(featuredIds.includes(b.id)) - Number(featuredIds.includes(a.id)));
   const fresh = new Set(unread.map(post => post.id));
   const date = new Intl.DateTimeFormat('zh-CN', { month:'long',day:'numeric',weekday:'long',timeZone:'Asia/Shanghai' }).format(new Date());
-  const account = <div className="feed-account"><time>{date}</time><span className="feed-count" role="status">{!isExpert && (visible.length + (query ? ' 篇匹配内容' : ' 篇'))}</span>{identityMenu}</div>;
+  const boardTitle = isExpert ? '大咖面对面' : board === 'home' ? '今日推荐' : board === 'saved' ? '我的收藏' : editorialBoards.find(item => item.id === board)?.name;
   return <div className="daily-briefing editorial-paper">
-
-    <HomeBanner banners={banners} onOpen={banner => { rememberPosition(); onBanner(banner); }}/>
-    <form className="editorial-search" role="search" onSubmit={event => event.preventDefault()}><Icon name="search" size={19}/><input aria-label="搜索创智圈内容" value={query} onChange={event => setQuery(event.target.value)} placeholder={isExpert ? "搜索话题、嘉宾或问答…" : "搜索标题、内容、作者或板块…"}/>{query && <button type="button" onClick={() => setQuery('')} aria-label="清空搜索">×</button>}<button type="submit">搜索</button></form>
-    <div className="editorial-topics"><span>发现：</span>{['活动','文献','小作品'].map(term => <button key={term} onClick={() => {setBoard('home');setFeedQuery(term);}}>{term}</button>)}<small>内容来自创智圈</small></div>
-<div className="editorial-layout"><nav className="editorial-nav" aria-label="创智圈板块"><button className="feed-home-tab" aria-pressed={board==='home'} onClick={()=>setBoard('home')}><Icon name="home" size={18}/>首页推荐</button><button aria-pressed={board==='saved'} onClick={()=>setBoard('saved')}><Icon name="bookmark" size={18}/>我的收藏 <small>{entries.filter(post=>bookmarks.includes(post.id)).length}</small></button><p>全部板块</p><button aria-pressed={board==='expert'} onClick={()=>setBoard('expert')}><Icon name="people" size={18}/>大咖面对面</button>{editorialBoards.map(item=><button key={item.id} aria-pressed={board===item.id} onClick={()=>setBoard(item.id)}><Icon name={item.icon} size={18}/>{item.name}</button>)}<small className="bookmark-note">收藏保存在当前浏览器</small></nav>
-    <section ref={feed} className="editorial-feed" tabIndex={0} aria-label={isExpert ? '大咖面对面' : '推荐内容'}>
-      <header className="editorial-feed-heading"><h3>{isExpert ? '大咖面对面' : board==='home' ? '今日推荐' : board==='saved' ? '我的收藏' : editorialBoards.find(item=>item.id===board)?.name}</h3>
-        <div className="feed-heading-actions">{account}<button onClick={() => { rememberPosition(); onCompose(); }} title="发布创智圈动态"><Icon name="plus" size={16}/>发动态</button></div>
+    <nav className="editorial-nav" aria-label="创智圈板块">
+      <button className="feed-home-tab" aria-pressed={board === 'home'} onClick={() => setBoard('home')}><Icon name="home" size={18}/>首页推荐</button>
+      <button aria-pressed={board === 'saved'} onClick={() => setBoard('saved')}><Icon name="bookmark" size={18}/>我的收藏 <small>{entries.filter(post => bookmarks.includes(post.id)).length}</small></button>
+      <p>全部板块</p>
+      <button aria-pressed={isExpert} onClick={() => setBoard('expert')}><Icon name="people" size={18}/>大咖面对面</button>
+      {editorialBoards.map(item => <button key={item.id} aria-pressed={board === item.id} onClick={() => setBoard(item.id)}><Icon name={item.icon} size={18}/>{item.name}</button>)}
+      <time className="circle-date">{date}</time>
+    </nav>
+    <div className="circle-workspace">
+      <HomeBanner banners={banners} onOpen={banner => { rememberPosition(); onBanner(banner); }}/>
+      <header className="editorial-feed-heading">
+        <div className="circle-section-title"><h3>{boardTitle}</h3>{!isExpert && <small className="feed-count" role="status">{visible.length} 篇</small>}</div>
+        <div className="feed-heading-actions">
+          <form className="editorial-search" role="search" onSubmit={event => event.preventDefault()}>
+            <Icon name="search" size={16}/>
+            <input aria-label="搜索创智圈内容" value={query} onChange={event => setQuery(event.target.value)} placeholder={isExpert ? '搜索话题、嘉宾或问答' : '搜索内容、作者或板块'}/>
+            {query && <button type="button" onClick={() => setQuery('')} aria-label="清空搜索"><Icon name="close" size={15}/></button>}
+          </form>
+          <div className="feed-account">{identityMenu}</div>
+          <button onClick={() => { rememberPosition(); onCompose(); }} title="发布创智圈动态"><Icon name="plus" size={16}/>发动态</button>
+        </div>
       </header>
+      <section ref={feed} className="editorial-feed" tabIndex={0} aria-label={isExpert ? '大咖面对面' : '推荐内容'}>
       {isExpert ? <ExpertTalks name={publicName} words={words}/> : <>
     {hot.length > 0 && <section className="hot-discussions" aria-label="热门讨论">
       <header><strong>热门讨论</strong><small>近 7 天</small></header>
