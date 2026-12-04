@@ -1,0 +1,1430 @@
+{
+  "version": 2,
+  "source": {
+    "width": 1671,
+    "height": 941
+  },
+  "scenes": {
+    "day": [
+      {
+        "id": "original-cloud-high",
+        "x": 1212,
+        "y": 58,
+        "width": 180,
+        "height": 43,
+        "z": 3,
+        "src": "original-scene/v2/day/original-cloud-high.png?v=70ceb01ec9cd"
+      },
+      {
+        "id": "original-cloud-center",
+        "x": 1016,
+        "y": 144,
+        "width": 124,
+        "height": 30,
+        "z": 3,
+        "src": "original-scene/v2/day/original-cloud-center.png?v=4888fb549281"
+      },
+      {
+        "id": "original-cloud-horizon",
+        "x": 0,
+        "y": 59,
+        "width": 1671,
+        "height": 191,
+        "z": 4,
+        "src": "original-scene/v2/day/original-cloud-horizon.png?v=a6d21f10a97f"
+      },
+      {
+        "id": "original-mountain-ridge",
+        "x": 0,
+        "y": 184,
+        "width": 1671,
+        "height": 151,
+        "z": 5,
+        "src": "original-scene/v2/day/original-mountain-ridge.png?v=9cf04116e47e"
+      },
+      {
+        "id": "far-campus-west",
+        "x": 529,
+        "y": 256,
+        "width": 74,
+        "height": 37,
+        "z": 15,
+        "src": "original-scene/v2/day/far-campus-west.png?v=f5b16aeec212"
+      },
+      {
+        "id": "far-campus-library",
+        "x": 664,
+        "y": 259,
+        "width": 142,
+        "height": 33,
+        "z": 15,
+        "src": "original-scene/v2/day/far-campus-library.png?v=e5a8a8eba37a"
+      },
+      {
+        "id": "far-campus-west-wing",
+        "x": 828,
+        "y": 239,
+        "width": 108,
+        "height": 43,
+        "z": 15,
+        "src": "original-scene/v2/day/far-campus-west-wing.png?v=f64f96681c7b"
+      },
+      {
+        "id": "far-campus-east-wing",
+        "x": 969,
+        "y": 230,
+        "width": 94,
+        "height": 53,
+        "z": 15,
+        "src": "original-scene/v2/day/far-campus-east-wing.png?v=3ed887ba9fcc"
+      },
+      {
+        "id": "far-campus-east",
+        "x": 1107,
+        "y": 244,
+        "width": 177,
+        "height": 49,
+        "z": 15,
+        "src": "original-scene/v2/day/far-campus-east.png?v=5bde9fa7bd03"
+      },
+      {
+        "id": "far-campus-clock-tower",
+        "x": 933,
+        "y": 168,
+        "width": 38,
+        "height": 108,
+        "z": 16,
+        "src": "original-scene/v2/day/far-campus-clock-tower.png?v=97c7ce9b7b1c"
+      },
+      {
+        "id": "original-distant-west-shore",
+        "x": 0,
+        "y": 225,
+        "width": 156,
+        "height": 87,
+        "z": 18,
+        "src": "original-scene/v2/day/original-distant-west-shore.png?v=55b8ae947079"
+      },
+      {
+        "id": "original-distant-campus-grove",
+        "x": 386,
+        "y": 238,
+        "width": 762,
+        "height": 89,
+        "z": 18,
+        "src": "original-scene/v2/day/original-distant-campus-grove.png?v=571457e3a804"
+      },
+      {
+        "id": "original-distant-east-shore",
+        "x": 1256,
+        "y": 232,
+        "width": 415,
+        "height": 120,
+        "z": 18,
+        "src": "original-scene/v2/day/original-distant-east-shore.png?v=5e950a55cb48"
+      },
+      {
+        "id": "original-island-tree-left",
+        "x": 56,
+        "y": 178,
+        "width": 111,
+        "height": 147,
+        "z": 307,
+        "src": "original-scene/v2/day/original-island-tree-left.png?v=c74921ee30e7"
+      },
+      {
+        "id": "original-island-tree",
+        "x": 337,
+        "y": 180,
+        "width": 115,
+        "height": 151,
+        "z": 309,
+        "src": "original-scene/v2/day/original-island-tree.png?v=ee79e8e3831a"
+      },
+      {
+        "id": "original-bank-tree-far",
+        "x": 1363,
+        "y": 185,
+        "width": 148,
+        "height": 150,
+        "z": 319,
+        "src": "original-scene/v2/day/original-bank-tree-far.png?v=01f97ef79032"
+      },
+      {
+        "id": "original-bank-tree-edge",
+        "x": 1589,
+        "y": 206,
+        "width": 82,
+        "height": 130,
+        "z": 320,
+        "src": "original-scene/v2/day/original-bank-tree-edge.png?v=6027fdb44204"
+      },
+      {
+        "id": "original-sailboat",
+        "x": 932,
+        "y": 300,
+        "width": 40,
+        "height": 45,
+        "z": 325,
+        "src": "original-scene/v2/day/original-sailboat.png?v=5174f40b8bde"
+      },
+      {
+        "id": "original-bank-tree-middle",
+        "x": 1270,
+        "y": 221,
+        "width": 122,
+        "height": 130,
+        "z": 328,
+        "src": "original-scene/v2/day/original-bank-tree-middle.png?v=c9dcd299074b"
+      },
+      {
+        "id": "original-pavilion-shore-flowerbed",
+        "x": 35,
+        "y": 301,
+        "width": 268,
+        "height": 97,
+        "z": 337,
+        "src": "original-scene/v2/day/original-pavilion-shore-flowerbed.png?v=a20d76184984"
+      },
+      {
+        "id": "original-pool-rear-flowerbed",
+        "x": 388,
+        "y": 299,
+        "width": 233,
+        "height": 79,
+        "z": 337,
+        "src": "original-scene/v2/day/original-pool-rear-flowerbed.png?v=c98192ef2d30"
+      },
+      {
+        "id": "activity-pavilion",
+        "x": 129,
+        "y": 118,
+        "width": 244,
+        "height": 234,
+        "z": 338,
+        "src": "original-scene/v2/day/activity-pavilion.png?v=fbbf70783e10"
+      },
+      {
+        "id": "original-rock-islet",
+        "x": 683,
+        "y": 302,
+        "width": 155,
+        "height": 56,
+        "z": 341,
+        "src": "original-scene/v2/day/original-rock-islet.png?v=aa9e29e86c71"
+      },
+      {
+        "id": "original-wishing-pool",
+        "x": 353,
+        "y": 317,
+        "width": 230,
+        "height": 72,
+        "z": 345,
+        "src": "original-scene/v2/day/original-wishing-pool.png?v=9fc1b998aa6a"
+      },
+      {
+        "id": "original-upper-platform-rear-flowerbed",
+        "x": 1355,
+        "y": 314,
+        "width": 90,
+        "height": 40,
+        "z": 357,
+        "src": "original-scene/v2/day/original-upper-platform-rear-flowerbed.png?v=6e23cc1401b8"
+      },
+      {
+        "id": "original-rear-lamp-bank-right",
+        "x": 1433,
+        "y": 321,
+        "width": 34,
+        "height": 53,
+        "z": 369,
+        "src": "original-scene/v2/day/original-rear-lamp-bank-right.png?v=c811747581f6"
+      },
+      {
+        "id": "original-stepping-stone-1",
+        "x": 324,
+        "y": 364,
+        "width": 84,
+        "height": 30,
+        "z": 370,
+        "src": "original-scene/v2/day/original-stepping-stone-1.png?v=a33b5b7af788"
+      },
+      {
+        "id": "original-rear-lamp-bank-left",
+        "x": 1244,
+        "y": 325,
+        "width": 38,
+        "height": 64,
+        "z": 379,
+        "src": "original-scene/v2/day/original-rear-lamp-bank-left.png?v=e4a7adf0a11a"
+      },
+      {
+        "id": "original-bank-tree-near",
+        "x": 1116,
+        "y": 233,
+        "width": 154,
+        "height": 165,
+        "z": 380,
+        "src": "original-scene/v2/day/original-bank-tree-near.png?v=e47f0b00a32f"
+      },
+      {
+        "id": "original-rear-rail-bank",
+        "x": 1086,
+        "y": 349,
+        "width": 214,
+        "height": 54,
+        "z": 386,
+        "src": "original-scene/v2/day/original-rear-rail-bank.png?v=bc4bb6714de6"
+      },
+      {
+        "id": "original-upper-platform-left-flowerbed",
+        "x": 1277,
+        "y": 333,
+        "width": 92,
+        "height": 55,
+        "z": 389,
+        "src": "original-scene/v2/day/original-upper-platform-left-flowerbed.png?v=49af000ed7f9"
+      },
+      {
+        "id": "original-stepping-stone-2",
+        "x": 374,
+        "y": 381,
+        "width": 89,
+        "height": 33,
+        "z": 394,
+        "src": "original-scene/v2/day/original-stepping-stone-2.png?v=578dc1ca90ab"
+      },
+      {
+        "id": "original-upper-bench-left-flowerbed",
+        "x": 1437,
+        "y": 330,
+        "width": 60,
+        "height": 58,
+        "z": 394,
+        "src": "original-scene/v2/day/original-upper-bench-left-flowerbed.png?v=d9245b6e9e00"
+      },
+      {
+        "id": "original-bench-upper",
+        "x": 1467,
+        "y": 336,
+        "width": 143,
+        "height": 72,
+        "z": 395,
+        "src": "original-scene/v2/day/original-bench-upper.png?v=62bc07ec2abe"
+      },
+      {
+        "id": "original-rear-center-bank-shrub",
+        "x": 1031,
+        "y": 371,
+        "width": 80,
+        "height": 57,
+        "z": 404,
+        "src": "original-scene/v2/day/original-rear-center-bank-shrub.png?v=5d0f42b73186"
+      },
+      {
+        "id": "original-upper-bench-right-flowerbed",
+        "x": 1595,
+        "y": 346,
+        "width": 76,
+        "height": 65,
+        "z": 411,
+        "src": "original-scene/v2/day/original-upper-bench-right-flowerbed.png?v=0e31a57c46c3"
+      },
+      {
+        "id": "original-rear-rail-center",
+        "x": 685,
+        "y": 397,
+        "width": 287,
+        "height": 38,
+        "z": 412,
+        "src": "original-scene/v2/day/original-rear-rail-center.png?v=2157d5683981"
+      },
+      {
+        "id": "original-stepping-stone-3",
+        "x": 421,
+        "y": 403,
+        "width": 101,
+        "height": 34,
+        "z": 420,
+        "src": "original-scene/v2/day/original-stepping-stone-3.png?v=59f0e0606640"
+      },
+      {
+        "id": "original-rear-lamp-center",
+        "x": 992,
+        "y": 361,
+        "width": 44,
+        "height": 77,
+        "z": 425,
+        "src": "original-scene/v2/day/original-rear-lamp-center.png?v=f26228f5328e"
+      },
+      {
+        "id": "original-rear-lamp-left",
+        "x": 626,
+        "y": 383,
+        "width": 42,
+        "height": 67,
+        "z": 442,
+        "src": "original-scene/v2/day/original-rear-lamp-left.png?v=a01844bdec5e"
+      },
+      {
+        "id": "original-rear-right-rail-flowerbed",
+        "x": 1071,
+        "y": 374,
+        "width": 246,
+        "height": 73,
+        "z": 443,
+        "src": "original-scene/v2/day/original-rear-right-rail-flowerbed.png?v=0e014f0129fb"
+      },
+      {
+        "id": "original-stepping-stone-4",
+        "x": 463,
+        "y": 426,
+        "width": 112,
+        "height": 40,
+        "z": 445,
+        "src": "original-scene/v2/day/original-stepping-stone-4.png?v=58a2bdd6d5ee"
+      },
+      {
+        "id": "original-pool-step-flowerbed",
+        "x": 554,
+        "y": 399,
+        "width": 78,
+        "height": 52,
+        "z": 448,
+        "src": "original-scene/v2/day/original-pool-step-flowerbed.png?v=e1e79642b97a"
+      },
+      {
+        "id": "original-rear-lamp-stair-left",
+        "x": 1214,
+        "y": 392,
+        "width": 50,
+        "height": 92,
+        "z": 466,
+        "src": "original-scene/v2/day/original-rear-lamp-stair-left.png?v=4647e49da658"
+      },
+      {
+        "id": "original-rear-center-lamp-flowerbed",
+        "x": 947,
+        "y": 404,
+        "width": 131,
+        "height": 58,
+        "z": 469,
+        "src": "original-scene/v2/day/original-rear-center-lamp-flowerbed.png?v=092e8193be32"
+      },
+      {
+        "id": "original-rear-left-lamp-flowerbed",
+        "x": 592,
+        "y": 400,
+        "width": 121,
+        "height": 68,
+        "z": 475,
+        "src": "original-scene/v2/day/original-rear-left-lamp-flowerbed.png?v=c1059100d057"
+      },
+      {
+        "id": "original-rear-lamp-stair-right",
+        "x": 1406,
+        "y": 420,
+        "width": 51,
+        "height": 71,
+        "z": 488,
+        "src": "original-scene/v2/day/original-rear-lamp-stair-right.png?v=5222258922aa"
+      },
+      {
+        "id": "original-left-rear-terrace-hedge",
+        "x": 183,
+        "y": 449,
+        "width": 256,
+        "height": 96,
+        "z": 494,
+        "src": "original-scene/v2/day/original-left-rear-terrace-hedge.png?v=b652f7c59f8d"
+      },
+      {
+        "id": "original-left-lakeside-hedge",
+        "x": 0,
+        "y": 453,
+        "width": 260,
+        "height": 109,
+        "z": 495,
+        "src": "original-scene/v2/day/original-left-lakeside-hedge.png?v=d04845cd398f"
+      },
+      {
+        "id": "original-stair-side-bank-shrub",
+        "x": 1454,
+        "y": 436,
+        "width": 93,
+        "height": 80,
+        "z": 515,
+        "src": "original-scene/v2/day/original-stair-side-bank-shrub.png?v=e6f56498a2d1"
+      },
+      {
+        "id": "original-stair-lamp-flowerbed",
+        "x": 1376,
+        "y": 475,
+        "width": 121,
+        "height": 58,
+        "z": 535,
+        "src": "original-scene/v2/day/original-stair-lamp-flowerbed.png?v=a56c8b11461e"
+      },
+      {
+        "id": "original-left-stool-garden",
+        "x": 0,
+        "y": 524,
+        "width": 196,
+        "height": 192,
+        "z": 621,
+        "src": "original-scene/v2/day/original-left-stool-garden.png?v=bdedee537982"
+      },
+      {
+        "id": "original-left-stool-garden-inner",
+        "x": 180,
+        "y": 506,
+        "width": 304,
+        "height": 205,
+        "z": 622,
+        "src": "original-scene/v2/day/original-left-stool-garden-inner.png?v=a73522b4867d"
+      },
+      {
+        "id": "original-right-bench-garden",
+        "x": 1308,
+        "y": 533,
+        "width": 225,
+        "height": 185,
+        "z": 678,
+        "src": "original-scene/v2/day/original-right-bench-garden.png?v=671108a7224f"
+      },
+      {
+        "id": "original-stool-back-center",
+        "x": 223,
+        "y": 655,
+        "width": 76,
+        "height": 49,
+        "z": 120,
+        "src": "original-scene/v2/day/original-stool-back-center.png?v=acbcbe1d2627"
+      },
+      {
+        "id": "original-stool-back-left",
+        "x": 112,
+        "y": 663,
+        "width": 80,
+        "height": 49,
+        "z": 120,
+        "src": "original-scene/v2/day/original-stool-back-left.png?v=e9a436a0d8b8"
+      },
+      {
+        "id": "original-stool-back-right",
+        "x": 323,
+        "y": 677,
+        "width": 74,
+        "height": 52,
+        "z": 120,
+        "src": "original-scene/v2/day/original-stool-back-right.png?v=1ca9a4c42e5a"
+      },
+      {
+        "id": "original-bench-lower",
+        "x": 1441,
+        "y": 600,
+        "width": 184,
+        "height": 122,
+        "z": 704,
+        "src": "original-scene/v2/day/original-bench-lower.png?v=c2b33815df15"
+      },
+      {
+        "id": "original-stool-front-right",
+        "x": 267,
+        "y": 706,
+        "width": 72,
+        "height": 53,
+        "z": 120,
+        "src": "original-scene/v2/day/original-stool-front-right.png?v=ae63a2f4cd06"
+      },
+      {
+        "id": "original-stool-front-left",
+        "x": 131,
+        "y": 706,
+        "width": 74,
+        "height": 56,
+        "z": 120,
+        "src": "original-scene/v2/day/original-stool-front-left.png?v=ebf5a4915108"
+      },
+      {
+        "id": "original-stool-front-flowerbed",
+        "x": 316,
+        "y": 721,
+        "width": 202,
+        "height": 111,
+        "z": 799,
+        "src": "original-scene/v2/day/original-stool-front-flowerbed.png?v=6b9c87bd89ce"
+      },
+      {
+        "id": "original-right-terrace-flowerbed",
+        "x": 1023,
+        "y": 710,
+        "width": 379,
+        "height": 182,
+        "z": 821,
+        "src": "original-scene/v2/day/original-right-terrace-flowerbed.png?v=43e785651844"
+      },
+      {
+        "id": "original-front-rail-left-edge",
+        "x": 0,
+        "y": 735,
+        "width": 20,
+        "height": 32,
+        "z": 899,
+        "src": "original-scene/v2/day/original-front-rail-left-edge.png?v=93bb09c64c8f"
+      },
+      {
+        "id": "original-front-rail-left-outer",
+        "x": 63,
+        "y": 770,
+        "width": 139,
+        "height": 77,
+        "z": 900,
+        "src": "original-scene/v2/day/original-front-rail-left-outer.png?v=d9be3683e2c2"
+      },
+      {
+        "id": "original-front-rail-left-inner",
+        "x": 261,
+        "y": 838,
+        "width": 228,
+        "height": 57,
+        "z": 901,
+        "src": "original-scene/v2/day/original-front-rail-left-inner.png?v=213d98b2da5f"
+      },
+      {
+        "id": "original-front-post-left-outer",
+        "x": 16,
+        "y": 713,
+        "width": 71,
+        "height": 97,
+        "z": 902,
+        "src": "original-scene/v2/day/original-front-post-left-outer.png?v=b9d56c4345e0"
+      },
+      {
+        "id": "original-front-rail-right-inner",
+        "x": 1193,
+        "y": 838,
+        "width": 227,
+        "height": 64,
+        "z": 903,
+        "src": "original-scene/v2/day/original-front-rail-right-inner.png?v=b5956cbb5970"
+      },
+      {
+        "id": "original-front-post-left-middle",
+        "x": 198,
+        "y": 776,
+        "width": 78,
+        "height": 83,
+        "z": 904,
+        "src": "original-scene/v2/day/original-front-post-left-middle.png?v=37bff9fc369e"
+      },
+      {
+        "id": "original-front-rail-right-outer",
+        "x": 1483,
+        "y": 805,
+        "width": 108,
+        "height": 58,
+        "z": 905,
+        "src": "original-scene/v2/day/original-front-rail-right-outer.png?v=81a44b14a3d5"
+      },
+      {
+        "id": "original-front-post-left-inner",
+        "x": 497,
+        "y": 781,
+        "width": 71,
+        "height": 129,
+        "z": 906,
+        "src": "original-scene/v2/day/original-front-post-left-inner.png?v=2b528b551281"
+      },
+      {
+        "id": "original-front-post-right-inner",
+        "x": 1108,
+        "y": 783,
+        "width": 76,
+        "height": 129,
+        "z": 908,
+        "src": "original-scene/v2/day/original-front-post-right-inner.png?v=9d8573214c15"
+      },
+      {
+        "id": "original-front-post-right-outer",
+        "x": 1407,
+        "y": 769,
+        "width": 82,
+        "height": 124,
+        "z": 910,
+        "src": "original-scene/v2/day/original-front-post-right-outer.png?v=1c0203b9aa86"
+      },
+      {
+        "id": "original-foreground-left",
+        "x": 0,
+        "y": 793,
+        "width": 458,
+        "height": 148,
+        "z": 917,
+        "src": "original-scene/v2/day/original-foreground-left.png?v=6b61609195e3"
+      },
+      {
+        "id": "original-foreground-left-pillar-shrub",
+        "x": 466,
+        "y": 849,
+        "width": 73,
+        "height": 62,
+        "z": 918,
+        "src": "original-scene/v2/day/original-foreground-left-pillar-shrub.png?v=171d2a2e2d4c"
+      },
+      {
+        "id": "original-foreground-right",
+        "x": 1239,
+        "y": 736,
+        "width": 432,
+        "height": 205,
+        "z": 919,
+        "src": "original-scene/v2/day/original-foreground-right.png?v=fa72fcf64b5c"
+      },
+      {
+        "id": "original-foreground-right-pillar-shrub",
+        "x": 1144,
+        "y": 869,
+        "width": 89,
+        "height": 65,
+        "z": 920,
+        "src": "original-scene/v2/day/original-foreground-right-pillar-shrub.png?v=28b103909e41"
+      },
+      {
+        "id": "original-canopy-left",
+        "x": 0,
+        "y": 0,
+        "width": 334,
+        "height": 226,
+        "z": 943,
+        "src": "original-scene/v2/day/original-canopy-left.png?v=a6a539439284"
+      },
+      {
+        "id": "original-canopy-right",
+        "x": 1405,
+        "y": 0,
+        "width": 266,
+        "height": 201,
+        "z": 944,
+        "src": "original-scene/v2/day/original-canopy-right.png?v=ff81febddddd"
+      }
+    ],
+    "night": [
+      {
+        "id": "original-cloud-high",
+        "x": 1188,
+        "y": 72,
+        "width": 162,
+        "height": 34,
+        "z": 3,
+        "src": "original-scene/v2/night/original-cloud-high.png?v=84271c58d31c"
+      },
+      {
+        "id": "original-cloud-center",
+        "x": 1000,
+        "y": 134,
+        "width": 139,
+        "height": 39,
+        "z": 3,
+        "src": "original-scene/v2/night/original-cloud-center.png?v=464ea4024db5"
+      },
+      {
+        "id": "original-moon",
+        "x": 1304,
+        "y": 33,
+        "width": 43,
+        "height": 44,
+        "z": 3,
+        "src": "original-scene/v2/night/original-moon.png?v=9ea7149646eb"
+      },
+      {
+        "id": "original-cloud-horizon",
+        "x": 3,
+        "y": 52,
+        "width": 1668,
+        "height": 284,
+        "z": 4,
+        "src": "original-scene/v2/night/original-cloud-horizon.png?v=8c0b8a643978"
+      },
+      {
+        "id": "original-mountain-ridge",
+        "x": 0,
+        "y": 157,
+        "width": 1671,
+        "height": 178,
+        "z": 5,
+        "src": "original-scene/v2/night/original-mountain-ridge.png?v=9a40572580e4"
+      },
+      {
+        "id": "far-campus-west",
+        "x": 533,
+        "y": 256,
+        "width": 70,
+        "height": 41,
+        "z": 15,
+        "src": "original-scene/v2/night/far-campus-west.png?v=d06ee7a9a9ee"
+      },
+      {
+        "id": "far-campus-library",
+        "x": 658,
+        "y": 262,
+        "width": 146,
+        "height": 40,
+        "z": 15,
+        "src": "original-scene/v2/night/far-campus-library.png?v=66e7e94d5d07"
+      },
+      {
+        "id": "far-campus-west-wing",
+        "x": 823,
+        "y": 242,
+        "width": 113,
+        "height": 43,
+        "z": 15,
+        "src": "original-scene/v2/night/far-campus-west-wing.png?v=86837c002793"
+      },
+      {
+        "id": "far-campus-east-wing",
+        "x": 971,
+        "y": 235,
+        "width": 91,
+        "height": 51,
+        "z": 15,
+        "src": "original-scene/v2/night/far-campus-east-wing.png?v=09e2d1dfb3bd"
+      },
+      {
+        "id": "far-campus-east",
+        "x": 1107,
+        "y": 247,
+        "width": 177,
+        "height": 45,
+        "z": 15,
+        "src": "original-scene/v2/night/far-campus-east.png?v=e6e603420b9e"
+      },
+      {
+        "id": "far-campus-clock-tower",
+        "x": 932,
+        "y": 170,
+        "width": 38,
+        "height": 108,
+        "z": 16,
+        "src": "original-scene/v2/night/far-campus-clock-tower.png?v=61990c3031a5"
+      },
+      {
+        "id": "original-distant-west-shore",
+        "x": 0,
+        "y": 247,
+        "width": 155,
+        "height": 63,
+        "z": 18,
+        "src": "original-scene/v2/night/original-distant-west-shore.png?v=c411ce805b78"
+      },
+      {
+        "id": "original-distant-campus-grove",
+        "x": 389,
+        "y": 247,
+        "width": 845,
+        "height": 80,
+        "z": 18,
+        "src": "original-scene/v2/night/original-distant-campus-grove.png?v=e138afdc40f8"
+      },
+      {
+        "id": "original-distant-east-shore",
+        "x": 1263,
+        "y": 232,
+        "width": 408,
+        "height": 120,
+        "z": 18,
+        "src": "original-scene/v2/night/original-distant-east-shore.png?v=933ce57e74fe"
+      },
+      {
+        "id": "original-island-tree-left",
+        "x": 50,
+        "y": 178,
+        "width": 119,
+        "height": 154,
+        "z": 307,
+        "src": "original-scene/v2/night/original-island-tree-left.png?v=189db71a9bfd"
+      },
+      {
+        "id": "original-island-tree",
+        "x": 336,
+        "y": 180,
+        "width": 123,
+        "height": 147,
+        "z": 309,
+        "src": "original-scene/v2/night/original-island-tree.png?v=da5e0108184e"
+      },
+      {
+        "id": "original-bank-tree-far",
+        "x": 1363,
+        "y": 179,
+        "width": 149,
+        "height": 162,
+        "z": 319,
+        "src": "original-scene/v2/night/original-bank-tree-far.png?v=8f71b87d5c53"
+      },
+      {
+        "id": "original-bank-tree-edge",
+        "x": 1581,
+        "y": 203,
+        "width": 90,
+        "height": 140,
+        "z": 320,
+        "src": "original-scene/v2/night/original-bank-tree-edge.png?v=68c4ced97220"
+      },
+      {
+        "id": "original-sailboat",
+        "x": 928,
+        "y": 304,
+        "width": 45,
+        "height": 46,
+        "z": 325,
+        "src": "original-scene/v2/night/original-sailboat.png?v=02f6f5d8d23a"
+      },
+      {
+        "id": "original-bank-tree-middle",
+        "x": 1266,
+        "y": 220,
+        "width": 130,
+        "height": 133,
+        "z": 328,
+        "src": "original-scene/v2/night/original-bank-tree-middle.png?v=b2aa29e796ac"
+      },
+      {
+        "id": "original-pavilion-shore-flowerbed",
+        "x": 29,
+        "y": 310,
+        "width": 277,
+        "height": 88,
+        "z": 337,
+        "src": "original-scene/v2/night/original-pavilion-shore-flowerbed.png?v=54d735db9420"
+      },
+      {
+        "id": "original-pool-rear-flowerbed",
+        "x": 389,
+        "y": 299,
+        "width": 245,
+        "height": 79,
+        "z": 337,
+        "src": "original-scene/v2/night/original-pool-rear-flowerbed.png?v=db86d26abab7"
+      },
+      {
+        "id": "activity-pavilion",
+        "x": 122,
+        "y": 109,
+        "width": 253,
+        "height": 243,
+        "z": 338,
+        "src": "original-scene/v2/night/activity-pavilion.png?v=dc0369e9df41"
+      },
+      {
+        "id": "original-rock-islet",
+        "x": 682,
+        "y": 303,
+        "width": 157,
+        "height": 57,
+        "z": 341,
+        "src": "original-scene/v2/night/original-rock-islet.png?v=e25a606081a1"
+      },
+      {
+        "id": "original-wishing-pool",
+        "x": 352,
+        "y": 317,
+        "width": 232,
+        "height": 72,
+        "z": 345,
+        "src": "original-scene/v2/night/original-wishing-pool.png?v=0630cc47cf97"
+      },
+      {
+        "id": "original-upper-platform-rear-flowerbed",
+        "x": 1355,
+        "y": 314,
+        "width": 89,
+        "height": 44,
+        "z": 357,
+        "src": "original-scene/v2/night/original-upper-platform-rear-flowerbed.png?v=d0119c5e5c57"
+      },
+      {
+        "id": "original-rear-lamp-bank-right",
+        "x": 1436,
+        "y": 316,
+        "width": 39,
+        "height": 65,
+        "z": 369,
+        "src": "original-scene/v2/night/original-rear-lamp-bank-right.png?v=55ebef29982b"
+      },
+      {
+        "id": "original-stepping-stone-1",
+        "x": 324,
+        "y": 365,
+        "width": 84,
+        "height": 31,
+        "z": 370,
+        "src": "original-scene/v2/night/original-stepping-stone-1.png?v=914e6a81ed15"
+      },
+      {
+        "id": "original-rear-lamp-bank-left",
+        "x": 1245,
+        "y": 328,
+        "width": 41,
+        "height": 67,
+        "z": 379,
+        "src": "original-scene/v2/night/original-rear-lamp-bank-left.png?v=e14f535d7cae"
+      },
+      {
+        "id": "original-bank-tree-near",
+        "x": 1111,
+        "y": 235,
+        "width": 159,
+        "height": 168,
+        "z": 380,
+        "src": "original-scene/v2/night/original-bank-tree-near.png?v=dcdd6639b043"
+      },
+      {
+        "id": "original-rear-rail-bank",
+        "x": 1084,
+        "y": 356,
+        "width": 214,
+        "height": 53,
+        "z": 386,
+        "src": "original-scene/v2/night/original-rear-rail-bank.png?v=0f29e607d3d6"
+      },
+      {
+        "id": "original-upper-platform-left-flowerbed",
+        "x": 1281,
+        "y": 337,
+        "width": 87,
+        "height": 50,
+        "z": 389,
+        "src": "original-scene/v2/night/original-upper-platform-left-flowerbed.png?v=f1161d8e8477"
+      },
+      {
+        "id": "original-stepping-stone-2",
+        "x": 369,
+        "y": 384,
+        "width": 93,
+        "height": 33,
+        "z": 394,
+        "src": "original-scene/v2/night/original-stepping-stone-2.png?v=4d329a8eb0c5"
+      },
+      {
+        "id": "original-upper-bench-left-flowerbed",
+        "x": 1436,
+        "y": 333,
+        "width": 61,
+        "height": 55,
+        "z": 394,
+        "src": "original-scene/v2/night/original-upper-bench-left-flowerbed.png?v=366f3d7499e3"
+      },
+      {
+        "id": "original-bench-upper",
+        "x": 1466,
+        "y": 338,
+        "width": 144,
+        "height": 74,
+        "z": 395,
+        "src": "original-scene/v2/night/original-bench-upper.png?v=a05d2c3933fa"
+      },
+      {
+        "id": "original-rear-center-bank-shrub",
+        "x": 1032,
+        "y": 371,
+        "width": 79,
+        "height": 56,
+        "z": 404,
+        "src": "original-scene/v2/night/original-rear-center-bank-shrub.png?v=3c83f40abf61"
+      },
+      {
+        "id": "original-upper-bench-right-flowerbed",
+        "x": 1593,
+        "y": 347,
+        "width": 78,
+        "height": 64,
+        "z": 411,
+        "src": "original-scene/v2/night/original-upper-bench-right-flowerbed.png?v=0e52cab34829"
+      },
+      {
+        "id": "original-rear-rail-center",
+        "x": 688,
+        "y": 405,
+        "width": 281,
+        "height": 41,
+        "z": 412,
+        "src": "original-scene/v2/night/original-rear-rail-center.png?v=ef0c82d76bd5"
+      },
+      {
+        "id": "original-stepping-stone-3",
+        "x": 421,
+        "y": 407,
+        "width": 99,
+        "height": 33,
+        "z": 420,
+        "src": "original-scene/v2/night/original-stepping-stone-3.png?v=9a59bb32eb68"
+      },
+      {
+        "id": "original-rear-lamp-center",
+        "x": 989,
+        "y": 363,
+        "width": 47,
+        "height": 82,
+        "z": 425,
+        "src": "original-scene/v2/night/original-rear-lamp-center.png?v=8483458312d5"
+      },
+      {
+        "id": "original-rear-lamp-left",
+        "x": 622,
+        "y": 383,
+        "width": 49,
+        "height": 78,
+        "z": 442,
+        "src": "original-scene/v2/night/original-rear-lamp-left.png?v=fddf95c1204f"
+      },
+      {
+        "id": "original-rear-right-rail-flowerbed",
+        "x": 1070,
+        "y": 375,
+        "width": 247,
+        "height": 72,
+        "z": 443,
+        "src": "original-scene/v2/night/original-rear-right-rail-flowerbed.png?v=69598e8500f4"
+      },
+      {
+        "id": "original-stepping-stone-4",
+        "x": 462,
+        "y": 428,
+        "width": 113,
+        "height": 41,
+        "z": 445,
+        "src": "original-scene/v2/night/original-stepping-stone-4.png?v=a900ab4ee061"
+      },
+      {
+        "id": "original-pool-step-flowerbed",
+        "x": 555,
+        "y": 406,
+        "width": 72,
+        "height": 45,
+        "z": 448,
+        "src": "original-scene/v2/night/original-pool-step-flowerbed.png?v=1425239a41ad"
+      },
+      {
+        "id": "original-rear-lamp-stair-left",
+        "x": 1215,
+        "y": 395,
+        "width": 54,
+        "height": 92,
+        "z": 466,
+        "src": "original-scene/v2/night/original-rear-lamp-stair-left.png?v=556e8a40cba6"
+      },
+      {
+        "id": "original-rear-center-lamp-flowerbed",
+        "x": 946,
+        "y": 411,
+        "width": 128,
+        "height": 56,
+        "z": 469,
+        "src": "original-scene/v2/night/original-rear-center-lamp-flowerbed.png?v=96e61ccdf4d4"
+      },
+      {
+        "id": "original-rear-left-lamp-flowerbed",
+        "x": 592,
+        "y": 406,
+        "width": 120,
+        "height": 67,
+        "z": 475,
+        "src": "original-scene/v2/night/original-rear-left-lamp-flowerbed.png?v=9fa0d008aef9"
+      },
+      {
+        "id": "original-rear-lamp-stair-right",
+        "x": 1407,
+        "y": 423,
+        "width": 54,
+        "height": 77,
+        "z": 488,
+        "src": "original-scene/v2/night/original-rear-lamp-stair-right.png?v=d826bfd15bcb"
+      },
+      {
+        "id": "original-left-rear-terrace-hedge",
+        "x": 183,
+        "y": 454,
+        "width": 265,
+        "height": 91,
+        "z": 494,
+        "src": "original-scene/v2/night/original-left-rear-terrace-hedge.png?v=5c104ab47392"
+      },
+      {
+        "id": "original-left-lakeside-hedge",
+        "x": 0,
+        "y": 471,
+        "width": 199,
+        "height": 89,
+        "z": 495,
+        "src": "original-scene/v2/night/original-left-lakeside-hedge.png?v=83253faba2f5"
+      },
+      {
+        "id": "original-stair-side-bank-shrub",
+        "x": 1455,
+        "y": 444,
+        "width": 109,
+        "height": 77,
+        "z": 515,
+        "src": "original-scene/v2/night/original-stair-side-bank-shrub.png?v=ce48b8a99a02"
+      },
+      {
+        "id": "original-stair-lamp-flowerbed",
+        "x": 1372,
+        "y": 488,
+        "width": 123,
+        "height": 47,
+        "z": 535,
+        "src": "original-scene/v2/night/original-stair-lamp-flowerbed.png?v=5638ba632eed"
+      },
+      {
+        "id": "original-left-stool-garden",
+        "x": 0,
+        "y": 515,
+        "width": 201,
+        "height": 208,
+        "z": 621,
+        "src": "original-scene/v2/night/original-left-stool-garden.png?v=cb0b484beed5"
+      },
+      {
+        "id": "original-left-stool-garden-inner",
+        "x": 177,
+        "y": 505,
+        "width": 312,
+        "height": 217,
+        "z": 622,
+        "src": "original-scene/v2/night/original-left-stool-garden-inner.png?v=0108161ae0ba"
+      },
+      {
+        "id": "original-right-bench-garden",
+        "x": 1304,
+        "y": 543,
+        "width": 218,
+        "height": 184,
+        "z": 678,
+        "src": "original-scene/v2/night/original-right-bench-garden.png?v=2fbd6f1cee75"
+      },
+      {
+        "id": "original-stool-back-center",
+        "x": 222,
+        "y": 659,
+        "width": 76,
+        "height": 55,
+        "z": 120,
+        "src": "original-scene/v2/night/original-stool-back-center.png?v=6e2b071b9445"
+      },
+      {
+        "id": "original-stool-back-left",
+        "x": 111,
+        "y": 668,
+        "width": 79,
+        "height": 50,
+        "z": 120,
+        "src": "original-scene/v2/night/original-stool-back-left.png?v=583a01035bdf"
+      },
+      {
+        "id": "original-stool-back-right",
+        "x": 324,
+        "y": 683,
+        "width": 72,
+        "height": 54,
+        "z": 120,
+        "src": "original-scene/v2/night/original-stool-back-right.png?v=9f54f81e34ef"
+      },
+      {
+        "id": "original-bench-lower",
+        "x": 1439,
+        "y": 605,
+        "width": 188,
+        "height": 130,
+        "z": 704,
+        "src": "original-scene/v2/night/original-bench-lower.png?v=e605f85530f0"
+      },
+      {
+        "id": "original-stool-front-right",
+        "x": 267,
+        "y": 710,
+        "width": 72,
+        "height": 57,
+        "z": 120,
+        "src": "original-scene/v2/night/original-stool-front-right.png?v=86cb08bec2cc"
+      },
+      {
+        "id": "original-stool-front-left",
+        "x": 132,
+        "y": 710,
+        "width": 74,
+        "height": 58,
+        "z": 120,
+        "src": "original-scene/v2/night/original-stool-front-left.png?v=50489a3860ae"
+      },
+      {
+        "id": "original-stool-front-flowerbed",
+        "x": 318,
+        "y": 725,
+        "width": 200,
+        "height": 109,
+        "z": 799,
+        "src": "original-scene/v2/night/original-stool-front-flowerbed.png?v=151f4f552892"
+      },
+      {
+        "id": "original-right-terrace-flowerbed",
+        "x": 1020,
+        "y": 713,
+        "width": 382,
+        "height": 183,
+        "z": 821,
+        "src": "original-scene/v2/night/original-right-terrace-flowerbed.png?v=fac47363b6ac"
+      },
+      {
+        "id": "original-front-rail-left-edge",
+        "x": 0,
+        "y": 743,
+        "width": 21,
+        "height": 35,
+        "z": 899,
+        "src": "original-scene/v2/night/original-front-rail-left-edge.png?v=a09006d2d932"
+      },
+      {
+        "id": "original-front-rail-left-outer",
+        "x": 65,
+        "y": 780,
+        "width": 139,
+        "height": 83,
+        "z": 900,
+        "src": "original-scene/v2/night/original-front-rail-left-outer.png?v=748676c0ecfb"
+      },
+      {
+        "id": "original-front-rail-left-inner",
+        "x": 262,
+        "y": 848,
+        "width": 234,
+        "height": 58,
+        "z": 901,
+        "src": "original-scene/v2/night/original-front-rail-left-inner.png?v=f101b7179042"
+      },
+      {
+        "id": "original-front-post-left-outer",
+        "x": 17,
+        "y": 718,
+        "width": 71,
+        "height": 115,
+        "z": 902,
+        "src": "original-scene/v2/night/original-front-post-left-outer.png?v=0505caff2228"
+      },
+      {
+        "id": "original-front-rail-right-inner",
+        "x": 1194,
+        "y": 846,
+        "width": 223,
+        "height": 61,
+        "z": 903,
+        "src": "original-scene/v2/night/original-front-rail-right-inner.png?v=245e213b3ccb"
+      },
+      {
+        "id": "original-front-post-left-middle",
+        "x": 200,
+        "y": 779,
+        "width": 78,
+        "height": 114,
+        "z": 904,
+        "src": "original-scene/v2/night/original-front-post-left-middle.png?v=569b9d6c4d4f"
+      },
+      {
+        "id": "original-front-rail-right-outer",
+        "x": 1482,
+        "y": 810,
+        "width": 107,
+        "height": 60,
+        "z": 905,
+        "src": "original-scene/v2/night/original-front-rail-right-outer.png?v=80d7ebda1094"
+      },
+      {
+        "id": "original-front-post-left-inner",
+        "x": 495,
+        "y": 787,
+        "width": 77,
+        "height": 137,
+        "z": 906,
+        "src": "original-scene/v2/night/original-front-post-left-inner.png?v=9783997b9b01"
+      },
+      {
+        "id": "original-front-post-right-inner",
+        "x": 1108,
+        "y": 785,
+        "width": 79,
+        "height": 142,
+        "z": 908,
+        "src": "original-scene/v2/night/original-front-post-right-inner.png?v=a550c67648b6"
+      },
+      {
+        "id": "original-front-post-right-outer",
+        "x": 1405,
+        "y": 776,
+        "width": 82,
+        "height": 118,
+        "z": 910,
+        "src": "original-scene/v2/night/original-front-post-right-outer.png?v=be3b780089bf"
+      },
+      {
+        "id": "original-foreground-left",
+        "x": 0,
+        "y": 796,
+        "width": 481,
+        "height": 145,
+        "z": 917,
+        "src": "original-scene/v2/night/original-foreground-left.png?v=01a4420a6b5c"
+      },
+      {
+        "id": "original-foreground-left-pillar-shrub",
+        "x": 469,
+        "y": 858,
+        "width": 66,
+        "height": 59,
+        "z": 918,
+        "src": "original-scene/v2/night/original-foreground-left-pillar-shrub.png?v=3fc79b851a02"
+      },
+      {
+        "id": "original-foreground-right",
+        "x": 1180,
+        "y": 728,
+        "width": 491,
+        "height": 213,
+        "z": 919,
+        "src": "original-scene/v2/night/original-foreground-right.png?v=5e64da933880"
+      },
+      {
+        "id": "original-foreground-right-pillar-shrub",
+        "x": 1146,
+        "y": 868,
+        "width": 90,
+        "height": 71,
+        "z": 920,
+        "src": "original-scene/v2/night/original-foreground-right-pillar-shrub.png?v=d48396e183de"
+      },
+      {
+        "id": "original-canopy-left",
+        "x": 0,
+        "y": 0,
+        "width": 382,
+        "height": 254,
+        "z": 943,
+        "src": "original-scene/v2/night/original-canopy-left.png?v=0faf05469451"
+      },
+      {
+        "id": "original-canopy-right",
+        "x": 1387,
+        "y": 0,
+        "width": 284,
+        "height": 224,
+        "z": 944,
+        "src": "original-scene/v2/night/original-canopy-right.png?v=f9b59eb37e1f"
+      }
+    ]
+  },
+  "backgrounds": {
+    "day": "original-scene/v2/background-day.png?v=4311ab2e1ad7",
+    "night": "original-scene/v2/background-night.png?v=be0284ca3212"
+  }
+}

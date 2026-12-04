@@ -1,0 +1,346 @@
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+
+/* Carbon spacing and type scales applied to the community's custom theme. */
+#root .town-dialog.circle-dialog {
+  --space-02:4px;
+  --space-03:8px;
+  --space-04:12px;
+  --space-05:16px;
+  --space-06:24px;
+  --space-07:32px;
+  --space-08:40px;
+  --space-09:48px;
+  --community-gutter:var(--space-07);
+  --community-rail:192px;
+  --reading-width:832px;
+  color-scheme:light;
+  background:var(--ui-paper);
+  color:var(--ui-ink);
+  font:400 14px/20px var(--ui-body-font);
+  border:1px solid var(--ui-line);
+  border-radius:var(--ui-radius);
+  box-shadow:0 16px 48px #21334640;
+}
+#root .circle-dialog :is(button,input,textarea,select,.ProseMirror) {font-family:var(--ui-body-font);}
+#root .circle-dialog :is(button,input,textarea,select) {text-shadow:none;}
+#root .circle-dialog :focus-visible {
+  outline:2px solid var(--ui-action);
+  outline-offset:2px;
+}
+#root .circle-dialog .dialog-heading {
+  background:var(--ui-chrome);
+  border-color:var(--ui-line);
+  padding:var(--space-06) var(--community-gutter);
+}
+#root .circle-dialog .dialog-heading h2 {
+  margin:var(--space-03) var(--space-08) 0 0;
+  font:600 24px/32px var(--ui-title-font);
+  letter-spacing:0;
+}
+#root .circle-dialog .dialog-heading>.icon-button {
+  top:var(--space-05);
+  right:var(--space-05);
+  width:32px;
+  height:32px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:var(--ui-muted);
+  box-shadow:none;
+}
+#root .circle-dialog .dialog-heading>.icon-button:hover {background:var(--ui-selected);color:var(--ui-ink);}
+#root .circle-dialog .dialog-heading::before {display:none;}
+
+/* The existing navigation and feed share one flush shell. */
+#root .circle-dialog:has(.editorial-paper)>.dialog-heading {
+  height:var(--space-09);
+  padding:0;
+  background:linear-gradient(90deg,var(--ui-rail) var(--community-rail),var(--ui-paper) var(--community-rail));
+}
+#root .circle-dialog:has(.editorial-paper)>.dialog-heading h2 {
+  position:static;
+  width:var(--community-rail);
+  height:auto;
+  margin:0;
+  padding:var(--space-04) var(--space-05);
+  overflow:visible;
+  clip-path:none;
+  color:var(--ui-rail-selected);
+  font:600 18px/24px var(--ui-title-font);
+  letter-spacing:0;
+}
+#root .circle-dialog:has(.editorial-paper)>.dialog-heading>.icon-button {top:var(--space-03);}
+#root .circle-dialog .editorial-paper {
+  grid-template-columns:var(--community-rail) minmax(0,1fr);
+  gap:0;
+  padding:0;
+}
+#root .circle-dialog .editorial-nav {
+  background:var(--ui-rail);
+  border:0;
+  border-radius:0;
+  padding:var(--space-05);
+  gap:var(--space-02);
+  scrollbar-color:#687389 var(--ui-rail);
+}
+#root .circle-dialog .editorial-nav button {
+  min-height:40px;
+  padding:var(--space-03) var(--space-04);
+  gap:var(--space-03);
+  border:0;
+  border-radius:2px;
+  background:transparent;
+  color:var(--ui-on-rail);
+  font-size:14px;
+  line-height:20px;
+  font-weight:400;
+}
+#root .circle-dialog .editorial-nav :is(p,.circle-date,small) {
+  color:var(--ui-on-rail);
+  border-color:#465166;
+  font:400 12px/16px var(--ui-body-font);
+}
+#root .circle-dialog .editorial-nav>p {margin:var(--space-05) 0 var(--space-03);padding:var(--space-05) var(--space-04) 0;}
+#root .circle-dialog .editorial-nav .circle-date {padding:var(--space-05) var(--space-04) 0;}
+#root .circle-dialog .editorial-nav button:hover {background:var(--ui-button);color:var(--town-on-action);}
+#root .circle-dialog .editorial-nav button[aria-pressed=true] {background:var(--ui-rail-selected);color:var(--ui-rail);font-weight:600;}
+#root .circle-dialog .editorial-nav button[aria-pressed=true] :is(small,span) {color:inherit;}
+#root .circle-dialog .editorial-nav :focus-visible {outline-color:var(--ui-on-rail);outline-offset:-2px;}
+#root .circle-dialog .circle-workspace {padding-inline:var(--community-gutter);}
+#root .circle-dialog .editorial-feed {scrollbar-gutter:auto;}
+
+/* Cover, feed heading and post text use the same content edges. */
+#root .circle-dialog .editorial-paper .home-banner {border-radius:2px;}
+#root .circle-dialog :is(.editorial-paper,.banner-preview) .banner-poster.illustrated::before {background:var(--ui-surface);}
+#root .circle-dialog .banner-copy {padding-inline:var(--space-07);gap:var(--space-03);}
+#root .circle-dialog .banner-copy strong {font:600 32px/40px var(--ui-title-font);color:var(--ui-ink);letter-spacing:0;}
+#root .circle-dialog .banner-copy small {font:400 14px/20px var(--ui-body-font);color:var(--ui-muted);}
+#root .circle-dialog .banner-turns {border:0;border-radius:2px;background:var(--ui-rail);color:var(--town-on-action);}
+#root .circle-dialog .editorial-feed-heading {min-height:72px;padding-block:var(--space-05);gap:var(--space-05);}
+#root .circle-dialog .circle-section-title {gap:var(--space-03);}
+#root .circle-dialog .circle-section-title h3 {font:600 20px/28px var(--ui-title-font);letter-spacing:0;}
+#root .circle-dialog .feed-heading-actions {gap:var(--space-04);}
+#root .circle-dialog .editorial-card {padding:var(--space-06) 0;border-color:var(--ui-line);}
+#root .circle-dialog .editorial-card header {margin-bottom:var(--space-05);}
+#root .circle-dialog .editorial-story h4 {position:relative;margin:0 0 var(--space-03);font:600 20px/28px var(--ui-title-font);color:var(--ui-ink);letter-spacing:0;}
+#root .circle-dialog .editorial-story h4 i {position:absolute;left:-12px;top:.7em;margin:0;background:var(--ui-action);}
+#root .circle-dialog .editorial-story p {font:400 16px/28px var(--ui-body-font);color:var(--ui-ink);}
+#root .circle-dialog .editorial-card footer {margin-top:var(--space-05);gap:var(--space-05);}
+#root .circle-dialog .editorial-card :is(time,.editorial-board-tag),
+#root .circle-dialog .circle-section-title small {font-size:12px;line-height:16px;color:var(--ui-muted);}
+#root .circle-dialog .hot-discussions {padding:var(--space-05);border:0;border-radius:0;background:var(--ui-surface);}
+#root .circle-dialog .hot-discussions header {gap:var(--space-03);}
+#root .circle-dialog .hot-discussions i {color:var(--ui-action);}
+#root .circle-dialog .hot-discussions ol {gap:var(--space-05);}
+#root .circle-dialog .hot-discussions button {font:400 14px/20px var(--ui-body-font);}
+#root .circle-dialog .hot-discussions small {font-size:12px;line-height:16px;}
+#root .circle-dialog .daily-footer {padding-block:var(--space-05);margin-top:var(--space-06);}
+#root .circle-dialog .daily-mark-read {color:var(--ui-muted);}
+
+/* Fields and actions have shared dimensions across the existing forms. */
+#root .circle-dialog :is(.editorial-search,.expert-form input,.expert-form textarea,.island-compose-fields input,.pond-write-title,.x-poll-editor input) {
+  min-height:40px;
+  border:0;
+  border-bottom:1px solid var(--ui-rim);
+  border-radius:0;
+  background:var(--ui-input);
+  color:var(--ui-ink);
+  box-shadow:none;
+  font-size:14px;
+  line-height:20px;
+}
+#root .circle-dialog .editorial-search {height:40px;padding-inline:var(--space-05);}
+#root .circle-dialog .editorial-search input {background:transparent;font-size:14px;}
+#root .circle-dialog .editorial-search button {border:0;background:transparent;color:var(--ui-muted);}
+#root .circle-dialog :is(.reply-form,.pond-reply,.post-text-editor:not(.compact-editor)) {
+  border:1px solid var(--ui-rim);
+  border-radius:2px;
+  background:var(--ui-input);
+  box-shadow:none;
+}
+#root .circle-dialog :is(.reply-form,.pond-reply,.post-text-editor:not(.compact-editor),.editorial-search):focus-within {
+  outline:2px solid var(--ui-action);
+  outline-offset:-2px;
+  box-shadow:none;
+}
+#root .circle-dialog .feed-heading-actions>button,
+#root .circle-dialog :is(.expert-primary,.island-action,.pond-gold,.pond-ink,.x-post-button,.identity-save,.primary-button,.banner-primary,.post-poll footer button) {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:var(--space-03);
+  min-height:40px;
+  height:auto;
+  padding:var(--space-03) var(--space-05);
+  border:1px solid transparent;
+  border-radius:2px;
+  background:var(--ui-button);
+  color:var(--town-on-action);
+  font:400 14px/20px var(--ui-body-font);
+  box-shadow:none;
+}
+#root .circle-dialog .feed-heading-actions>button:hover,
+#root .circle-dialog :is(.expert-primary,.island-action,.pond-gold,.pond-ink,.x-post-button,.identity-save,.primary-button,.banner-primary,.post-poll footer button):enabled:hover {
+  background:var(--ui-action-hover);
+  border-color:transparent;
+  color:var(--town-on-action);
+}
+#root .circle-dialog .reply-form>.icon-button {border:0;border-radius:2px;background:var(--ui-button);color:var(--town-on-action);}
+#root .circle-dialog button:is(.expert-primary,.island-action,.pond-gold,.pond-ink,.x-post-button,.identity-save,.primary-button,.banner-primary,.icon-button):disabled {
+  background:var(--ui-surface);
+  color:var(--ui-muted);
+  border-color:var(--ui-line);
+  box-shadow:none;
+}
+#root .circle-dialog :is(.island-join,.pond-support,.expert-board button:not(.expert-primary,.expert-archive),.x-attachments button,.discussion-save) {
+  border-radius:2px;
+  font-size:14px;
+  line-height:20px;
+  box-shadow:none;
+}
+#root .circle-dialog :is(.island-join,.pond-support) {min-height:32px;padding:var(--space-02) var(--space-04);}
+#root .circle-dialog :is(.island-join,.pond-support)[aria-pressed=true] {background:var(--ui-selected);border-color:var(--ui-action);color:var(--ui-action);}
+#root .circle-dialog :is(.island-tabs button,.x-attachments button):hover {color:var(--ui-ink);background:var(--ui-selected);}
+#root .circle-dialog .identity-menu-trigger:is(:hover,:focus-visible,[aria-expanded=true]) {background:var(--ui-surface);}
+#root .circle-dialog .poll-option i {background:var(--ui-selected);}
+#root .circle-dialog .poll-option {border-radius:0;}
+#root .circle-dialog :is(.editor-popover,.identity-editor,.identity-account-list) {color-scheme:light;border-radius:4px;box-shadow:0 8px 24px #27324726;}
+#root .circle-dialog :is(.message-tool,.post-formats button,.post-formats select) {min-height:32px;border-radius:2px;}
+#root .circle-dialog :is(.post-formats select,.x-compose-destination select) {font:400 14px/20px var(--ui-body-font);border-radius:2px;}
+#root .circle-dialog .x-compose-destination select {min-height:32px;}
+#root .circle-dialog .x-anonymous-toggle input:checked {background:var(--ui-action);}
+
+/* Details and writing areas share one reading column. */
+#root .circle-dialog:has(.post-discussion) {
+  --reading-inset:max(var(--community-gutter),calc((100% - var(--reading-width)) / 2 + var(--community-gutter)));
+}
+#root .circle-dialog:has(.post-discussion)>.dialog-heading {padding-inline:var(--reading-inset);}
+#root .circle-dialog .post-discussion {max-width:var(--reading-width);padding-inline:var(--community-gutter);scrollbar-gutter:auto;}
+#root .circle-dialog .discussion-body,
+#root .circle-dialog .pond-message {font-size:16px;line-height:28px;color:var(--ui-ink);}
+#root .circle-dialog .discussion-body {margin-block:var(--space-06);}
+#root .circle-dialog .discussion-replies {padding-top:var(--space-06);}
+#root .circle-dialog .comment {padding:var(--space-05);margin-bottom:var(--space-04);border-radius:0;background:var(--ui-surface);}
+#root .circle-dialog .comment :is(p,strong) {color:var(--ui-ink);}
+#root .circle-dialog .comment p {font-size:14px;line-height:24px;}
+#root .circle-dialog .comment-pinned {border-left:2px solid var(--ui-action);}
+#root .circle-dialog .discussion-compose {padding-top:var(--space-05);background:var(--ui-paper);}
+#root .circle-dialog :is(.reply-form,.pond-reply) {padding:var(--space-03) var(--space-04);}
+#root .circle-dialog:has(.x-composer)>.dialog-heading,
+#root .circle-dialog .x-composer {padding-inline:var(--community-gutter);}
+#root .circle-dialog .x-compose-toolbar {gap:var(--space-03);padding-top:var(--space-05);}
+#root .circle-dialog .x-compose-author {gap:var(--space-04);}
+#root .circle-dialog :is(.x-poll-editor,.post-poll) {border-radius:0;}
+
+/* Activity, wish and guest surfaces reuse the same scale and materials. */
+#root .circle-dialog:has(.island-panel)>.dialog-heading,
+#root .circle-dialog .island-panel {padding-inline:var(--community-gutter);}
+#root .circle-dialog:has(.island-panel)>.dialog-heading {
+  background:url('/assets/landmarks/heart-gazebo.png') right 56px bottom -9px / auto 104px no-repeat,var(--ui-rail);
+  border-bottom:0;
+}
+#root .circle-dialog:has(.island-panel)>.dialog-heading h2 {color:var(--ui-rail-selected);}
+#root .circle-dialog:has(.island-panel)>.dialog-heading .small-eyebrow {color:var(--ui-on-rail);font:400 12px/16px var(--ui-body-font);letter-spacing:0;}
+#root .circle-dialog:has(.island-panel)>.dialog-heading>.icon-button {color:var(--ui-on-rail);}
+#root .circle-dialog:has(.island-panel)>.dialog-heading>.icon-button:hover {color:var(--ui-rail-selected);background:var(--ui-button);}
+#root .circle-dialog:has(.island-panel)>.dialog-heading :focus-visible {outline-color:var(--ui-on-rail);}
+#root .circle-dialog .island-panel {padding-top:var(--space-05);scrollbar-gutter:auto;}
+#root .circle-dialog .island-toolbar {gap:var(--space-05);padding-bottom:var(--space-05);}
+#root .circle-dialog .island-tabs {gap:0;}
+#root .circle-dialog .island-tabs button {min-height:40px;padding:var(--space-03) var(--space-04);border-radius:0;font:400 14px/20px var(--ui-body-font);}
+#root .circle-dialog .island-tabs button[aria-pressed=true] {box-shadow:inset 0 -2px var(--ui-action);color:var(--ui-ink);background:var(--ui-surface);}
+#root .circle-dialog .island-events li {padding-block:var(--space-06);gap:var(--space-05);}
+#root .circle-dialog .island-event-copy {gap:var(--space-03);}
+#root .circle-dialog .island-event-copy strong {font:600 20px/28px var(--ui-title-font);letter-spacing:0;}
+#root .circle-dialog .island-event-copy>span {font:400 16px/28px var(--ui-body-font);}
+#root .circle-dialog .island-event-copy small {font:400 12px/20px var(--ui-body-font);color:var(--ui-muted);gap:var(--space-03);}
+#root .circle-dialog .island-join {min-height:40px;color:var(--ui-action);border-color:var(--ui-rim);background:transparent;}
+#root .circle-dialog .island-join:hover {background:var(--ui-selected);color:var(--ui-action-hover);}
+#root .circle-dialog .island-mood {font:400 14px/20px var(--ui-body-font);color:var(--ui-muted);}
+#root .circle-dialog .island-mood button {min-height:32px;padding:var(--space-02) var(--space-04);border-radius:2px;font:400 14px/20px var(--ui-body-font);}
+#root .circle-dialog .island-mood button[aria-pressed=true] {color:var(--ui-action);background:var(--ui-selected);border-color:var(--ui-action);}
+#root .circle-dialog .island-empty {color:var(--ui-muted);padding-block:var(--space-07);}
+#root .circle-dialog .island-pond-tab {border-radius:0 4px 4px 0;background:var(--ui-button);color:var(--town-on-action);box-shadow:none;}
+#root .circle-dialog .island-pond-tab span {color:inherit;font:600 14px/20px var(--ui-body-font);letter-spacing:.1em;}
+#root .circle-dialog .island-pond-tab:is(:hover,:active) {background:var(--ui-action-hover);border-color:var(--ui-rim);}
+#root .circle-dialog:has(>.wishing-water)>.dialog-heading {height:0;padding:0;pointer-events:none;}
+#root .circle-dialog:has(>.wishing-water)>.dialog-heading>.icon-button {pointer-events:auto;background:var(--ui-paper);border:1px solid var(--ui-line);}
+#root .circle-dialog .wishing-water {height:min(594px,calc(92dvh - 2px));grid-template-rows:minmax(0,1fr) auto;}
+#root .circle-dialog .pond-letter {border-radius:4px;border-color:var(--ui-line);box-shadow:0 12px 32px #27324726;}
+#root .circle-dialog .pond-letter-heading {padding-block:var(--space-04);background:var(--ui-rail);border-color:var(--ui-rail);gap:var(--space-04);}
+#root .circle-dialog .pond-letter-heading :is(.pond-sender,.pond-return) {color:var(--ui-rail-selected);font:400 14px/20px var(--ui-body-font);}
+#root .circle-dialog .pond-letter-heading :focus-visible {outline-color:var(--ui-on-rail);}
+#root .circle-dialog :is(.pond-letter-heading,.pond-letter-body) {padding-inline:var(--space-06);}
+#root .circle-dialog .pond-letter-body {padding-top:var(--space-06);}
+#root .circle-dialog .pond-letter label {display:flex;flex-direction:column;align-items:stretch;gap:var(--space-03);font:400 14px/20px var(--ui-body-font);margin-block:var(--space-06);color:var(--ui-ink);}
+#root .circle-dialog .pond-letter .pond-write-title {width:100%;padding:var(--space-03) var(--space-05);}
+#root .circle-dialog .pond-detail-field>strong {font:400 14px/20px var(--ui-body-font);}
+#root .circle-dialog .pond-letter small {color:var(--ui-muted);font:400 12px/16px var(--ui-body-font);}
+#root .circle-dialog .pond-reply {margin-inline:var(--space-06);}
+#root .circle-dialog .pond-letter h3 {font:600 24px/32px var(--ui-title-font);}
+#root .circle-dialog .pond-letter h3:focus-visible {outline:0;text-decoration:underline;text-decoration-color:var(--ui-rim);text-underline-offset:6px;text-decoration-thickness:1px;}
+#root .circle-dialog .pond-return {font-size:14px;line-height:20px;}
+#root .circle-dialog .pond-dock {background:var(--ui-rail);border:0;box-shadow:none;padding:var(--space-05) var(--space-06);gap:var(--space-05);}
+#root .circle-dialog .pond-location h2 {font:600 20px/28px var(--ui-title-font);color:var(--ui-rail-selected);letter-spacing:0;}
+#root .circle-dialog .pond-location button {color:var(--ui-on-rail);font:400 14px/20px var(--ui-body-font);}
+#root .circle-dialog .pond-dock-copy p {color:var(--ui-on-rail);font:400 14px/20px var(--ui-body-font);margin-top:var(--space-02);}
+#root .circle-dialog .pond-dock .pond-gold {background:var(--ui-rail-selected);color:var(--ui-rail);}
+#root .circle-dialog .pond-dock .pond-gold:enabled:hover {background:var(--ui-selected);color:var(--ui-rail);}
+#root .circle-dialog .pond-dock :focus-visible {outline-color:var(--ui-on-rail);}
+#root .circle-dialog .boat-caption {background:var(--ui-paper);border:1px solid var(--ui-rim);border-radius:2px;box-shadow:0 2px 6px #2732471a;padding:var(--space-02) var(--space-03);}
+#root .circle-dialog .boat-caption strong {color:var(--ui-ink);font:600 14px/20px var(--ui-body-font);}
+#root .circle-dialog .boat-caption small {color:var(--ui-muted);font:400 12px/16px var(--ui-body-font);}
+#root .circle-dialog .pond-comment {font:400 16px/28px var(--ui-body-font);color:var(--ui-ink);margin-block:var(--space-03);}
+#root .circle-dialog .pond-comment strong {font:600 14px/20px var(--ui-body-font);color:var(--ui-action);margin-right:var(--space-03);}
+#root .circle-dialog .pond-reading h4 {font:600 14px/20px var(--ui-body-font);margin-top:var(--space-06);padding-top:var(--space-05);}
+#root .circle-dialog .pond-fulfilled {font:400 14px/20px var(--ui-body-font);color:var(--ui-action);}
+#root .circle-dialog :is(.pond-notice,.pond-legacy) {color:var(--ui-muted);font:400 14px/20px var(--ui-body-font);}
+#root .circle-dialog .pond-notice {background:var(--ui-paper);border:1px solid var(--ui-line);border-radius:2px;}
+#root .circle-dialog :is(.expert-poster,.expert-room,.expert-form,.expert-question,.expert-archive) {padding:var(--space-05);border-radius:2px;border-color:var(--ui-line);box-shadow:none;}
+#root .circle-dialog :is(.expert-poster,.expert-room) {background:var(--ui-surface);}
+#root .circle-dialog :is(.expert-poster,.expert-room) h4 {font:600 24px/32px var(--ui-title-font);letter-spacing:0;}
+#root .circle-dialog .expert-board button:hover:not(:disabled) {border-color:var(--ui-action);}
+#root .circle-dialog :is(.expert-verified,.expert-phase,.pin-label) {color:var(--ui-action);background:var(--ui-selected);}
+#root .circle-dialog .expert-question blockquote {padding:var(--space-05);border-left:2px solid var(--ui-action);background:var(--ui-surface);}
+#root .circle-dialog .expert-question blockquote p {color:var(--ui-ink);}
+#root .circle-dialog .expert-question h5 {font:600 16px/24px var(--ui-body-font);}
+#root .circle-dialog .expert-question p {font-size:16px;line-height:28px;}
+#root .circle-dialog :is(.expert-poster,.expert-room,.expert-question) time {font:400 12px/16px var(--ui-body-font);color:var(--ui-muted);}
+
+@media(max-width:740px) {
+  #root .town-dialog.circle-dialog {--community-gutter:16px;}
+  #root .circle-dialog:has(.editorial-paper)>.dialog-heading {background:var(--ui-rail);}
+  #root .circle-dialog:has(.editorial-paper)>.dialog-heading>.icon-button {color:var(--ui-on-rail);}
+  #root .circle-dialog:has(.editorial-paper)>.dialog-heading>.icon-button:hover {background:var(--ui-button);}
+  #root .circle-dialog .editorial-paper {padding-inline:var(--community-gutter);}
+  #root .circle-dialog .circle-workspace {padding:0;}
+  #root .circle-dialog .editorial-nav {padding:var(--space-03);margin-block:var(--space-05);gap:var(--space-02);}
+  #root .circle-dialog .editorial-nav button {flex:none;}
+  #root .circle-dialog .editorial-feed-heading {padding-top:0;}
+  #root .circle-dialog .feed-heading-actions {gap:var(--space-03);}
+  #root .circle-dialog .banner-copy {padding-inline:var(--space-05);}
+  #root .circle-dialog .banner-copy strong {font-size:24px;line-height:32px;}
+  #root .circle-dialog .hot-discussions {padding:var(--space-04);}
+  #root .circle-dialog .island-tabs button {padding-inline:var(--space-03);}
+  #root .circle-dialog .island-toolbar {gap:var(--space-03);flex-wrap:wrap;}
+}
+@media(max-width:550px) {
+  #root .circle-dialog .pond-dock {flex-wrap:wrap;padding:var(--space-05);gap:var(--space-04);}
+  #root .circle-dialog .pond-dock .pond-gold {margin-left:auto;}
+  #root .circle-dialog :is(.pond-letter-heading,.pond-letter-body) {padding-inline:var(--space-05);}
+  #root .circle-dialog .pond-reply {margin-inline:var(--space-05);}
+  #root .circle-dialog .pond-letter-heading {gap:var(--space-03);}
+  #root .circle-dialog .pond-letter-heading .pond-sender {font-size:12px;gap:var(--space-02);}
+  #root .circle-dialog .pond-letter-heading .pond-return {font-size:12px;}
+}
+@media(max-height:650px) {
+  #root .circle-dialog .banner-copy strong {font-size:24px;line-height:32px;}
+  #root .circle-dialog .banner-copy {gap:var(--space-02);}
+}
+@media(max-height:480px) {
+  #root .circle-dialog:has(.editorial-paper)>.dialog-heading {height:40px;}
+  #root .circle-dialog:has(.editorial-paper)>.dialog-heading h2 {padding-block:var(--space-03);}
+  #root .circle-dialog .editorial-feed-heading {min-height:48px;padding-block:var(--space-02);}
+  #root .circle-dialog .editorial-nav {margin-block:var(--space-02);padding-block:var(--space-02);}
+}

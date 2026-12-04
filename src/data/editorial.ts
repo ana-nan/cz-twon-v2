@@ -9,5 +9,5 @@ export const editorialBoards = [
   { id:'ideas', name:'智汇先锋', icon:'sparkle' },
 ] as const;
 export type EditorialBoard = typeof editorialBoards[number]['id'];
-export const boardOf = (post: Post): EditorialBoard => post.category === 'voice' ? 'voice' : post.editorialBoard ?? (post.noticeType === 'signal' ? 'signal' : 'poster');
+export const boardOf = (post: Post): EditorialBoard => post.category === 'heart' ? 'heart' : post.category === 'voice' ? 'voice' : post.editorialBoard ?? (post.noticeType === 'signal' ? 'signal' : 'poster');
 export const featuredIds = ['daily-culture','daily-learning','post-4','daily-ideas'];

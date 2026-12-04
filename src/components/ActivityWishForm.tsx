@@ -39,16 +39,27 @@ function Boat({ index }: { index?: number }) {
   return <i className="folded-boat" style={index===undefined ? undefined : { '--paper': paperColors[index % paperColors.length] } as CSSProperties} aria-hidden="true"><i/><b/><em/></i>;
 }
 
-export function ActivityWishForm({ local, name, onIsland, onLaunch }: {
-  local: ReturnType<typeof useWishes>; name: string; onIsland: () => void; onLaunch: (id: string) => void;
+export function ActivityWishForm({ local, name, onIsland, onLaunch, embedded = false, query = '' }: {
+  local: ReturnType<typeof useWishes>; name: string; onIsland: () => void; onLaunch: (id: string) => void; embedded?: boolean; query?: string;
 }) {
   const pond = useSharedPond(name);
   const [view, setView] = useState<'water'|'write'|'read'>('water');
   const [selected, setSelected] = useState('');
   const [launched, setLaunched] = useState('');
   const [ripple, setRipple] = useState({ x: 0, y: 0, sequence: 0 });
-  const moorings = useSyncExternalStore(subscribeToWidth, currentMoorings);
+  const viewportMoorings = useSyncExternalStore(subscribeToWidth, currentMoorings);
+  const [waterWidth, setWaterWidth] = useState(0);
+  const moorings = embedded ? (waterWidth < 680 ? narrowMoorings : wideMoorings) : viewportMoorings;
   const water = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!embedded || !water.current) return;
+    const element = water.current;
+    const resize = () => setWaterWidth(element.clientWidth);
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [embedded]);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const letterTitle = useRef<HTMLHeadingElement>(null);
   const [title, setTitle] = useState('');
@@ -61,7 +72,9 @@ export function ActivityWishForm({ local, name, onIsland, onLaunch }: {
   const hasShared = pond.mode === 'shared' || pond.shared.length > 0;
   const byRecency = (a: Wish, b: Wish) => b.createdAt - a.createdAt;
   const privateBoats = hasShared ? local.wishes.filter(item => !seedIds.has(item.id) && !pond.shared.some(shared => shared.id === item.id)).sort(byRecency) : [];
-  const boats = hasShared ? [...pond.shared].sort(byRecency).concat(privateBoats) : pond.mode === 'loading' ? [] : [...local.wishes].sort(byRecency);
+  const allBoats = hasShared ? [...pond.shared].sort(byRecency).concat(privateBoats) : pond.mode === 'loading' ? [] : [...local.wishes].sort(byRecency);
+  const words = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const boats = allBoats.filter(item => words.every(word => [item.title, item.detail, item.author].join(' ').toLocaleLowerCase().includes(word)));
   const [driftOrder, setDriftOrder] = useState<string[]>([]);
   const nextMooring = useRef(0);
   const byId = new Map(boats.map(boat => [boat.id, boat]));
@@ -87,7 +100,7 @@ export function ActivityWishForm({ local, name, onIsland, onLaunch }: {
     const timer = window.setInterval(driftOneBoat, 3600);
     return () => window.clearInterval(timer);
   }, [crowded, view]);
-  const wish = boats.find(item => item.id === selected);
+  const wish = allBoats.find(item => item.id === selected);
   const isPrivate = !!wish && hasShared && !pond.shared.some(item => item.id === selected);
   const localAction = pond.mode === 'local' || isPrivate;
   const blocked = pond.busy || pond.mode === 'loading' || pond.mode === 'offline';
@@ -134,7 +147,7 @@ export function ActivityWishForm({ local, name, onIsland, onLaunch }: {
     } else setError('这艘船还在本机，请重试。');
   }
   const back = () => { setView('water'); setError(''); setNotice(''); };
-  return <section className={'wishing-water pond-' + view} onKeyDown={event => {
+  return <section className={'wishing-water pond-' + view + (embedded ? ' pond-embedded' : '')} onKeyDown={event => {
     if (event.key === 'Escape' && view !== 'water') {
       event.preventDefault(); event.stopPropagation();
       if (!pond.busy) back();
@@ -146,6 +159,7 @@ export function ActivityWishForm({ local, name, onIsland, onLaunch }: {
         <i className="pond-glint glint-one"/><i className="pond-glint glint-two"/><i className="pond-glint glint-three"/>
         <i className="pond-petal"/>
       </div>
+    {words.length > 0 && boats.length === 0 && view === 'water' && <p className="pond-search-empty" role="status">没有找到匹配的心愿，试试其他关键词。</p>}
       <div ref={water} className="pond-boats" role="group" inert={view !== 'water'} aria-label="池中纸船" onPointerDown={event => {
         if (event.target !== event.currentTarget) return;
         const rect = event.currentTarget.getBoundingClientRect();
@@ -174,7 +188,7 @@ export function ActivityWishForm({ local, name, onIsland, onLaunch }: {
       </div>
     {view === 'write' ? <form className="pond-letter-body" onSubmit={launch}>
       <h3 ref={letterTitle} tabIndex={-1}>折一艘心愿船</h3>
-      <label>想在活动岛做什么？<input required maxLength={60} value={title} onChange={e=>setTitle(e.target.value)} placeholder="想约大家一起看一场露天电影"/></label>
+      <label>想在活动岛做什么？<input className="pond-write-title" required maxLength={60} value={title} onChange={e=>setTitle(e.target.value)} placeholder="想约大家一起看一场露天电影"/></label>
       <div className="pond-detail-field"><strong>写在船里的话</strong> <small>选填</small><PostTextEditor label="写在船里的话" {...detail} maxLength={500} disabled={pond.busy} onChange={setDetail} placeholder="想怎么玩，有什么好点子……"/></div>
       <div className="pond-sign"><small>{pond.mode === 'local' ? '这艘船将保存在当前浏览器' : '放出后，来池边的人都能读到并留言'}</small><button className="pond-ink" disabled={!title.trim() || blocked}>放入水中</button></div>
     </form> : wish && <><article className="pond-letter-body pond-reading">

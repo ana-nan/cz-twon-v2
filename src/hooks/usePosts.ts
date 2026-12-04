@@ -60,9 +60,10 @@ export function usePosts(profile: {name:string;avatar:Outfit;customAvatar?:strin
       return { ...post, comments, replies: comments.length };
     }));
   };
-  const pinReply = (id: string, replyId: string) => setPosts(current => current.map(post => {
-    if (post.id !== id || !post.owned || !post.comments.some(reply => reply.id === replyId)) return post;
-    return { ...post, pinnedReplyId: post.pinnedReplyId === replyId ? undefined : replyId };
+  const pinReply = (id: string, replyId: string, canModerate = false) => setPosts(current => current.map(post => {
+    if (post.id !== id || !canModerate || !post.comments.some(reply => reply.id === replyId)) return post;
+    // Keep an explicit cleared value so restoring a seeded post does not re-pin it.
+    return { ...post, pinnedReplyId: post.pinnedReplyId === replyId ? '' : replyId };
   }));
   const voteOnPost = (id: string, option: number) => setPosts(current => current.map(post => {
     if (post.id !== id || !post.poll || post.poll.selected !== undefined || !Number.isInteger(option) || !post.poll.options[option]) return post;

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>原图实体分割 · 图层检查</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f1;color:#273247;font:14px/1.6 system-ui,sans-serif}header{padding:20px 28px;border-bottom:1px solid #d5d9dc;display:flex;align-items:center;justify-content:space-between;gap:20px}h1{font-size:20px;margin:0}p{margin:3px 0;color:#637082}.controls{display:flex;gap:8px;flex-wrap:wrap}button,select{font:inherit;padding:7px 12px;border:1px solid #c3ccd4;border-radius:4px;color:inherit;background:#fff;cursor:pointer}button[aria-pressed=true]{background:#34415a;color:white}.layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;padding:24px}.stage{position:relative;aspect-ratio:1671/941;overflow:hidden;background:repeating-conic-gradient(#e2e5e7 0 25%,#f6f7f8 0 50%) 0/24px 24px;border:1px solid #c3ccd4;border-radius:5px}.stage img{position:absolute;display:block;max-width:none;pointer-events:none}.stage img[hidden]{display:none}.stage>.backing,.stage>.reference{inset:0;width:100%;height:100%}.reference{z-index:9999}aside{max-height:calc(100vh - 140px);overflow:auto;padding-right:6px}label{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #e1e4e6;font-size:12px;overflow-wrap:anywhere}input{accent-color:#34415a}.meta{margin-bottom:12px;font-size:13px}.legend{margin-top:14px}.legend strong{color:#273247}.stage.isolate .backing{display:none}@media(max-width:800px){header{align-items:flex-start;flex-direction:column}.layout{grid-template-columns:1fr;padding:16px}aside{max-height:250px}}
+</style>
+<header><div><h1>原图实体分割</h1><p>保留原画，以细描边和轻微投影区分前后层次，位置和比例保持原样。</p></div><div class="controls"><select id="mode" aria-label="日夜"><option value="day">白天</option><option value="night">夜晚</option></select><button id="paper" aria-pressed="true">纸感层次</button><button id="reference" aria-pressed="false">按住对比原图</button><button id="all">显示全部</button><button id="none">隐藏全部</button><button id="alpha" aria-pressed="false">透明底检查</button></div></header>
+<div class="layout"><main><div class="stage" id="stage"></div><p class="legend"><strong>检查方法：</strong>先隐藏全部，再逐项勾选；打开透明底可查看边缘与镂空。关闭“纸感层次”查看原始抠图，按住“对比原图”核对位置与比例。</p><p>描边与阴影实时叠加，原始透明素材保持不变。此页检查从背景拆出的实体；创智小龙、板报、角色与节日装饰已有独立素材，在小镇里继续沿用。</p></main><aside><p class="meta" id="meta"></p><div id="layers"></div></aside></div>
+<script type="module">
+import {paperFilterMarkup,paperFilterId} from '/src/world/paperCutoutStyle.ts';
+const filterDefinitions=document.createElementNS('http://www.w3.org/2000/svg','svg');
+filterDefinitions.setAttribute('width','0');filterDefinitions.setAttribute('height','0');filterDefinitions.setAttribute('aria-hidden','true');filterDefinitions.style.position='absolute';filterDefinitions.style.pointerEvents='none';filterDefinitions.innerHTML=paperFilterMarkup();document.body.prepend(filterDefinitions);
+const manifest=await fetch('/assets/original-scene/v2/manifest.json').then(r=>r.json());
+const validation=await fetch('/assets/original-scene/v2/validation.json').then(r=>r.json());
+const stage=document.querySelector('#stage'),list=document.querySelector('#layers'),mode=document.querySelector('#mode'),reference=document.querySelector('#reference');
+const names={
+ 'original-mountain-ridge':'远山山脊','original-cloud-horizon':'天际云带','original-cloud-high':'高空云朵','original-cloud-center':'天空中部云朵','original-moon':'月亮','original-distant-west-shore':'远岸树丛 · 西','original-distant-campus-grove':'校园前树丛','original-distant-east-shore':'远岸树丛 · 东',
+ 'original-rear-lamp-left':'后排灯柱 · 左侧','original-rear-lamp-center':'后排灯柱 · 中央','original-rear-lamp-bank-left':'后岸灯柱 · 左','original-rear-lamp-bank-right':'后岸灯柱 · 右','original-rear-lamp-stair-left':'台阶灯柱 · 左','original-rear-lamp-stair-right':'台阶灯柱 · 右','original-rear-rail-center':'后排横栏','original-rear-rail-bank':'右岸斜栏',
+ 'far-campus-west':'远处校园 · 西楼','far-campus-library':'远处校园 · 图书馆','far-campus-west-wing':'远处校园 · 西翼','far-campus-east-wing':'远处校园 · 东翼','far-campus-east':'远处校园 · 东楼','far-campus-clock-tower':'校园钟楼',
+ 'original-island-tree-left':'活动岛左树','original-island-tree':'活动岛右树','original-bank-tree-far':'湖岸远树','original-bank-tree-edge':'右岸边缘树','original-bank-tree-middle':'湖岸中树','original-bank-tree-near':'湖岸近树',
+ 'original-sailboat':'湖中帆船','activity-pavilion':'活动岛亭子','original-rock-islet':'湖心岩石小岛','original-wishing-pool':'许愿池',
+ 'original-bench-upper':'右上长椅','original-bench-lower':'右下长椅','original-left-lakeside-hedge':'左岸花丛','original-left-stool-garden':'圆凳外侧花丛','original-left-stool-garden-inner':'圆凳内侧花丛','original-right-bench-garden':'长椅旁花丛',
+ 'original-stool-back-center':'圆凳 · 后中','original-stool-back-left':'圆凳 · 后左','original-stool-back-right':'圆凳 · 后右','original-stool-front-right':'圆凳 · 前右','original-stool-front-left':'圆凳 · 前左',
+ 'original-stool-front-flowerbed':'圆凳前花坛','original-right-terrace-flowerbed':'右侧台地花坛','original-front-rail-left-edge':'木栏杆 · 左边缘','original-front-rail-left-outer':'木栏杆 · 左外段','original-front-rail-left-inner':'木栏杆 · 左内段','original-front-rail-right-inner':'木栏杆 · 右内段','original-front-rail-right-outer':'木栏杆 · 右外段',
+ 'original-front-post-left-outer':'灯柱 · 左外侧','original-front-post-left-middle':'灯柱 · 左中段','original-front-post-left-inner':'灯柱 · 左内侧','original-front-post-right-inner':'灯柱 · 右内侧','original-front-post-right-outer':'灯柱 · 右外侧',
+ 'original-foreground-left':'左前景植物','original-foreground-left-pillar-shrub':'左灯柱脚植物','original-foreground-right':'右前景植物','original-foreground-right-pillar-shrub':'右灯柱脚植物','original-canopy-left':'左上大树','original-canopy-right':'右上大树',
+ 'original-pavilion-shore-flowerbed':'亭前沿岸花丛','original-pool-rear-flowerbed':'许愿池后花丛','original-pool-step-flowerbed':'踏石旁花丛','original-rear-left-lamp-flowerbed':'后排左灯柱脚花丛','original-rear-center-lamp-flowerbed':'后排中灯柱脚花丛','original-rear-center-bank-shrub':'后排中岸灌木','original-rear-right-rail-flowerbed':'右后栏杆前花丛','original-upper-platform-left-flowerbed':'上平台左花丛','original-upper-platform-rear-flowerbed':'上平台后花丛','original-upper-bench-right-flowerbed':'上长椅右花丛','original-upper-bench-left-flowerbed':'上长椅左花丛','original-stair-lamp-flowerbed':'台阶灯柱脚花丛','original-stair-side-bank-shrub':'台阶侧灌木','original-left-rear-terrace-hedge':'左后台沿植物',
+};
+for(let n=1;n<=4;n++)names['original-stepping-stone-'+n]='过水踏石 · '+n;
+let comparing=false,paperEnabled=true;
+function applyPaper(){stage.querySelectorAll('img[data-id]').forEach(image=>{image.style.filter=paperEnabled?`url(#${paperFilterId(image.dataset.id,mode.value==='night')})`:'none'})}
+function showReference(show){comparing=show;stage.querySelector('.reference').hidden=!show;reference.setAttribute('aria-pressed',show)}
+function render(){
+ stage.replaceChildren();list.replaceChildren();const selected=mode.value;
+ const background=new Image();background.src='/assets/'+manifest.backgrounds[selected];background.className='backing';stage.append(background);
+ const entries=manifest.scenes[selected];
+ entries.forEach(item=>{const image=new Image();image.src='/assets/'+item.src;image.style.cssText=`left:${item.x/manifest.source.width*100}%;top:${item.y/manifest.source.height*100}%;width:${item.width/manifest.source.width*100}%;height:${item.height/manifest.source.height*100}%;z-index:${item.z}`;image.dataset.id=item.id;stage.append(image);const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=true;input.addEventListener('change',()=>image.hidden=!input.checked);label.append(input,document.createTextNode(names[item.id]||item.id));list.append(label)});
+ const original=new Image();original.src=`/assets/original-scene/v2/reference-${selected}.png`;original.className='reference';original.hidden=!comparing;stage.append(original);
+ applyPaper();
+ document.querySelector('#meta').textContent=`${entries.length} 个透明图层 · ${manifest.source.width} × ${manifest.source.height} 原坐标 · 原始抠图重组平均通道误差 ${validation[selected].meanChannelError.toFixed(4)} / 255`;
+}
+mode.addEventListener('change',render);render();
+reference.addEventListener('pointerdown',()=>showReference(true));window.addEventListener('pointerup',()=>showReference(false));reference.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();showReference(true)}});reference.addEventListener('keyup',()=>showReference(false));
+document.querySelector('#all').onclick=()=>{list.querySelectorAll('input').forEach(input=>{input.checked=true;input.dispatchEvent(new Event('change'))})};
+document.querySelector('#none').onclick=()=>{list.querySelectorAll('input').forEach(input=>{input.checked=false;input.dispatchEvent(new Event('change'))})};
+document.querySelector('#alpha').onclick=e=>{const enabled=stage.classList.toggle('isolate');e.currentTarget.setAttribute('aria-pressed',enabled)};
+document.querySelector('#paper').onclick=e=>{paperEnabled=!paperEnabled;e.currentTarget.setAttribute('aria-pressed',paperEnabled);applyPaper()};
+</script>
+</html>

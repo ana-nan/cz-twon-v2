@@ -1,0 +1,204 @@
+/* Small illustrated-world trays: warm paper by day, muted blue-grey at night.
+   These tokens are local to the HUD; community panels keep their own palette. */
+#root .immersive-app :is(.app-header,.player-dock) {
+  --scene-paper:#f5eedf;
+  --scene-paper-tint:#ebe1cd;
+  --scene-ink:#314c58;
+  --scene-muted:#617178;
+  --scene-line:#b6b9a6;
+  --scene-action:#496878;
+  --scene-action-hover:#345465;
+  --scene-on-action:#fff6df;
+  --scene-inset:#e3e7dc;
+  --scene-selected:#d1e0d8;
+  --scene-selected-line:#6c928b;
+  --scene-highlight:#fffaf0b3;
+  --scene-control-shadow:inset 0 1px 0 var(--scene-highlight),0 2px 0 #74827836,0 6px 16px #172e3b24;
+  color:var(--scene-ink);
+  font:400 14px/20px var(--ui-body-font);
+}
+
+#root .immersive-app.is-night :is(.app-header,.player-dock) {
+  --scene-paper:#273e53;
+  --scene-paper-tint:#22364a;
+  --scene-ink:#f3eddd;
+  --scene-muted:#c0cbd1;
+  --scene-line:#72818a;
+  --scene-action:#4e6c83;
+  --scene-action-hover:#5c7a8d;
+  --scene-on-action:#fff3d3;
+  --scene-inset:#314c63;
+  --scene-selected:#3a5a70;
+  --scene-selected-line:#a6c4b9;
+  --scene-highlight:#dce9e529;
+  --scene-control-shadow:inset 0 1px 0 var(--scene-highlight),0 2px 0 #111f2f66,0 7px 18px #09162738;
+}
+#root .immersive-app :is(.app-header,.player-dock) button {
+  font-family:var(--ui-body-font);
+  text-shadow:none;
+  transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease;
+}
+#root .immersive-app :is(.app-header,.player-dock) button:focus-visible {
+  outline:2px solid var(--scene-selected-line);
+  outline-offset:3px;
+}
+#root .immersive-app .app-header {top:24px;left:24px;right:24px;gap:24px;min-height:0;}
+
+/* Status and navigation sit on the same 56px baseline. */
+#root .immersive-app .world-status {
+  position:static;display:flex;align-items:center;gap:12px;height:56px;
+  margin:0;padding:8px 16px;border:1px solid var(--scene-line);border-radius:16px;
+  background:linear-gradient(150deg,var(--scene-paper),var(--scene-paper-tint));color:var(--scene-ink);box-shadow:var(--scene-control-shadow);
+  text-shadow:none;font:400 14px/20px var(--ui-body-font);white-space:nowrap;
+}
+#root .immersive-app .world-status .presence {gap:8px;color:var(--scene-ink);font:600 14px/20px var(--ui-body-font);letter-spacing:0;}
+#root .immersive-app .world-status .presence i {width:7px;height:7px;border:0;border-radius:50%;background:#73a98a;box-shadow:0 0 0 3px #73a98a18;}
+#root .immersive-app .presence-copy {gap:0;line-height:20px;}
+#root .immersive-app .world-status .presence-copy small {color:var(--scene-muted);font:400 12px/16px var(--ui-body-font);letter-spacing:0;}
+#root .immersive-app .world-status>.status-divider {display:block;flex:none;width:1px;height:24px;background:var(--scene-line);}
+#root .immersive-app .daylight-symbol {display:grid;place-items:center;color:var(--scene-ink);font-size:20px;filter:none;text-shadow:none;}
+#root .immersive-app .daylight-symbol svg {width:20px;height:20px;filter:none;}
+#root .immersive-app .world-status .hud-date {display:block;color:var(--scene-muted);font:400 14px/20px var(--ui-body-font);letter-spacing:0;}
+#root .immersive-app .header-tools {
+  display:flex;align-items:center;flex-shrink:0;gap:4px;height:56px;margin:0 0 0 auto;
+  padding:7px;border:1px solid var(--scene-line);border-radius:16px;
+  background:linear-gradient(150deg,var(--scene-paper),var(--scene-paper-tint));box-shadow:var(--scene-control-shadow);
+}
+#root .immersive-app .header-tools>.scene-settings-button {
+  display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;
+  border:0;border-radius:10px;background:transparent;color:var(--scene-ink);box-shadow:none;
+}
+#root .immersive-app .header-tools>.header-map-button {
+  display:flex;align-items:center;justify-content:center;gap:8px;height:40px;
+  margin-left:4px;padding:0 13px;border:1px solid #afc1bf52;border-radius:11px;
+  background:var(--scene-action);color:var(--scene-on-action);box-shadow:none;
+  font:600 14px/20px var(--ui-body-font);letter-spacing:0;
+}
+#root .immersive-app .header-tools :is(.scene-settings-button,.header-map-button)>svg {width:22px;height:22px;color:inherit;filter:none;}
+#root .immersive-app .header-tools>.scene-settings-button:hover {background:var(--scene-selected);color:var(--scene-ink);}
+#root .immersive-app .header-tools>.header-map-button:hover {background:var(--scene-action-hover);color:var(--scene-on-action);}
+
+/* The avatar and outfit shortcuts form a single compact tray. */
+#root .immersive-app .player-dock {
+  left:24px;right:24px;bottom:max(24px,env(safe-area-inset-bottom));
+  display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
+}
+#root .immersive-app .player-customization {
+  display:flex;align-items:center;flex:none;gap:12px;padding:8px;
+  border:1px solid var(--scene-line);border-radius:18px;background:linear-gradient(150deg,var(--scene-paper),var(--scene-paper-tint));
+  box-shadow:var(--scene-control-shadow);
+}
+#root .immersive-app .player-portrait {
+  width:72px;height:80px;flex:none;border:1px solid var(--scene-line);border-radius:12px;
+  background:var(--scene-selected);box-shadow:none;overflow:hidden;
+}
+#root .immersive-app .player-portrait:hover {background:var(--scene-selected);}
+#root .immersive-app .portrait-art {inset:0 0 22px;border-radius:0;overflow:hidden;}
+#root .immersive-app .portrait-art img {width:108%;left:-4%;top:-2px;max-width:none;}
+#root .immersive-app .player-level {left:8px;bottom:10px;font:600 11px/16px var(--ui-body-font);color:var(--scene-ink);text-shadow:none;}
+#root .immersive-app .level-track {left:8px;right:8px;bottom:5px;height:3px;border:0;border-radius:3px;background:var(--scene-line);box-shadow:none;}
+#root .immersive-app .level-track i {border-radius:3px;background:var(--scene-selected-line);box-shadow:none;}
+#root .immersive-app .wardrobe-dock {
+  display:flex;align-items:center;flex:none;gap:12px;height:80px;
+  padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;
+}
+#root .immersive-app .wardrobe-label {
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;
+  width:64px;height:64px;padding:8px;border:0;border-right:1px solid var(--scene-line);border-radius:0;
+  background:transparent;color:var(--scene-ink);font:600 14px/20px var(--ui-body-font);letter-spacing:0;
+}
+#root .immersive-app .wardrobe-label:hover {background:var(--scene-inset);}
+#root .immersive-app .wardrobe-label svg {width:22px;height:22px;filter:none;}
+#root .immersive-app .wardrobe-slots {display:flex;align-items:center;gap:8px;}
+#root .immersive-app .wardrobe-slot {
+  width:64px;height:64px;padding:3px;border:1px solid var(--scene-line);border-radius:11px;
+  background:var(--scene-inset);color:var(--scene-action);box-shadow:none;
+}
+#root .immersive-app .wardrobe-slot:hover {background:var(--scene-selected);border-color:var(--scene-selected-line);}
+#root .immersive-app .wardrobe-slot.equipped {background:var(--scene-selected);border-color:var(--scene-selected-line);box-shadow:inset 0 0 0 1px var(--scene-selected-line);}
+#root .immersive-app .equipped-check {
+  right:3px;bottom:3px;width:16px;height:16px;border:1px solid var(--scene-paper);border-radius:50%;
+  background:var(--scene-action);color:var(--scene-on-action);box-shadow:none;font:600 11px/14px var(--ui-body-font);
+}
+#root .immersive-app .more-outfits {width:40px;background:transparent;border-color:transparent;color:var(--scene-muted);}
+#root .immersive-app .more-outfits svg {width:22px;height:22px;filter:none;}
+
+/* Chat stays aligned with the tray and makes enabled/disabled states explicit. */
+#root .immersive-app .chat-input {
+  position:static;display:flex;align-items:center;gap:12px;flex:0 1 360px;
+  width:360px;max-width:none;min-width:0;height:56px;margin:0;padding:7px 7px 7px 16px;
+  border:1px solid var(--scene-line);border-radius:18px;background:linear-gradient(150deg,var(--scene-paper),var(--scene-paper-tint));
+  color:var(--scene-muted);box-shadow:var(--scene-control-shadow);backdrop-filter:none;
+}
+#root .immersive-app .chat-input>svg {display:block;flex:none;width:20px;height:20px;color:var(--scene-muted);}
+#root .immersive-app .chat-input input {min-width:0;flex:1;width:0;padding:0;border:0;border-radius:0;background:transparent;color:var(--scene-ink);font:400 14px/20px var(--ui-body-font);text-overflow:ellipsis;}
+#root .immersive-app .chat-input input::placeholder {color:var(--scene-muted);opacity:1;}
+#root .immersive-app .chat-input button {width:40px;height:40px;border:1px solid #afc1bf52;border-radius:11px;background:var(--scene-action);color:var(--scene-on-action);box-shadow:none;opacity:1;}
+#root .immersive-app .chat-input button svg {width:20px;height:20px;}
+#root .immersive-app .chat-input button:enabled:hover {background:var(--scene-action-hover);}
+#root .immersive-app .chat-input button:disabled {background:var(--scene-inset);color:var(--scene-muted);opacity:1;cursor:default;}
+#root .immersive-app .chat-input:focus-within {border-color:var(--scene-selected-line);box-shadow:inset 0 0 0 1px var(--scene-selected-line),var(--scene-control-shadow);}
+
+@media(max-width:1100px) {
+  #root .immersive-app .app-header {left:16px;right:16px;top:16px;gap:16px;}
+  #root .immersive-app .world-status {gap:8px;padding-inline:12px;}
+  #root .immersive-app .player-dock {left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));gap:16px;}
+  #root .immersive-app .player-customization {gap:8px;}
+  #root .immersive-app .wardrobe-dock {gap:8px;}
+  #root .immersive-app .wardrobe-slot {width:56px;height:56px;}
+  #root .immersive-app .more-outfits {width:32px;}
+  #root .immersive-app .wardrobe-label {width:56px;}
+  #root .immersive-app .chat-input {flex-basis:320px;}
+}
+@media(min-width:701px) and (max-width:960px) {
+  #root .immersive-app .brand {width:220px;}
+  #root .immersive-app .world-status .hud-date {display:none;}
+  #root .immersive-app .header-tools>.header-map-button {padding-inline:10px;}
+}
+@media(max-width:700px) {
+  #root .immersive-app .app-header {top:12px;left:12px;right:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;}
+  #root .immersive-app .brand {grid-area:1/1;width:min(190px,100%);margin:-8px 0 0 -8px;}
+  #root .immersive-app .header-tools {grid-area:1/2;height:48px;padding:3px;gap:2px;}
+  #root .immersive-app .header-tools>.header-map-button {width:40px;margin:0;padding:0;}
+  #root .immersive-app .header-map-button span {display:none;}
+  #root .immersive-app .world-status {grid-area:2/1/3/3;justify-self:start;height:48px;margin:0;padding:5px 12px;gap:10px;}
+  #root .immersive-app .world-status .presence {font-size:12px;line-height:18px;}
+  #root .immersive-app .world-status .presence-copy small {font-size:11px;line-height:16px;}
+  #root .immersive-app .world-status .hud-date {font-size:12px;}
+  #root .immersive-app .player-dock {left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));gap:12px;}
+  #root .immersive-app .player-customization {padding:4px;gap:4px;}
+  #root .immersive-app .player-portrait {width:52px;height:56px;}
+  #root .immersive-app .portrait-art {inset:0 0 18px;}
+  #root .immersive-app .player-level {font-size:10px;line-height:12px;left:6px;bottom:8px;}
+  #root .immersive-app .level-track {left:6px;right:6px;bottom:4px;height:2px;}
+  #root .immersive-app .wardrobe-dock {height:56px;}
+  #root .immersive-app .wardrobe-label {width:40px;height:48px;padding:4px;gap:2px;border:0;font-size:12px;line-height:18px;}
+  #root .immersive-app .wardrobe-label svg {width:20px;height:20px;}
+  #root .immersive-app .wardrobe-slots {display:none;}
+  #root .immersive-app .chat-input {flex:1;gap:8px;width:auto;height:56px;padding:7px;}
+  #root .immersive-app .chat-input>svg {display:none;}
+  #root .immersive-app .chat-input input {font-size:16px;}
+  #root .immersive-app .chat-input button {width:36px;height:40px;}
+}
+@media(max-height:570px) and (min-width:701px) {
+  #root .immersive-app .app-header {top:12px;}
+  #root .immersive-app .brand {width:190px;}
+  #root .immersive-app .world-status,#root .immersive-app .header-tools {height:48px;}
+  #root .immersive-app .header-tools {padding-block:3px;}
+  #root .immersive-app .player-dock {bottom:12px;}
+  #root .immersive-app .player-customization {padding:4px;gap:8px;}
+  #root .immersive-app .player-portrait {height:64px;width:60px;}
+  #root .immersive-app .wardrobe-dock {height:64px;gap:8px;}
+  #root .immersive-app .wardrobe-slot {height:48px;width:48px;}
+  #root .immersive-app .more-outfits {width:32px;}
+  #root .immersive-app .wardrobe-label {height:48px;width:44px;font-size:12px;}
+}
+@media(max-height:500px) and (max-width:700px) and (min-width:540px) {
+  #root .immersive-app .app-header {display:flex;align-items:flex-start;gap:12px;}
+  #root .immersive-app .brand {width:160px;}
+  #root .immersive-app .world-status {height:48px;gap:8px;}
+  #root .immersive-app .world-status .hud-date {display:none;}
+}
+@media(prefers-reduced-motion:reduce) {
+  #root .immersive-app :is(.app-header,.player-dock) button {transition:none;}
+}

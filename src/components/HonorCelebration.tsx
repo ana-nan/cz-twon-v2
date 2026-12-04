@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { HonorStamp } from './HonorWall';
 import { honors } from '../data/honors';
+import { circleTheme } from '../data/circleTheme';
 
 type Props = { honor?: typeof honors[number]; onDismiss: () => void; surface: string };
 export function HonorCelebration({honor,onDismiss,surface}:Props) {
@@ -20,7 +21,7 @@ export function HonorCelebration({honor,onDismiss,surface}:Props) {
     return ()=>{cancelAnimationFrame(frame);if(node?.isConnected)node.hidePopover?.();};
   },[honor?.id,host,surface]);
   if(!honor)return null;
-  return createPortal(<div ref={element} popover="manual" className="honor-unlock-layer" key={honor.id}>
+  return createPortal(<div ref={element} popover="manual" className="honor-unlock-layer" key={honor.id} style={circleTheme as CSSProperties}>
     <div className="honor-unlock-card" role="status" aria-live="polite" aria-atomic="true">
       <div className="honor-burst" aria-hidden="true">{Array.from({length:14},(_,i)=><i key={i} style={{'--angle':`${i*360/14}deg`,'--delay':`${i%4*.08}s`} as CSSProperties}/>)}</div>
       <HonorStamp honor={honor} earned/>

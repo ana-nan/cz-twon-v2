@@ -1,0 +1,16 @@
+{
+  "day": {
+    "entities": 78,
+    "replacedPixels": 607945,
+    "meanChannelError": 0,
+    "maxChannelError": 0,
+    "pixelsOver4": 0
+  },
+  "night": {
+    "entities": 79,
+    "replacedPixels": 620733,
+    "meanChannelError": 0,
+    "maxChannelError": 0,
+    "pixelsOver4": 0
+  }
+}

@@ -1,6 +1,6 @@
 .circle-noticeboard {
   position:absolute;left:235px;top:449px;width:194px;height:164px;padding:0;border:0;
-  background:transparent;transform:translateX(-50%);z-index:610;cursor:pointer;
+  background:transparent;transform:translateX(-50%);z-index:630;cursor:pointer;
 }
 .circle-noticeboard:active:not(:disabled) {transform:translateX(-50%);}
 .circle-noticeboard img {

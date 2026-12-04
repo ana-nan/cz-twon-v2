@@ -19,6 +19,7 @@ uniform sampler2D uMaterials;
 uniform float uTime;
 uniform float uNightAmount;
 uniform float uMotion;
+uniform float uStaticObjectLighting;
 uniform vec2 uPlayer;
 uniform vec4 uRipples[4];
 uniform vec4 uCanopies[12];
@@ -96,7 +97,7 @@ void main() {
   // Broad, soft cloud shadows share the wind direction across the ground.
   float cloudShadow = exp(-pow((p.x - 800. - sin(time * .09) * 680.) / 230., 2.)
     - pow((p.y - 655.) / 145., 2.));
-  artwork *= 1. - cloudShadow * .045 * (1. - water) * (1. - uNightAmount) * uMotion;
+  artwork *= 1. - cloudShadow * .045 * (1. - water) * (1. - uNightAmount) * uMotion * (1. - uStaticObjectLighting);
   if (p.y < 125. && min(night.r, min(night.g, night.b)) > .7) {
     float smallStar = 1. - smoothstep(35., 52., distance(p, vec2(1240., 78.)));
     artwork *= 1. - (1. - smallStar) * uNightAmount * uMotion
@@ -111,6 +112,8 @@ export function createMaterialRenderer(
   day: HTMLImageElement | HTMLCanvasElement,
   night: HTMLImageElement,
   mask: ImageData,
+  interpolateLighting = true,
+  staticObjectLighting = false,
 ) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' });
   if (!gl) throw new Error('WebGL 2 is unavailable');
@@ -138,6 +141,9 @@ export function createMaterialRenderer(
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? 'Shader linking failed');
     gl.useProgram(program);
+    // Separate original-pixel entities share the same fixed light as the ground.
+    // A ground-only cloud shadow would otherwise create a seam at every cut edge.
+    gl.uniform1f(gl.getUniformLocation(program, 'uStaticObjectLighting'), staticObjectLighting ? 1 : 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
     const position = gl.getAttribLocation(program, 'aPosition');
@@ -175,7 +181,7 @@ export function createMaterialRenderer(
       if (gl.isContextLost()) return;
       time += reduced ? 0 : dt;
       const target = input.night ? 1 : 0;
-      lighting = lighting < 0 || reduced ? target : lighting + (target - lighting) * Math.min(1, dt * 3);
+      lighting = lighting < 0 || reduced || !interpolateLighting ? target : lighting + (target - lighting) * Math.min(1, dt * 3);
       for (const impulse of input.impulses.splice(0)) {
         if (reduced) continue;
         ripples.set([impulse.point.x, impulse.point.y, time, 1], (rippleIndex++ % 4) * 4);

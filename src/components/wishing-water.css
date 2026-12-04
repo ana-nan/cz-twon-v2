@@ -1,11 +1,11 @@
-.immersive-app .town-dialog:has(.wishing-water) {
+.immersive-app .town-dialog:has(>.wishing-water) {
   position:fixed; width:min(880px,calc(100vw - 24px)); max-height:92dvh; padding:0; overflow:clip;
   background:#fcf9ed; color:#324e59; border:1px solid #dedbc9; border-radius:18px;
   box-shadow:0 16px 52px #193e4a55,0 3px 0 #9b865e; scrollbar-color:#b0c7ae #fff6df;
 }
-.immersive-app .town-dialog:has(.wishing-water)>.dialog-heading {position:absolute;inset:0 0 auto;z-index:4;margin:0;padding:0;height:0;border:0;}
-.immersive-app .town-dialog:has(.wishing-water)>.dialog-heading h2 {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;}
-.immersive-app .town-dialog:has(.wishing-water)>.dialog-heading>.icon-button {
+.immersive-app .town-dialog:has(>.wishing-water)>.dialog-heading {position:absolute;inset:0 0 auto;z-index:4;margin:0;padding:0;height:0;border:0;}
+.immersive-app .town-dialog:has(>.wishing-water)>.dialog-heading h2 {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;}
+.immersive-app .town-dialog:has(>.wishing-water)>.dialog-heading>.icon-button {
   top:13px;right:13px;width:34px;height:34px;color:#394f55;background:#fff8e8;border:1px solid #beac8e;box-shadow:0 2px 0 #998c7150;
 }
 .wishing-water {position:relative;color:#304e58;display:grid;grid-template-rows:min(clamp(390px,57dvh,510px),calc(92dvh - 72px)) auto;}

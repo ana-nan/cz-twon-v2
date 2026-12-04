@@ -52,7 +52,7 @@
 #root .daily-drawer .dialog-heading::before {background:var(--ui-rim);}
 #root .town-dialog:has(.honor-album)>.dialog-heading::before {background:linear-gradient(90deg,#243c5d 20%,#243c5dcf 53%,#243c5d75),url('/assets/plaza-island-pool-day.jpg') right 40% / cover;}
 #root .town-dialog:has(.island-panel)>.dialog-heading {background:url('/assets/landmarks/heart-gazebo.png') right 55px bottom -9px / auto 104px no-repeat,var(--ui-chrome);}
-#root .town-dialog:has(.wishing-water)>.dialog-heading {background:transparent;}
+#root .town-dialog:has(>.wishing-water)>.dialog-heading {background:transparent;}
 #root .town-dialog:has(.honor-album)>.dialog-heading h2 {color:var(--ui-gold);}
 #root .town-dialog:not(.daily-drawer):not(:has(.island-panel,.wishing-water,.world-atlas,.x-composer,.honor-album,.post-discussion))>.dialog-heading {
   background:transparent;border-bottom:1px solid var(--ui-line);padding-bottom:12px;border-radius:0;

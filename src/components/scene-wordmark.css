@@ -1,0 +1,41 @@
+/* Small attached signs, with illustration lettering from the original logo. */
+.scene-wordmark {display:block;width:80px;line-height:0;pointer-events:none;}
+.town-app .scene-canvas .scene-wordmark>img {
+  display:block;width:100%;height:auto;max-width:none;object-fit:contain;
+  filter:drop-shadow(0 .6px .4px #3c301d38);
+}
+.town-app.is-night .scene-canvas .scene-wordmark>img {filter:brightness(.93) drop-shadow(0 .6px .4px #07142930);}
+.town-app.style-classic .scene-canvas .island-ui-card {
+  left:244px;top:210px;display:block;padding:3px 8px 4px;
+  border:1.2px solid #87623d;border-radius:5px 4px 6px 4px;
+  background:linear-gradient(176deg,#d0ac73,#c19961 60%,#b88e56);
+  box-shadow:inset 0 1px 0 #ffe3ac9c,0 2px 0 #785334,0 3px 4px #3b302c35;
+}
+.town-app.style-classic .scene-canvas .island-ui-card::before {
+  content:"";position:absolute;left:16px;top:-10px;width:2px;height:10px;
+  background:#806342;box-shadow:61px 0 #806342;
+}
+.town-app .scene-canvas .pool-sign {
+  bottom:-3px;left:51%;padding:2px 6px 3px;border:1px solid #a68557;
+  border-radius:5px 4px 3px 5px;background:linear-gradient(175deg,#d8bd8d,#c4a273);
+  box-shadow:inset 0 1px 0 #f3dfba,1px 2px 0 #826b49,1px 3px 3px #3c352b35;
+  transform:translateX(-50%) rotate(-2deg);
+}
+.pool-sign .scene-wordmark {width:71px;}
+.town-app .scene-canvas .pool-sign::after {
+  content:"";position:absolute;width:5px;height:8px;left:48%;top:calc(100% + 1px);
+  background:linear-gradient(90deg,#8d704a,#b99b65);border-radius:0 0 1px 1px;z-index:-1;
+}
+.town-app .scene-canvas .circle-noticeboard-name {
+  top:31%;left:51%;padding:2px 4px 3px;border:1px solid #c7ac76;
+  border-radius:2px;background:#e9d6aa;
+  box-shadow:inset 0 1px 0 #fff0ce,0 1px 2px #593d2752;
+  transform:translateX(-50%) rotate(1deg);
+}
+.circle-noticeboard-name .scene-wordmark {width:70px;}
+.town-app.is-night .scene-canvas :is(.island-ui-card,.pool-sign,.circle-noticeboard-name) {
+  background:linear-gradient(175deg,#b9a073,#a98b5e);border-color:#8b704b;
+  box-shadow:inset 0 1px 0 #dac2947a,0 2px 0 #61503b,0 3px 4px #0d1a3038;
+}
+.town-app .scene-canvas :is(.island-ui-card,.activity-pool,.circle-noticeboard):hover .scene-wordmark {filter:brightness(1.08);}
+.town-app .scene-canvas .island-ui-card:focus-visible {outline:2px solid #f8e3a4;outline-offset:4px;}

@@ -6,7 +6,8 @@ export const textColors = [
   { label: '藤紫', value: '#754897', display: '#d4b4f4' },
 ];
 export function displayTextColor(value?: string) {
-  return textColors.find(color => color.value === value)?.display;
+  const ink = textColors.find(color => color.value === value);
+  return ink ? `var(--message-ink-${ink.value.slice(1)}, ${ink.display})` : undefined;
 }
 export const textSizes = [14, 16, 20, 24, 30];
 export type MessageDraft = {body: string; textRuns?: TextRun[]};

@@ -1,0 +1,60 @@
+/* Community management follows the same slate rail and warm paper surfaces. */
+#root .circle-dialog .community-navigation-footer {
+  flex:none;display:flex;flex-direction:column;gap:8px;
+  padding:12px;border-top:1px solid #ffffff26;
+}
+#root .circle-dialog .community-navigation-footer .circle-date {
+  margin:0;padding:4px 12px;color:var(--ui-on-rail);
+  font:400 12px/20px var(--ui-body-font);
+}
+#root .circle-dialog .community-mode-switch {
+  display:flex;align-items:center;gap:8px;width:100%;min-height:56px;
+  padding:10px 12px;border:1px solid #ffffff35;border-radius:4px;
+  background:#ffffff08;color:var(--ui-on-rail);text-align:left;
+  font:400 12px/18px var(--ui-body-font);
+}
+#root .circle-dialog .community-mode-switch>span:not(.community-mode-action) {
+  display:flex;flex:1;flex-direction:column;min-width:0;gap:2px;
+}
+#root .circle-dialog .community-mode-switch small {font:400 10px/14px var(--ui-body-font);opacity:.8;}
+#root .circle-dialog .community-mode-switch strong {font:500 12px/18px var(--ui-body-font);white-space:nowrap;}
+#root .circle-dialog .community-mode-action {display:flex;align-items:center;gap:1px;font-size:11px;white-space:nowrap;}
+#root .circle-dialog .community-mode-switch:is(:hover,:focus-visible) {background:#ffffff15;border-color:#ffffff70;}
+#root .circle-dialog .community-mode-switch.is-admin {background:var(--ui-rail-selected);color:var(--ui-rail);border-color:var(--ui-rail-selected);}
+#root .circle-dialog .community-manage-entry {
+  display:flex;align-items:center;gap:10px;width:100%;min-height:36px;
+  padding:8px 12px;border:0;border-radius:2px;background:transparent;
+  color:var(--ui-on-rail);font:500 13px/20px var(--ui-body-font);
+}
+#root .circle-dialog .community-manage-entry:hover {background:#ffffff15;}
+#root .circle-dialog .community-admin-card {background:var(--ui-surface);}
+#root .circle-dialog .community-admin-card header small {padding:2px 6px;border:1px solid var(--ui-rim);border-radius:2px;color:var(--ui-action);}
+#root .circle-dialog .community-admin-counts {display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0;}
+#root .circle-dialog .community-admin-counts>div {display:flex;flex-direction:column;gap:4px;}
+#root .circle-dialog .community-admin-counts>div+div {padding-left:16px;border-left:1px solid var(--ui-line);}
+#root .circle-dialog .community-admin-counts dt {color:var(--ui-muted);font:400 12px/18px var(--ui-body-font);}
+#root .circle-dialog .community-admin-counts dd {margin:0;color:var(--ui-ink);font:600 24px/28px var(--ui-title-font);}
+#root .circle-dialog .community-admin-card .community-side-link {background:var(--ui-action);color:var(--ui-paper);}
+#root .circle-dialog .community-admin-card .community-admin-note {margin:12px 0 0;color:var(--ui-muted);font:400 12px/20px var(--ui-body-font);}
+#root .circle-dialog .banner-admin-context {
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  margin:0 0 20px;padding:12px 16px;border:1px solid var(--ui-line);
+  border-radius:4px;background:var(--ui-surface);
+}
+#root .circle-dialog .banner-admin-context>span {display:flex;align-items:center;gap:8px;color:var(--ui-action);font:500 14px/20px var(--ui-body-font);}
+#root .circle-dialog .banner-admin-context>button {
+  min-height:36px;padding:8px 12px;border:1px solid var(--ui-rim);border-radius:2px;
+  background:var(--ui-paper);color:var(--ui-action);font:500 13px/20px var(--ui-body-font);
+}
+#root .circle-dialog .banner-admin-context>button:hover {background:var(--ui-selected);}
+@media(max-width:740px) {
+  #root .circle-dialog .community-navigation-footer {flex-direction:row;align-items:center;gap:8px;padding:6px 16px;}
+  #root .circle-dialog .community-navigation-footer .circle-date {display:none;}
+  #root .circle-dialog .community-mode-switch {width:auto;min-height:36px;margin-left:auto;padding:6px 10px;}
+  #root .circle-dialog .community-mode-switch>span:not(.community-mode-action) {flex-direction:row;align-items:center;gap:8px;}
+  #root .circle-dialog .community-mode-switch small {display:none;}
+  #root .circle-dialog .community-manage-entry {width:auto;padding:6px 8px;}
+  #root .circle-dialog .banner-admin-context {gap:8px;padding:10px;}
+  #root .circle-dialog .banner-admin-context>span {font-size:13px;}
+  #root .circle-dialog .banner-admin-context>button {padding:6px 8px;font-size:12px;}
+}

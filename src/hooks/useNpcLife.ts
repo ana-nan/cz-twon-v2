@@ -5,7 +5,7 @@ import { constrainToPlaza } from './usePlayerMovement';
 type Gesture = 'idle' | 'wave' | 'celebrate' | 'look';
 type Walker = typeof neighbors[number] & { walking: boolean; left: boolean; bubble?: string; gesture: Gesture };
 type Agent = { person: Walker; route: Point[]; nextMove: number; speed: number; bubbleUntil: number; arrivalLine?: string; arrivalGesture?: Gesture; linger: number };
-type EventKind = 'chat' | 'birthday' | 'butterfly' | 'cat' | 'wave';
+type EventKind = 'chat' | 'birthday' | 'butterfly' | 'wave';
 const points: Point[] = [
   { x: 530, y: 708 }, { x: 578, y: 635 }, { x: 800, y: 584 }, { x: 1025, y: 638 },
   { x: 1110, y: 707 }, { x: 1025, y: 772 }, { x: 800, y: 808 }, { x: 610, y: 774 },
@@ -71,7 +71,7 @@ export function useNpcLife(paused: boolean, birthdayVisible: boolean, player: Po
       agent.nextMove = simulation.current + 18;
     };
     const startEvent = () => {
-      const types: EventKind[] = ['chat','butterfly','cat','wave', ...(options.current.birthdayVisible ? ['birthday' as const] : [])];
+      const types: EventKind[] = ['chat','butterfly','wave', ...(options.current.birthdayVisible ? ['birthday' as const] : [])];
       const choices = types.filter(type => type !== lastEvent);
       const type = simulation.current < 12 && options.current.birthdayVisible ? 'birthday' : choices[Math.floor(Math.random()*choices.length)];
       lastEvent = type;
@@ -81,8 +81,6 @@ export function useNpcLife(paused: boolean, birthdayVisible: boolean, player: Po
         partyAt = simulation.current + 8;
       } else if (type === 'chat') {
         send(a,8,'你带旧书来了吗？','wave'); send(b,7,'带了两本，等会儿给你看看。','wave');
-      } else if (type === 'cat') {
-        send(c,3,'嘘，它又睡着了。');
       } else if (type === 'butterfly') {
         send(a,0,'看，是刚才那只小蝴蝶！');
       } else {

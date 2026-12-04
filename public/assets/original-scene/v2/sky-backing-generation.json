@@ -1,0 +1,20 @@
+[
+  {
+    "mode": "day",
+    "input": "clean-plate-day.png",
+    "output": "clean-plate-complete-day.png",
+    "generated_file": "exec-d81232b1-d3b5-460c-a1ec-90e6438660e2.png",
+    "tool": "image_gen",
+    "prompt": "Use case: precise-object-edit. Edit target: the attached existing daytime background plate from an illustrated lakeside plaza. Produce a registered hidden background plate, SAME exact 16:9 composition, viewing angle and proportions. Remove ONLY all clouds, mountains and distant shoreline forest across the upper third,  Extend the existing blue sky naturally through those areas down to the existing distant waterline (about y=320 out of 941). The backdrop above the lake must be unobstructed empty sky with original subtle painted paper texture, no clouds, no mountains, no forest or buildings. Preserve the lake, its waterline and reflections, all foreground plaza paving, amphitheater steps, islands, grass, paths, lighting, exact camera and crop. Add nothing new. Do not zoom or rearrange. No text or border. This image will be sampled only under original object cutout masks; no visible object is being redesigned.",
+    "usage": "Only sampled under original cutout masks; visible original pixels retained."
+  },
+  {
+    "mode": "night",
+    "input": "clean-plate-night.png",
+    "output": "clean-plate-complete-night.png",
+    "generated_file": "exec-a62e3308-73d6-4f12-a3de-d12479817bb1.png",
+    "tool": "image_gen",
+    "prompt": "Use case: precise-object-edit. Edit target: the attached existing nighttime background plate from an illustrated lakeside plaza. Produce a registered hidden background plate, SAME exact 16:9 composition, viewing angle and proportions. Remove ONLY all clouds, mountains and distant shoreline forest across the upper third, and remove the moon. Extend the existing deep blue starry night sky naturally through those areas down to the existing distant waterline (about y=320 out of 941). The backdrop above the lake must be unobstructed empty sky with original subtle painted paper texture, no clouds, no mountains, no forest or buildings. Preserve the lake, its waterline and reflections, all foreground plaza paving, amphitheater steps, islands, grass, paths, lighting, exact camera and crop. Add nothing new. Do not zoom or rearrange. No text or border. This image will be sampled only under original object cutout masks; no visible object is being redesigned.",
+    "usage": "Only sampled under original cutout masks; visible original pixels retained."
+  }
+]

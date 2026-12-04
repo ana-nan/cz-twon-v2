@@ -14,7 +14,7 @@ type Props = {
   bookmarked: boolean;
   onBookmark?: () => void;
   onReply: (text: string, textRuns?: TextRun[]) => void;
-  onPin: (id: string) => void;
+  onPin?: (id: string) => void;
   onVote: (option: number) => void;
 };
 
@@ -39,7 +39,7 @@ export function PostDiscussion({ post, bookmarked, onBookmark, onReply, onPin, o
             {comment.anonymousIdentity ? <AnonymousAvatar identity={comment.anonymousIdentity}/> : comment.avatar && <span className="identity-avatar public-avatar"><img src={comment.customAvatar ?? asset('characters/' + comment.avatar + '.png')} alt=""/></span>}
             <strong>{comment.author}</strong>
             {comment === pinned && <small className="pin-label">精选置顶</small>}
-            {post.owned && <button className="pin-action" aria-pressed={comment === pinned} onClick={() => onPin(comment.id)}>{comment === pinned ? '取消置顶' : '精选置顶'}</button>}
+            {onPin && <button className="pin-action" aria-pressed={comment === pinned} onClick={() => onPin(comment.id)}>{comment === pinned ? '取消置顶' : '精选置顶'}</button>}
           </div>
           {comment.text && <p><MessageText body={comment.text} textRuns={comment.textRuns}/></p>}
           {comment.sticker && <DragonSticker id={comment.sticker}/>}

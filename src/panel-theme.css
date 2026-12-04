@@ -1,0 +1,175 @@
+/* Auxiliary windows share the community's slate chrome and ivory surfaces. */
+#root .town-dialog.circle-dialog:has(.scene-preferences,.honor-album,.outfit-grid,.dragon-painter,.world-atlas,.banner-admin,.help-steps) {
+  padding:0;
+  scrollbar-gutter:auto;
+}
+#root .town-dialog.circle-dialog:has(.scene-preferences,.honor-album,.outfit-grid,.dragon-painter,.world-atlas,.banner-admin,.help-steps)>.dialog-heading {
+  margin:0;
+  padding:var(--space-05) var(--community-gutter);
+  border:0;
+  border-bottom:1px solid var(--ui-line);
+  border-radius:var(--ui-radius) var(--ui-radius) 0 0;
+  background:var(--ui-rail);
+  color:var(--ui-rail-selected);
+}
+#root .town-dialog.circle-dialog:has(.scene-preferences,.honor-album,.outfit-grid,.dragon-painter,.world-atlas,.banner-admin,.help-steps)>.dialog-heading h2 {
+  margin:var(--space-03) var(--space-08) 0 0;
+  color:var(--ui-rail-selected);
+  font:600 24px/32px var(--ui-title-font);
+  letter-spacing:0;
+}
+#root .town-dialog.circle-dialog:has(.scene-preferences,.honor-album,.outfit-grid,.dragon-painter,.world-atlas,.banner-admin,.help-steps)>.dialog-heading .small-eyebrow {
+  color:var(--ui-on-rail);
+  font:400 12px/16px var(--ui-body-font);
+  letter-spacing:.04em;
+}
+#root .town-dialog.circle-dialog:has(.scene-preferences,.honor-album,.outfit-grid,.dragon-painter,.world-atlas,.banner-admin,.help-steps)>.dialog-heading>.icon-button {
+  color:var(--ui-on-rail);
+  background:transparent;
+  border:0;
+}
+#root .town-dialog.circle-dialog:has(.scene-preferences,.honor-album,.outfit-grid,.dragon-painter,.world-atlas,.banner-admin,.help-steps)>.dialog-heading>.icon-button:hover {background:var(--ui-button);color:var(--town-on-action);}
+#root .town-dialog.circle-dialog:has(.scene-preferences,.honor-album,.outfit-grid,.dragon-painter,.world-atlas,.banner-admin,.help-steps)>.dialog-heading :focus-visible {outline-color:var(--ui-on-rail);}
+
+/* Settings retain their familiar rows, with one scale for labels and controls. */
+#root .circle-dialog .scene-preferences {padding:var(--space-06) var(--community-gutter);color:var(--ui-ink);}
+#root .circle-dialog .preference-row {gap:var(--space-05);padding:var(--space-05) 0;border-color:var(--ui-line);}
+#root .circle-dialog .preference-row:first-child {padding-top:0;margin-bottom:var(--space-06);}
+#root .circle-dialog .preference-row:last-child {border-bottom:0;}
+#root .circle-dialog .preference-row strong {font:600 14px/20px var(--ui-body-font);}
+#root .circle-dialog :is(.preference-row small,.lighting-options small,.settings-intro) {color:var(--ui-muted);font:400 12px/20px var(--ui-body-font);opacity:1;}
+#root .circle-dialog .lighting-options {gap:var(--space-05);margin-bottom:var(--space-03);}
+#root .circle-dialog .lighting-options button {gap:var(--space-03);padding:var(--space-05);border:1px solid var(--ui-line);border-radius:2px;background:var(--ui-surface);color:var(--ui-ink);outline:0;box-shadow:none;}
+#root .circle-dialog .lighting-options button>span {color:var(--ui-action);font-size:24px;line-height:32px;}
+#root .circle-dialog .lighting-options strong {font:600 16px/24px var(--ui-body-font);}
+#root .circle-dialog .lighting-options button.chosen {background:var(--ui-selected);border-color:var(--ui-action);box-shadow:inset 0 0 0 1px var(--ui-action);}
+#root .circle-dialog .lighting-options button:hover {background:var(--ui-selected);}
+#root .circle-dialog .lighting-options button:focus-visible {outline:2px solid var(--ui-action);outline-offset:2px;}
+#root .circle-dialog .preference-switch {background:var(--ui-rim);box-shadow:none;}
+#root .circle-dialog .preference-switch[aria-checked=true] {background:var(--ui-action);}
+#root .circle-dialog .preference-switch i {background:var(--ui-paper);}
+#root .circle-dialog .settings-zoom {border:1px solid var(--ui-rim);border-radius:2px;}
+#root .circle-dialog .settings-zoom button {min-width:36px;min-height:36px;padding:var(--space-03);background:var(--ui-input);color:var(--ui-ink);font:400 14px/20px var(--ui-body-font);}
+#root .circle-dialog .settings-zoom button:enabled:hover {background:var(--ui-selected);}
+#root .circle-dialog .settings-zoom button:disabled {background:var(--ui-surface);color:var(--ui-muted);opacity:.65;}
+#root .circle-dialog .scene-preferences .secondary-button {min-height:40px;padding:var(--space-03) var(--space-04);border:1px solid var(--ui-rim);border-radius:2px;color:var(--ui-action);background:transparent;font:400 14px/20px var(--ui-body-font);white-space:nowrap;box-shadow:none;}
+#root .circle-dialog .scene-preferences .secondary-button:hover {background:var(--ui-selected);}
+
+/* Honor artwork stays colorful; its supporting interface uses the shared palette. */
+#root .circle-dialog .honor-album {font:400 14px/20px var(--ui-body-font);color:var(--ui-ink);}
+#root .circle-dialog .honor-summary {gap:var(--space-03) var(--space-06);padding:var(--space-05) var(--community-gutter);border-bottom:1px solid var(--ui-line);background:var(--ui-surface);border-radius:0;}
+#root .circle-dialog .honor-summary p {color:var(--ui-muted);font:400 14px/24px var(--ui-body-font);}
+#root .circle-dialog .honor-summary strong {color:var(--ui-ink);font:600 28px/32px var(--ui-title-font);font-variant-numeric:tabular-nums;}
+#root .circle-dialog .honor-summary b {color:var(--ui-ink);font-weight:600;}
+#root .circle-dialog .honor-tabs {gap:0;margin-inline:var(--community-gutter);border-color:var(--ui-line);}
+#root .circle-dialog .honor-tabs button {min-height:40px;padding:var(--space-03) var(--space-05);border-bottom:2px solid transparent;border-radius:0;color:var(--ui-muted);font:400 14px/20px var(--ui-body-font);}
+#root .circle-dialog .honor-tabs button[aria-pressed=true] {color:var(--ui-ink);background:var(--ui-surface);border-bottom-color:var(--ui-action);}
+#root .circle-dialog .honor-tabs button:hover {background:var(--ui-selected);color:var(--ui-ink);}
+#root .circle-dialog .honor-collection {gap:0 var(--space-06);padding:var(--space-03) var(--community-gutter) var(--space-05);}
+#root .circle-dialog .honor-collection li {gap:var(--space-05);padding:var(--space-05) 0;border-color:var(--ui-line);}
+#root .circle-dialog .honor-stamp {border-color:var(--ui-line);border-radius:4px;background:var(--ui-surface);outline:0;box-shadow:none;}
+#root .circle-dialog .honor-stamp::before {border:0;}
+#root .circle-dialog .honor-caption h3 {font:600 16px/24px var(--ui-title-font);letter-spacing:0;color:var(--ui-ink);}
+#root .circle-dialog .honor-caption p {margin:var(--space-02) 0 var(--space-03);font:400 14px/20px var(--ui-body-font);color:var(--ui-muted);}
+#root .circle-dialog .honor-status {font:400 12px/16px var(--ui-body-font);color:var(--ui-muted);}
+#root .circle-dialog .honor-status.collected {color:var(--ui-action);font-weight:600;}
+#root .circle-dialog .honor-status b {color:var(--ui-muted);font-weight:600;}
+#root .circle-dialog .honor-footnote {padding:var(--space-05) var(--community-gutter);background:var(--ui-surface);color:var(--ui-muted);font:400 12px/20px var(--ui-body-font);}
+#root .circle-dialog .honor-empty {padding:var(--space-06) var(--community-gutter);font:400 14px/24px var(--ui-body-font);color:var(--ui-muted);}
+#root .circle-dialog .honor-empty button {color:var(--ui-action);}
+
+/* The wardrobe and canvas keep their existing artwork and animations. */
+.honor-unlock-layer .honor-unlock-card {color-scheme:light;background:var(--ui-paper);color:var(--ui-ink);border:1px solid var(--ui-line);border-radius:8px;font:400 14px/20px var(--ui-body-font);box-shadow:0 8px 24px #27324726;}
+.honor-unlock-layer .honor-unlock-copy strong {color:var(--ui-ink);font:600 20px/28px var(--ui-title-font);}
+.honor-unlock-layer .honor-unlock-copy p {color:var(--ui-ink);font:400 14px/20px var(--ui-body-font);}
+.honor-unlock-layer .honor-unlock-copy :is(small,span) {color:var(--ui-muted);font:400 12px/16px var(--ui-body-font);}
+.honor-unlock-layer .honor-unlock-close {border-radius:2px;background:var(--ui-surface);color:var(--ui-ink);border-color:var(--ui-line);box-shadow:none;}
+#root .town-dialog.circle-dialog:has(.outfit-grid)>.dialog-intro {margin:var(--space-05) var(--community-gutter);font:400 14px/24px var(--ui-body-font);color:var(--ui-muted);}
+#root .circle-dialog .outfit-grid {gap:var(--space-05);padding:0 var(--community-gutter) var(--space-07);}
+#root .circle-dialog .outfit-card {padding:var(--space-05) var(--space-03);border:1px solid var(--ui-line);border-radius:4px;box-shadow:none;color:var(--ui-ink);background:var(--ui-surface);}
+#root .circle-dialog .outfit-card strong {font:600 14px/20px var(--ui-body-font);margin:var(--space-04) 0 var(--space-02);}
+#root .circle-dialog .outfit-card>span {font:400 12px/20px var(--ui-body-font);color:var(--ui-muted);}
+#root .circle-dialog .outfit-card>span:not(.draw-slot) {padding-bottom:var(--space-04);}
+#root .circle-dialog .outfit-card small {margin-top:auto;padding:var(--space-03);border-radius:2px;background:var(--ui-paper);color:var(--ui-muted);font:400 12px/16px var(--ui-body-font);}
+#root .circle-dialog .outfit-card:hover {border-color:var(--ui-rim);}
+#root .circle-dialog .outfit-card.selected {background:var(--ui-selected);border-color:var(--ui-action);box-shadow:inset 0 0 0 1px var(--ui-action);}
+#root .circle-dialog .outfit-card.selected small {background:var(--ui-button);color:var(--town-on-action);}
+#root .circle-dialog .outfit-card-draw:not(.selected) {border-style:dashed;}
+#root .circle-dialog .outfit-card-draw .draw-slot {border-radius:2px;background:var(--ui-paper);color:var(--ui-action);}
+#root .circle-dialog .dragon-painter {padding:var(--space-06) var(--community-gutter);gap:var(--space-05);}
+#root .circle-dialog .painter-board {border-color:var(--ui-rim);border-radius:2px;box-shadow:none;}
+#root .circle-dialog .painter-color.active {box-shadow:0 0 0 2px var(--ui-action);}
+#root .circle-dialog .painter-width {width:32px;height:32px;border-radius:2px;}
+#root .circle-dialog .painter-width i {background:var(--ui-ink);}
+#root .circle-dialog :is(.painter-eraser,.painter-clear,.painter-wear) {min-height:40px;padding:var(--space-03) var(--space-04);border:1px solid var(--ui-rim);border-radius:2px;font:400 14px/20px var(--ui-body-font);color:var(--ui-action);background:var(--ui-input);box-shadow:none;}
+#root .circle-dialog :is(.painter-width.active,.painter-eraser.active) {background:var(--ui-selected);color:var(--ui-action);border-color:var(--ui-action);}
+#root .circle-dialog .painter-hint {font:400 12px/20px var(--ui-body-font);color:var(--ui-muted);}
+#root .circle-dialog .painter-actions {flex-wrap:wrap;justify-content:center;gap:var(--space-03);}
+
+/* Map chrome is quiet so the illustrated geography remains the focal point. */
+#root .circle-dialog .atlas-heading {padding:var(--space-04) var(--community-gutter);color:var(--ui-ink);font:400 12px/16px var(--ui-body-font);}
+#root .circle-dialog .atlas-heading small {color:var(--ui-muted);}
+#root .circle-dialog .atlas-chart {border:1px solid var(--ui-line);border-radius:4px;}
+#root .circle-dialog .atlas-region {border-radius:2px;background:var(--ui-paper);border-color:var(--ui-rim);color:var(--ui-ink);box-shadow:0 2px 8px #27324720;}
+#root .circle-dialog .atlas-region strong {font-weight:600;letter-spacing:0;}
+#root .circle-dialog .atlas-region.region-open {background:var(--ui-rail);color:var(--ui-rail-selected);border:1px solid var(--ui-paper);}
+#root .circle-dialog .atlas-region.region-open strong {color:var(--ui-rail-selected);}
+#root .circle-dialog .atlas-region.region-open small {color:var(--ui-on-rail);}
+#root .circle-dialog .atlas-region.region-selected {outline:2px solid var(--ui-action);outline-offset:2px;border-color:var(--ui-paper);box-shadow:none;}
+#root .circle-dialog .atlas-region:hover {background:var(--ui-selected);color:var(--ui-ink);}
+#root .circle-dialog .atlas-region.region-open:hover {background:var(--ui-button);color:var(--ui-rail-selected);}
+#root .circle-dialog .atlas-region.region-open::before {background:var(--ui-paper);}
+#root .circle-dialog .atlas-directory {padding:var(--space-05);background:var(--ui-surface);border-radius:2px;}
+#root .circle-dialog .atlas-directory h3 {margin-bottom:var(--space-03);font:600 20px/28px var(--ui-title-font);color:var(--ui-ink);}
+#root .circle-dialog .atlas-directory>p {font:400 12px/20px var(--ui-body-font);color:var(--ui-muted);}
+#root .circle-dialog .atlas-directory>button {border-radius:2px;color:var(--ui-ink);}
+#root .circle-dialog .atlas-directory>button.selected {background:var(--ui-paper);border-color:var(--ui-rim);}
+#root .circle-dialog .atlas-directory>button:hover {background:var(--ui-selected);color:var(--ui-ink);}
+#root .circle-dialog .atlas-directory strong {font:600 14px/20px var(--ui-body-font);}
+#root .circle-dialog .atlas-directory :is(small,em,.directory-number) {font:400 12px/16px var(--ui-body-font);color:var(--ui-muted);}
+#root .circle-dialog .atlas-directory button:first-of-type em {color:var(--ui-action);}
+#root .circle-dialog .atlas-detail {padding:var(--space-05) var(--community-gutter);gap:var(--space-05);background:var(--ui-chrome);}
+#root .circle-dialog .atlas-detail h3 {font:600 20px/28px var(--ui-title-font);color:var(--ui-ink);}
+#root .circle-dialog .atlas-detail p {font:400 14px/20px var(--ui-body-font);color:var(--ui-muted);}
+#root .circle-dialog .atlas-detail :is(small,.atlas-status) {font:400 12px/16px var(--ui-body-font);color:var(--ui-muted);}
+#root .circle-dialog .atlas-status.open {color:var(--ui-action);}
+#root .circle-dialog .atlas-scale {border-radius:2px;background:var(--ui-rail);color:var(--ui-on-rail);}
+
+/* Administration and help use the same field and typography tokens. */
+#root .circle-dialog :is(.banner-admin,.help-steps) {padding:var(--space-06) var(--community-gutter);}
+#root .circle-dialog .banner-admin form {gap:var(--space-05);}
+#root .circle-dialog .banner-admin :is(label,legend) {font:600 14px/20px var(--ui-body-font);color:var(--ui-ink);}
+#root .circle-dialog .banner-admin :is(input:not([type=file]),select) {min-height:40px;padding:var(--space-03) var(--space-04);border:0;border-bottom:1px solid var(--ui-rim);border-radius:0;background:var(--ui-input);font:400 14px/20px var(--ui-body-font);color:var(--ui-ink);}
+#root .circle-dialog .banner-admin button:not(.banner-primary),
+#root .circle-dialog .banner-upload {min-height:32px;border-radius:2px;color:var(--ui-action);background:var(--ui-surface);border-color:var(--ui-line);font:400 14px/20px var(--ui-body-font);box-shadow:none;}
+#root .circle-dialog .banner-admin button:not(.banner-primary):hover {color:var(--ui-ink);background:var(--ui-selected);}
+#root .circle-dialog .banner-admin button[aria-pressed=true] {background:var(--ui-selected);border-color:var(--ui-action);}
+#root .circle-dialog .banner-preview {border-radius:2px;}
+#root .circle-dialog .banner-list li {padding-block:var(--space-05);border-color:var(--ui-line);}
+#root .circle-dialog .banner-list li>img {background:var(--ui-surface);border-radius:2px;}
+#root .circle-dialog .banner-row-title button {background:transparent;font-weight:600;}
+#root .circle-dialog .help-steps p {margin:0 0 var(--space-06);gap:var(--space-05);font:400 14px/24px var(--ui-body-font);color:var(--ui-muted);}
+#root .circle-dialog .help-steps p:last-child {margin-bottom:0;}
+#root .circle-dialog .help-steps b {color:var(--ui-action);font:600 14px/24px var(--ui-body-font);}
+#root .circle-dialog .help-steps strong {color:var(--ui-ink);font:600 16px/24px var(--ui-body-font);}
+
+#root .circle-dialog :is(.atlas-enter,.painter-save) {min-height:40px;padding:var(--space-03) var(--space-05);border:1px solid transparent;border-radius:2px;background:var(--ui-button);color:var(--town-on-action);font:400 14px/20px var(--ui-body-font);box-shadow:none;}
+#root .circle-dialog :is(.atlas-enter,.painter-save):enabled:hover {background:var(--ui-action-hover);color:var(--town-on-action);}
+#root .circle-dialog :is(.atlas-enter,.painter-save):disabled {background:var(--ui-surface);border-color:var(--ui-line);color:var(--ui-muted);opacity:1;box-shadow:none;}
+
+@media(max-width:580px) {
+  #root .town-dialog.circle-dialog:has(.world-atlas) {height:min(94dvh,calc(67vw + 300px));}
+  #root .circle-dialog .lighting-options {gap:var(--space-03);}
+  #root .circle-dialog .lighting-options button {padding:var(--space-04);}
+  #root .circle-dialog .preference-row {gap:var(--space-03);}
+  #root .circle-dialog .outfit-grid {gap:var(--space-03);}
+  #root .circle-dialog .honor-summary p {width:100%;}
+  #root .circle-dialog .atlas-detail {align-items:flex-start;}
+}
+@media(max-height:530px) and (orientation:landscape) {
+  #root .town-dialog.circle-dialog:has(.world-atlas)>.dialog-heading {padding-block:var(--space-03);}
+  #root .town-dialog.circle-dialog:has(.world-atlas)>.dialog-heading h2 {margin-top:var(--space-02);font-size:20px;line-height:24px;}
+  #root .circle-dialog .atlas-detail {padding:var(--space-03) var(--space-04);gap:var(--space-03);}
+  #root .circle-dialog .atlas-detail h3 {font-size:16px;line-height:20px;}
+  #root .circle-dialog .atlas-detail p {margin-block:var(--space-02);}
+}

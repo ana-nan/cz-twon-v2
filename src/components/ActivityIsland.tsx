@@ -12,26 +12,30 @@ function readChoices(): Choices {
   } catch { return { joined: [], mood: '' }; }
 }
 
-export function ActivityIsland({ posts, onPost, onCompose, onWish }: {
-  posts: Post[]; onPost: (post: Post) => void; onCompose: () => void; onWish: () => void;
+export function ActivityIsland({ posts, onPost, onCompose, onWish, embedded = false, query = '', mine: controlledMine, onMine }: {
+  posts: Post[]; onPost: (post: Post) => void; onCompose: () => void; onWish: () => void; embedded?: boolean; query?: string; mine?: boolean; onMine?: (mine: boolean) => void;
 }) {
   const [choices, setChoices] = useState(readChoices);
-  const [mine, setMine] = useState(false);
+  const [localMine, updateMine] = useState(false);
+  const mine = controlledMine ?? localMine;
+  const setMine = (value: boolean) => { updateMine(value); onMine?.(value); };
   const [saveError, setSaveError] = useState(false);
   const activities = posts.filter(post => post.category === 'heart');
   const joined = activities.filter(post => choices.joined.includes(post.id));
-  const shown = mine ? joined : activities;
+  const words = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const shown = (mine ? joined : activities).filter(post => words.every(word =>
+    [post.title, post.body, post.author, post.meeting?.when, post.meeting?.where].join(' ').toLocaleLowerCase().includes(word)));
   function save(next: Choices) {
     setChoices(next);
     try { localStorage.setItem('chuangzhi-activities', JSON.stringify(next)); setSaveError(false); }
     catch { setSaveError(true); }
   }
   return <>
-  <section className="island-panel">
-    <div className="island-toolbar"><div className="island-tabs" role="group" aria-label="查看活动">
+  <section className={embedded ? 'community-activities' : 'island-panel'} aria-label="活动列表">
+    {!embedded && <div className="island-toolbar"><div className="island-tabs" role="group" aria-label="查看活动">
       <button aria-pressed={!mine} onClick={() => setMine(false)}>全部活动</button>
       <button aria-pressed={mine} onClick={() => setMine(true)}>我参加的 · {joined.length}</button>
-    </div><button className="island-action" onClick={onCompose}><Icon name="plus" size={15}/>发起活动</button></div>
+    </div><button className="island-action" onClick={onCompose}><Icon name="plus" size={15}/>发起活动</button></div>}
     <ul className="island-events">{shown.map(post => {
       const attending = choices.joined.includes(post.id);
       return <li key={post.id}>
@@ -50,10 +54,10 @@ export function ActivityIsland({ posts, onPost, onCompose, onWish }: {
         </details>}
       </li>;
     })}</ul>
-    {!shown.length && <p className="island-empty">{mine ? '还没有报名活动。' : '岛上正等着第一场活动。'}{mine && <button onClick={() => setMine(false)}>看看全部活动 ›</button>}</p>}
+    {!shown.length && <p className="island-empty">{words.length ? '没有找到匹配的活动。' : mine ? '还没有报名活动。' : '岛上正等着第一场活动。'}{mine && <button onClick={() => setMine(false)}>看看全部活动 ›</button>}</p>}
     {saveError && <p role="status">这次选择仅在当前窗口保留。</p>}
   </section>
-  <button type="button" className="island-pond-tab" onClick={onWish}>
+  <button type="button" className={embedded ? 'activity-wish-link' : 'island-pond-tab'} onClick={onWish}>
     <Icon name="send" size={18}/><span>去许愿池</span>
   </button>
   </>;

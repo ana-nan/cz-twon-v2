@@ -1,0 +1,62 @@
+{
+  "activity": {
+    "path": "/Users/dangs/Projects/product/创智小龙校园BBS广场/web-demo/public/assets/ui/scene-signs/wordmark-activity.png",
+    "size": [
+      2007,
+      784
+    ],
+    "mode": "RGBA",
+    "bounds": [
+      54,
+      48,
+      1973,
+      761
+    ],
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "source": "/Users/dangs/.codex/generated_images/01a23a6f-010c-7742-8208-ef4b5d43129c/exec-eccc3fdc-eed2-4a46-8d3a-6e9ba419ab73.png",
+    "bytes": 1492936
+  },
+  "wish": {
+    "path": "/Users/dangs/Projects/product/创智小龙校园BBS广场/web-demo/public/assets/ui/scene-signs/wordmark-wish.png",
+    "size": [
+      2041,
+      771
+    ],
+    "mode": "RGBA",
+    "bounds": [
+      49,
+      35,
+      1994,
+      754
+    ],
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "source": "/Users/dangs/.codex/generated_images/01a23a6f-010c-7742-8208-ef4b5d43129c/exec-f22743cb-8624-44cb-9826-a5190beb9626.png",
+    "bytes": 1522723
+  },
+  "circle": {
+    "path": "/Users/dangs/Projects/product/创智小龙校园BBS广场/web-demo/public/assets/ui/scene-signs/wordmark-circle.png",
+    "size": [
+      1983,
+      793
+    ],
+    "mode": "RGBA",
+    "bounds": [
+      75,
+      47,
+      1936,
+      761
+    ],
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "source": "/Users/dangs/.codex/generated_images/01a23a6f-010c-7742-8208-ef4b5d43129c/exec-8fb74b74-da41-4c57-bb44-a35ba38b2dcf.png",
+    "bytes": 1488455
+  }
+}

@@ -26,6 +26,7 @@
 .world-materials.is-ready { opacity: 1; }
 .world-still-night { opacity: 0; transition: opacity 1.2s ease; }
 .environment-night .world-still-night { opacity: 1; }
+.world-environment[data-separated-art=true] .world-still-night {transition:none;}
 @media (prefers-reduced-motion: reduce) {
   .world-still-night { transition: none; }
 }

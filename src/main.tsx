@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { PaperCharacterFilter } from './components/PaperCharacterFilter';
+import { PaperCutoutFilters } from './world/PaperCutoutFilters';
 import './styles.css';
 import './game-hud.css';
 import './plaza-experiences.css';
@@ -14,5 +15,9 @@ import './components/wish.css';
 import './world-styles.css';
 import './ui-motion.css';
 import './town-palette.css';
+import './circle.css';
+import './panel-theme.css';
+import './scene-hud.css';
+import './community-layout.css';
 
-createRoot(document.getElementById('root')!).render(<StrictMode><PaperCharacterFilter/><App /></StrictMode>);
+createRoot(document.getElementById('root')!).render(<StrictMode><PaperCharacterFilter/><PaperCutoutFilters/><App /></StrictMode>);

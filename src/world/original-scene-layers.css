@@ -1,0 +1,37 @@
+/* Original artwork stays registered, with a restrained paper edge and shadow. */
+.town-paper-definitions {position:absolute;pointer-events:none;overflow:hidden;}
+.original-scene-cutout {
+  position:absolute;
+  display:block;
+  max-width:none;
+  pointer-events:none;
+  user-select:none;
+  filter:brightness(1.012) saturate(.84) contrast(.963) var(--cutout-paper);
+}
+.original-scene-cutout.is-night-cutout {filter:var(--cutout-paper);}
+
+/* Match the existing independent props to the newly separated scenery.
+   The treatment is scoped to the world, so UI avatars keep their own finish. */
+.town-app .scene-canvas {
+  --prop-paper:url(#town-paper-middle-day);
+  --character-paper:url(#town-paper-character-day);
+}
+.town-app.is-night .scene-canvas {
+  --prop-paper:url(#town-paper-middle-night);
+  --character-paper:url(#town-paper-character-night);
+}
+.town-app .scene-canvas .circle-noticeboard img {
+  filter:brightness(var(--board-light,1)) var(--prop-paper);
+}
+.town-app .scene-canvas .guardian-art {filter:none;transition:none;}
+.town-app .scene-canvas .guardian-art>img {filter:var(--prop-paper);}
+.town-app.is-night .scene-canvas .guardian-art>img {filter:brightness(.78) saturate(.9) var(--prop-paper);}
+.town-app .scene-canvas .character-art,
+.town-app .scene-canvas .resident-body img,
+.town-app .scene-canvas .napping-cat img {filter:var(--character-paper);}
+.town-app.is-night .scene-canvas .character-art,
+.town-app.is-night .scene-canvas .resident-body img,
+.town-app.is-night .scene-canvas .napping-cat img {filter:brightness(.96) saturate(.94) var(--character-paper);}
+.town-app .scene-canvas .anonymous-resident .resident-body img {filter:brightness(.48) saturate(.65) var(--character-paper);}
+.town-app .scene-canvas .birthday-installation>img {filter:saturate(1.14) brightness(1.07) var(--prop-paper);transition:none;}
+.town-app.is-night .scene-canvas .birthday-installation>img {filter:brightness(.98) saturate(1.05) var(--prop-paper);}

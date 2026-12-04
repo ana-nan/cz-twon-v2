@@ -1,0 +1,6 @@
+.town-app .scene-canvas .resident-body {animation-name:resident-idle;}
+@keyframes resident-idle {
+  0%,100% {transform:translateY(0) rotate(-.5deg);}
+  50% {transform:translateY(-1px) rotate(.5deg);}
+}
+@media(prefers-reduced-motion:reduce){.town-app .scene-canvas .resident-body{animation:none;}}
