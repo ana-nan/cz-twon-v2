@@ -18,12 +18,3 @@ export function MessageText({body,textRuns,start=0,end=body.length}: MessageDraf
     );
   })}</span>;
 }
-
-
-export function FeedPostText({ post, unread }: { post: Post; unread: boolean }) {
-  const firstLineIsTitle = !!post.textRuns && post.body.split('\n')[0] === post.title;
-  const bodyStart = firstLineIsTitle ? post.title.length + 1 : 0;
-  return <><h4>{unread && <i aria-label="未读"/>}{firstLineIsTitle ? <PostText post={post} end={post.title.length}/> : post.title}</h4>
-    {post.body !== post.title && post.body.length > bodyStart && <p><PostText post={post} start={bodyStart}/></p>}
-  </>;
-}

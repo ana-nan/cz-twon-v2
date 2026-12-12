@@ -180,13 +180,7 @@
 .immersive-app .town-dialog.daily-drawer:has(.editorial-paper) > .dialog-heading .icon-button {
   top:4px; right:15px; width:30px; height:30px;
 }
-.feed-account {display:flex;align-items:center;gap:10px;}
-.feed-account {color:#526158;font-size:14px;white-space:nowrap;}
-.feed-account > span::before {content:"·";margin-right:10px;}
 .feed-heading-actions {flex-wrap:wrap;justify-content:flex-end;}
-.feed-account .identity-menu {z-index:3;}
-.feed-account .identity-menu-trigger {border:0;background:transparent;padding:3px;border-radius:50%;}
-.feed-account .identity-menu-trigger:is(:hover,:focus-visible,[aria-expanded=true]) {background:#e3e8df;}
 .daily-drawer .feed-heading-actions > button {background:#ecefe8;color:#375243;font-weight:600;}
 .daily-drawer .feed-heading-actions > button:is(:hover,:focus-visible) {background:#dce6db;}
 /* The cover and navigation belong to the drawer. Only the feed scrolls with posts. */
@@ -234,17 +228,12 @@
     inset:4px 0 auto;height:calc(100dvh - 8px);max-height:none;
   }
 }
-.feed-account .feed-count {min-width:3ch;}
 .feed-count:empty::before {content:none;}
 .expert-board .expert-tools {justify-content:flex-end;border:0;margin:0;padding:8px 0;}
 @media(max-width:600px) {
   .daily-drawer .editorial-feed-heading {align-items:flex-start;}
   .feed-heading-actions {flex:1 1 100%;justify-content:space-between;}
-  .feed-account {gap:6px;flex-wrap:wrap;}
-  .feed-account > span::before {margin-right:6px;}
   .editorial-feed-heading {position:relative;}
-  .feed-account .identity-menu {position:static;}
-  .feed-account .identity-account-list,.feed-account .identity-editor {top:100%;right:0;max-width:calc(100vw - 36px);}
 }
 
 .hot-discussions {margin:12px 0 0;padding:10px 14px;background:#f0f1e8;border-radius:10px;color:#4a6053;}

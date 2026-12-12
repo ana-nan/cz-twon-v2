@@ -1,0 +1,96 @@
+/* The paper moves under the title, with the dragon's paws anchored on its edge. */
+#root .town-community-corner {
+  --corner-size:clamp(228px,min(22vw,35vh),350px);
+  --peek-cycle:4.4s;
+  --drag-scale:calc(1 + var(--peel-progress) * .46);
+  position:absolute;left:0;bottom:0;z-index:54;
+  width:var(--corner-size);height:calc(var(--corner-size) * .8125);
+  margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;
+  overflow:visible;cursor:grab;user-select:none;-webkit-user-select:none;pointer-events:none;
+  transform-origin:left bottom;transition:scale 320ms cubic-bezier(.2,.7,.2,1);
+}
+#root .town-community-corner:hover {background:none;}
+#root .town-community-corner:focus-visible {outline:none;}
+#root .town-community-corner:focus-visible .community-corner-edge {stroke:#8adfff;stroke-width:4;}
+#root .town-community-corner:focus-visible .community-corner-surface {filter:drop-shadow(0 0 4px #8adfff);}
+
+#root .community-corner-surface {
+  position:absolute;inset:0;display:block;transform-origin:left bottom;
+  transform:scale(var(--drag-scale));transition:transform 320ms ease-out;
+}
+#root .community-corner-paper {
+  position:absolute;inset:0;width:100%;height:100%;overflow:visible;
+  filter:drop-shadow(4px -4px 7px #14263d45);
+}
+/* Keep the unpainted part of the SVG available to the world behind it. */
+#root .community-corner-sheet {pointer-events:visiblePainted;}
+#root .community-corner-dragon {
+  position:absolute;left:12.5%;top:7.2%;width:53%;height:auto;max-width:none;
+  rotate:14deg;transform-origin:50% 96%;scale:calc(1 / var(--drag-scale));
+  transition:scale 320ms ease-out;
+  filter:drop-shadow(1px 3px 2px #1d3f5b28);
+}
+#root .community-corner-dragon img {display:block;width:100%;height:auto;-webkit-user-drag:none;}
+/* Clip only the hit area, keeping the soft edges of the illustration intact. */
+#root .community-corner-dragon::after {
+  content:"";position:absolute;inset:0;pointer-events:auto;
+  clip-path:polygon(6% 71%,12% 45%,19% 38%,13% 27%,21% 24%,18% 11%,28% 7%,36% 24%,52% 12%,63% 19%,59% 4%,72% 1%,75% 17%,86% 15%,86% 26%,78% 33%,90% 36%,84% 55%,87% 65%,75% 76%,87% 84%,87% 97%,16% 100%,16% 89%,22% 81%);
+}
+#root .community-corner-rays {
+  position:absolute;left:87%;top:15%;width:21%;opacity:0;rotate:-14deg;
+  transform-origin:left bottom;filter:drop-shadow(0 1px 2px #79390eaa);
+}
+#root .community-corner-copy {
+  position:absolute;left:6.5%;bottom:6%;width:41%;display:flex;gap:7%;align-items:flex-end;
+  transform:rotate(-4deg);transform-origin:left bottom;
+}
+#root .community-corner-copy img {width:71%;height:auto;transform:translateY(5%);}
+#root .community-corner-hint {width:22%;height:auto;}
+#root .town-community-corner.is-dragging {cursor:grabbing;}
+#root .town-community-corner.is-dragging :is(.community-corner-surface,.community-corner-dragon,.community-corner-hint,.community-corner-rays) {
+  animation-play-state:paused;transition:none;
+}
+
+@media(prefers-reduced-motion:no-preference) {
+  #root .community-corner-surface {animation:community-lift var(--peek-cycle) ease-in-out infinite;}
+  #root .community-corner-dragon {animation:community-peek var(--peek-cycle) ease-in-out infinite;}
+  #root .community-corner-rays {animation:community-hello var(--peek-cycle) ease-out infinite;}
+  #root .community-corner-hint {animation:community-pull var(--peek-cycle) ease-in-out infinite;}
+}
+@keyframes community-lift {
+  0%,6%,42%,100% {scale:1;}
+  18% {scale:1.075;}
+  27% {scale:1.018;}
+  33% {scale:1.038;}
+}
+@keyframes community-peek {
+  0%,43%,100% {transform:rotate(0);}
+  6% {transform:rotate(-2deg) translateY(2%);}
+  18% {transform:rotate(5deg) translateY(-1%);}
+  28% {transform:rotate(2deg);}
+  34% {transform:rotate(3deg);}
+}
+@keyframes community-hello {
+  0%,13%,37%,100% {opacity:0;transform:translate(-8%,8%) scale(.45);}
+  19%,25% {opacity:1;transform:translate(10%,-10%) scale(1);}
+  36% {opacity:0;transform:translate(35%,-34%) scale(1.1);}
+}
+@keyframes community-pull {
+  0%,8%,28%,42%,100% {transform:translate(0);}
+  18%,34% {transform:translate(15%,-17%);}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  #root .town-community-corner:is(:hover,:focus-visible) {scale:1.09;}
+}
+@media(max-width:700px) {
+  #root .town-community-corner {--corner-size:144px;height:146px;}
+  #root .community-corner-dragon {left:4%;top:4%;width:70%;rotate:21deg;}
+  #root .community-corner-copy {left:7%;width:47%;bottom:7%;}
+  #root .immersive-app .player-dock {width:min(320px,calc(100% - 170px));}
+}
+@media(max-height:500px) and (min-width:701px) {
+  #root .town-community-corner {--corner-size:clamp(165px,40vh,200px);}
+}
+@media(prefers-reduced-motion:reduce) {
+  #root .community-corner-surface,#root .community-corner-dragon {transition:none;}
+}

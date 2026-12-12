@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 const paths = {
   home: <><path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/></>,
   bookmark: <path d="M6 4h12v17l-6-4-6 4Z"/>,
+  share: <path d="m14 4 8 7-8 7v-4c-5 0-8 1.5-11 6 0-7 3-11 11-12z"/>,
   poster: <><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.4"/><path d="m4 18 5-5 3 3 4-6 5 7"/></>,
   coffee: <><path d="M3 8h13v5a6.5 6.5 0 0 1-13 0ZM16 8h2a3 3 0 0 1 0 6h-2M3 21h15M7 3v2m4-2v2"/></>,
   mic: <><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></>,

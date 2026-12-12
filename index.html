@@ -5,9 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#faf8f0" />
     <meta name="description" content="一个可以散步、相遇和分享的纸片校园小镇。" />
+    <link rel="stylesheet" href="/src/town-intro.css" />
     <title>创智小镇 · 和有趣的人碰个面</title>
   </head>
   <body>
+    <div id="town-intro" role="status" aria-label="正在进入创智小镇">
+      <div class="intro-title" aria-hidden="true">
+        <img class="intro-dragon" src="/assets/community/corner-dragon.png" width="1312" height="1199" alt="" />
+        <img class="intro-logo" src="/assets/ui/chuangzhi-town-logo.png" width="2017" height="780" alt="" />
+        <div class="intro-lights"><i></i><i></i><i></i></div>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

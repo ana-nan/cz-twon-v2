@@ -11,6 +11,7 @@ type Props = {
   query: string;
   onQuery: (query: string) => void;
   isExpert: boolean;
+  onTalkAside: (element:HTMLDivElement | null) => void;
   isActivity: boolean;
   isPond: boolean;
   hot: ReturnType<typeof popularDiscussions>;
@@ -22,7 +23,7 @@ type Props = {
 
 const broadcastTime = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
 
-export function CommunitySidebar({ administration, open, onClose, query, onQuery, isExpert, isActivity, isPond, hot, onPost, onExpert, onWish, messages }: Props) {
+export function CommunitySidebar({ administration, open, onClose, query, onQuery, isExpert, onTalkAside, isActivity, isPond, hot, onPost, onExpert, onWish, messages }: Props) {
   const sidebar = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -46,16 +47,18 @@ export function CommunitySidebar({ administration, open, onClose, query, onQuery
       <button type="button" className="community-sidebar-close" aria-label="关闭社区侧栏" onClick={onClose}><Icon name="close" size={18}/></button>
       <form className="editorial-search" role="search" onSubmit={event => { event.preventDefault(); onClose(); }}>
         <Icon name="search" size={17}/>
-        <input aria-label={isPond ? '搜索活动心愿' : isActivity ? '搜索活动岛内容' : '搜索创智圈内容'} value={query} onChange={event => onQuery(event.target.value)} placeholder={isExpert ? '搜索话题、嘉宾或问答' : isPond ? '搜索心愿、内容或作者' : isActivity ? '搜索活动、发起人或地点' : '搜索内容、作者或板块'}/>
+        <input aria-label={isExpert ? '搜索话题、嘉宾或问答' : isPond ? '搜索活动心愿' : isActivity ? '搜索活动岛内容' : '搜索创智圈内容'} value={query} onChange={event => onQuery(event.target.value)} placeholder={isExpert ? '搜索话题、嘉宾或问答' : isPond ? '搜索心愿、内容或作者' : isActivity ? '搜索活动、发起人或地点' : '搜索内容、作者或板块'}/>
         {query && <button type="button" onClick={() => onQuery('')} aria-label="清空搜索"><Icon name="close" size={15}/></button>}
       </form>
       <div className="community-sidebar-content">
+        {isExpert && <div ref={onTalkAside}/>}
         {administration && <section className="community-side-card community-admin-card" aria-label="社区运营管理">
           <header><h4>运营管理</h4><small>管理员</small></header>
           <dl className="community-admin-counts"><div><dt>全部 Banner</dt><dd>{administration.bannerCount}</dd></div><div><dt>展示中</dt><dd>{administration.activeBanners}</dd></div></dl>
           <button className="community-side-link" onClick={() => { onClose(); administration.onManageBanners(); }}>管理首页 Banner<Icon name="arrow" size={17}/></button>
           <p className="community-admin-note">管理封面、跳转链接、展示顺序与上下线时间。</p>
         </section>}
+        {!isExpert && <>
         <section className="community-side-card" aria-label="热门讨论">
           <header><h4>热门讨论</h4><small>近 7 天</small></header>
           {hot.length ? <ol className="community-hot-list">{hot.map(({ post, replies }, index) =>
@@ -79,6 +82,7 @@ export function CommunitySidebar({ administration, open, onClose, query, onQuery
             <p>{message.kind === 'emote' ? <><Icon name="smile" size={16}/>发了一个「{message.text}」表情</> : message.text}</p>
           </li>)}</ol> : <p className="community-side-empty">广场里的聊天和表情会留在这里。去和小伙伴打个招呼吧。</p>}
         </section>
+        </>}
       </div>
     </aside>
   </>;

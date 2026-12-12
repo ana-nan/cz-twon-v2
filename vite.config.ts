@@ -7,9 +7,16 @@ import { initialWishes } from './src/data/wishes';
 
 import { expertTalks } from './server/expert-talks.mjs';
 import { seedTalks, archiveQuestions } from './src/data/expertTalks';
+import { sharedPosts } from './server/shared-posts.mjs';
+import { publicPost, isSharedPostId } from './src/data/sharedPost';
 
 export default defineConfig({
-  plugins: [react(), wishingPond(initialWishes, undefined, readTextRuns), expertTalks(seedTalks, archiveQuestions, undefined, readTextRuns)],
+  plugins: [
+    react(),
+    wishingPond(initialWishes, undefined, readTextRuns),
+    expertTalks(seedTalks, archiveQuestions, undefined, readTextRuns),
+    sharedPosts({ publicPost, isSharedPostId }),
+  ],
   base: './',
   server: { port: 5173, strictPort: true, watch: { ignored: ['**/.town-data/**'] }, fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.town-data/**'] } },
 });

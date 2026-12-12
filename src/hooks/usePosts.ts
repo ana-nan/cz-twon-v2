@@ -1,7 +1,7 @@
 import type { StickerId } from '../data/discussions';
 import { readTextRuns, type TextRun } from '../data/postText';
 import { normalizeIdentity, readAnonymousIdentity, type AnonymousIdentity } from '../data/anonymousIdentity';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { initialPosts, outfits, places, type Post, type ActivityMeeting, type PostCategoryId, type NoticeType, type Poll, type Outfit } from '../data/town';
 
 const key = 'chuangzhi-town-posts-v3';
@@ -45,6 +45,10 @@ export function usePosts(profile: {name:string;avatar:Outfit;customAvatar?:strin
   const [posts, setPosts] = useState<Post[]>(readPosts);
   useEffect(() => { setPosts(current => { const missing = initialPosts.filter(seed => !current.some(post => post.id === seed.id)); return missing.length ? [...missing.map(restorePost), ...current] : current; }); }, []);
   useEffect(() => { try { localStorage.setItem(key, JSON.stringify(posts)); setStorageError(false); } catch { setStorageError(true); } }, [posts]);
+  const importSharedPost = useCallback((post: Post) => {
+    setPosts(current => current.some(item => item.id === post.id)
+      ? current : [anonymize({ ...post, owned: false }), ...current]);
+  }, []);
   const createPost = (title: string, body: string, category: PostCategoryId, noticeType?: NoticeType, images?: string[], poll?: Poll, anonymousName?: string, anonymousIdentity?: AnonymousIdentity, meeting?: ActivityMeeting, textRuns?: TextRun[]) => {
     const post: Post = anonymize({ owned: true, id: crypto.randomUUID(), title, body, textRuns, category, images, poll, meeting: category === 'heart' ? meeting : undefined, anonymousIdentity:category==='voice'?normalizeIdentity(anonymousIdentity??{name:anonymousName}):undefined, anonymousName: category === 'voice' ? anonymousName?.trim().slice(0,20) : undefined, noticeType: category === 'notice' ? noticeType ?? 'poster' : undefined, author: profile.name, avatar: category==='voice'?'player':profile.avatar, customAvatar:category==='voice'?undefined:profile.customAvatar, time: '刚刚', replies: 0, comments: [] });
     setPosts(current => [post, ...current]);
@@ -69,5 +73,7 @@ export function usePosts(profile: {name:string;avatar:Outfit;customAvatar?:strin
     if (post.id !== id || !post.poll || post.poll.selected !== undefined || !Number.isInteger(option) || !post.poll.options[option]) return post;
     return {...post, poll: {...post.poll, selected: option, options: post.poll.options.map((item,index) => ({...item,votes:item.votes+(index===option?1:0)}))}};
   }));
-  return { posts, createPost, replyToPost, pinReply, voteOnPost, storageError };
+  const toggleLike = (id:string) => setPosts(current => current.map(post =>
+    post.id === id ? {...post,liked:!post.liked} : post));
+  return { posts, importSharedPost, createPost, replyToPost, pinReply, voteOnPost, toggleLike, storageError };
 }

@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { TownIntro } from './TownIntro';
 import { PaperCharacterFilter } from './components/PaperCharacterFilter';
 import { PaperCutoutFilters } from './world/PaperCutoutFilters';
 import './styles.css';
@@ -19,5 +20,6 @@ import './circle.css';
 import './panel-theme.css';
 import './scene-hud.css';
 import './community-layout.css';
+import './town-community-corner.css';
 
-createRoot(document.getElementById('root')!).render(<StrictMode><PaperCharacterFilter/><PaperCutoutFilters/><App /></StrictMode>);
+createRoot(document.getElementById('root')!).render(<StrictMode><PaperCharacterFilter/><PaperCutoutFilters/><App /><TownIntro /></StrictMode>);

@@ -4,11 +4,14 @@
 <title>原图实体分割 · 图层检查</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5f1;color:#273247;font:14px/1.6 system-ui,sans-serif}header{padding:20px 28px;border-bottom:1px solid #d5d9dc;display:flex;align-items:center;justify-content:space-between;gap:20px}h1{font-size:20px;margin:0}p{margin:3px 0;color:#637082}.controls{display:flex;gap:8px;flex-wrap:wrap}button,select{font:inherit;padding:7px 12px;border:1px solid #c3ccd4;border-radius:4px;color:inherit;background:#fff;cursor:pointer}button[aria-pressed=true]{background:#34415a;color:white}.layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;padding:24px}.stage{position:relative;aspect-ratio:1671/941;overflow:hidden;background:repeating-conic-gradient(#e2e5e7 0 25%,#f6f7f8 0 50%) 0/24px 24px;border:1px solid #c3ccd4;border-radius:5px}.stage img{position:absolute;display:block;max-width:none;pointer-events:none}.stage img[hidden]{display:none}.stage>.backing,.stage>.reference{inset:0;width:100%;height:100%}.reference{z-index:9999}aside{max-height:calc(100vh - 140px);overflow:auto;padding-right:6px}label{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #e1e4e6;font-size:12px;overflow-wrap:anywhere}input{accent-color:#34415a}.meta{margin-bottom:12px;font-size:13px}.legend{margin-top:14px}.legend strong{color:#273247}.stage.isolate .backing{display:none}@media(max-width:800px){header{align-items:flex-start;flex-direction:column}.layout{grid-template-columns:1fr;padding:16px}aside{max-height:250px}}
+.stage canvas{position:absolute;display:block;pointer-events:none;mask-size:100% 100%}
+.stage.no-pencil canvas,.stage img[hidden]+canvas{display:none}
 </style>
-<header><div><h1>原图实体分割</h1><p>保留原画，以细描边和轻微投影区分前后层次，位置和比例保持原样。</p></div><div class="controls"><select id="mode" aria-label="日夜"><option value="day">白天</option><option value="night">夜晚</option></select><button id="paper" aria-pressed="true">纸感层次</button><button id="reference" aria-pressed="false">按住对比原图</button><button id="all">显示全部</button><button id="none">隐藏全部</button><button id="alpha" aria-pressed="false">透明底检查</button></div></header>
-<div class="layout"><main><div class="stage" id="stage"></div><p class="legend"><strong>检查方法：</strong>先隐藏全部，再逐项勾选；打开透明底可查看边缘与镂空。关闭“纸感层次”查看原始抠图，按住“对比原图”核对位置与比例。</p><p>描边与阴影实时叠加，原始透明素材保持不变。此页检查从背景拆出的实体；创智小龙、板报、角色与节日装饰已有独立素材，在小镇里继续沿用。</p></main><aside><p class="meta" id="meta"></p><div id="layers"></div></aside></div>
+<header><div><h1>原图实体分割</h1><p>分开检查物体轮廓、手绘细节与原画的对齐情况。</p></div><div class="controls"><select id="mode" aria-label="日夜"><option value="day">白天</option><option value="night">夜晚</option></select><button id="paper" aria-pressed="true">轮廓与投影</button><button id="pencil" aria-pressed="true">手绘笔触</button><button id="reference" aria-pressed="false">按住对比原图</button><button id="all">显示全部</button><button id="none">隐藏全部</button><button id="alpha" aria-pressed="false">透明底检查</button></div></header>
+<div class="layout"><main><div class="stage" id="stage"></div><p class="legend">先隐藏全部，再逐项勾选。开启“透明底检查”可查看边缘与镂空。关闭“轮廓与投影”和“手绘笔触”可查看原始抠图。</p><p>按住“对比原图”核对位置与比例。这里只展示背景和从中拆出的实体，角色、板报和节日装饰请在小镇中查看。</p></main><aside><p class="meta" id="meta"></p><div id="layers"></div></aside></div>
 <script type="module">
 import {paperFilterMarkup,paperFilterId} from '/src/world/paperCutoutStyle.ts';
+import {drawScenePencil,needsPencil} from '/src/world/scenePencil.ts';
 const filterDefinitions=document.createElementNS('http://www.w3.org/2000/svg','svg');
 filterDefinitions.setAttribute('width','0');filterDefinitions.setAttribute('height','0');filterDefinitions.setAttribute('aria-hidden','true');filterDefinitions.style.position='absolute';filterDefinitions.style.pointerEvents='none';filterDefinitions.innerHTML=paperFilterMarkup();document.body.prepend(filterDefinitions);
 const manifest=await fetch('/assets/original-scene/v2/manifest.json').then(r=>r.json());
@@ -31,20 +34,51 @@ for(let n=1;n<=4;n++)names['original-stepping-stone-'+n]='过水踏石 · '+n;
 let comparing=false,paperEnabled=true;
 function applyPaper(){stage.querySelectorAll('img[data-id]').forEach(image=>{image.style.filter=paperEnabled?`url(#${paperFilterId(image.dataset.id,mode.value==='night')})`:'none'})}
 function showReference(show){comparing=show;stage.querySelector('.reference').hidden=!show;reference.setAttribute('aria-pressed',show)}
+function appendPencil(image,item){
+ if(item && !needsPencil(item.id))return;
+ const canvas=document.createElement('canvas');
+ const {width,height}=item??manifest.source;
+ canvas.width=width;canvas.height=height;
+ canvas.setAttribute('aria-hidden','true');
+ if(item){
+   canvas.style.cssText=image.style.cssText;
+   canvas.style.maskImage=`url("${image.src}")`;
+ }else{
+   canvas.className='backing';
+   canvas.style.zIndex='1';
+ }
+ drawScenePencil(canvas,mode.value==='night',item);
+ image.after(canvas);
+}
 function render(){
  stage.replaceChildren();list.replaceChildren();const selected=mode.value;
  const background=new Image();background.src='/assets/'+manifest.backgrounds[selected];background.className='backing';stage.append(background);
+ appendPencil(background);
  const entries=manifest.scenes[selected];
- entries.forEach(item=>{const image=new Image();image.src='/assets/'+item.src;image.style.cssText=`left:${item.x/manifest.source.width*100}%;top:${item.y/manifest.source.height*100}%;width:${item.width/manifest.source.width*100}%;height:${item.height/manifest.source.height*100}%;z-index:${item.z}`;image.dataset.id=item.id;stage.append(image);const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=true;input.addEventListener('change',()=>image.hidden=!input.checked);label.append(input,document.createTextNode(names[item.id]||item.id));list.append(label)});
+ entries.forEach(item=>{
+   const image=new Image();
+   image.src='/assets/'+item.src;
+   image.style.cssText=`left:${item.x/manifest.source.width*100}%;top:${item.y/manifest.source.height*100}%;width:${item.width/manifest.source.width*100}%;height:${item.height/manifest.source.height*100}%;z-index:${item.z}`;
+   image.dataset.id=item.id;
+   stage.append(image);
+   appendPencil(image,item);
+   const label=document.createElement('label'),input=document.createElement('input');
+   input.type='checkbox';input.checked=true;
+   input.addEventListener('change',()=>image.hidden=!input.checked);
+   label.append(input,document.createTextNode(names[item.id]||item.id));list.append(label);
+ });
  const original=new Image();original.src=`/assets/original-scene/v2/reference-${selected}.png`;original.className='reference';original.hidden=!comparing;stage.append(original);
  applyPaper();
  document.querySelector('#meta').textContent=`${entries.length} 个透明图层 · ${manifest.source.width} × ${manifest.source.height} 原坐标 · 原始抠图重组平均通道误差 ${validation[selected].meanChannelError.toFixed(4)} / 255`;
 }
 mode.addEventListener('change',render);render();
 reference.addEventListener('pointerdown',()=>showReference(true));window.addEventListener('pointerup',()=>showReference(false));reference.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();showReference(true)}});reference.addEventListener('keyup',()=>showReference(false));
+window.addEventListener('pointercancel',()=>showReference(false));
+window.addEventListener('blur',()=>showReference(false));
 document.querySelector('#all').onclick=()=>{list.querySelectorAll('input').forEach(input=>{input.checked=true;input.dispatchEvent(new Event('change'))})};
 document.querySelector('#none').onclick=()=>{list.querySelectorAll('input').forEach(input=>{input.checked=false;input.dispatchEvent(new Event('change'))})};
 document.querySelector('#alpha').onclick=e=>{const enabled=stage.classList.toggle('isolate');e.currentTarget.setAttribute('aria-pressed',enabled)};
 document.querySelector('#paper').onclick=e=>{paperEnabled=!paperEnabled;e.currentTarget.setAttribute('aria-pressed',paperEnabled);applyPaper()};
+document.querySelector('#pencil').onclick=e=>{const hidden=stage.classList.toggle('no-pencil');e.currentTarget.setAttribute('aria-pressed',!hidden)};
 </script>
 </html>

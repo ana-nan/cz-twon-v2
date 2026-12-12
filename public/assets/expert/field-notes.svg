@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+  <defs>
+    <g id="stem">
+      <path d="M0 0Q-6-90 21-161" fill="none" stroke="currentColor" stroke-width="3"/>
+      <path fill="currentColor" d="M15-138Q-15-198 48-222 52-164 15-138M8-113Q-38-112-44-174-1-163 8-113M4-97Q27-146 72-133 51-87 4-97M0-58Q-70-66-56-123-13-117 0-58M-2-27Q11-91 67-78 49-24-2-27"/>
+      <path stroke="#f7de94" stroke-width="1.5" fill="none" d="M15-138 35-193M8-113-26-150M4-97l46-24M0-58l-40-44M-2-27l43-33"/>
+    </g>
+    <g id="daisy">
+      <path fill="#fff5cc" d="M0 0Q-20-39 1-47 24-45 0 0Q10-45 32-32 45-14 0 0Q40-20 44 2 41 24 0 0Q42 14 29 32 8 44 0 0Q18 42-3 46-24 37 0 0Q-17 42-35 29-45 6 0 0Q-42 15-44-5-40-24 0 0Q-40-16-29-32-8-44 0 0"/>
+      <circle r="11" fill="#ec923f"/>
+    </g>
+  </defs>
+  <circle cx="344" cy="172" r="135" fill="#f5c469"/>
+  <path d="M0 107Q100 84 212 130T475 123L600 68V400H0Z" fill="#91b48b"/>
+  <path d="M0 90Q154 110 288 209T600 146V400H0Z" fill="#548a73"/>
+  <path d="M0 229Q197 280 303 199T600 123V400H0Z" fill="#34635a"/>
+  <path d="M0 273Q92 166 322 274T600 207V400H0Z" fill="#173f3c"/>
+  <path d="M136 71q12-10 30 2 13-18 30-18M63 42q11-6 24 5 12-10 26-9M430 57q28-7 41 7 20-19 40-14" fill="none" stroke="#ffebbb" stroke-width="4"/>
+  <use href="#stem" transform="translate(155 304) rotate(-24)" color="#e7bb63"/>
+  <use href="#stem" transform="translate(464 312) rotate(23) scale(1.12)" color="#bad096"/>
+  <g transform="rotate(-10 289 232)">
+    <rect x="135" y="119" width="341" height="260" rx="10" fill="#132f35"/>
+    <rect x="125" y="106" width="336" height="253" rx="7" fill="#cc7040"/>
+    <rect x="134" y="96" width="318" height="249" rx="7" fill="#ffe4af"/>
+    <path fill="#fff2cf" d="M135 86Q211 78 290 95V335Q216 318 135 326ZM290 95Q375 78 452 86V326Q365 320 290 335Z"/>
+    <path d="M291 95V334M154 273h101M154 284h86M154 295h95M318 114h108M318 128h99M318 142h64" fill="none" stroke="#c4aa81" stroke-width="3"/>
+    <use href="#stem" transform="translate(187 258) rotate(19) scale(.64)" color="#59856a"/>
+    <path d="M334 300Q344 223 375 211T417 176" stroke="#5f8254" fill="none" stroke-width="4"/>
+    <use href="#daisy" transform="translate(369 214) scale(.8)"/>
+    <circle cx="370" cy="214" r="22" fill="#e9a348"/>
+    <path d="M149 68h38v38h-38Z" fill="#ed8145"/>
+  </g>
+  <path d="m367 302 17-42 116-139 18 15-118 140Z" fill="#ef7e35"/>
+  <path d="m367 302 17-42 16 16Z" fill="#e8c390"/><path d="m367 302 6-17 8 6Z" fill="#172f3b"/>
+  <use href="#stem" transform="translate(9 432) rotate(35) scale(1.18)" color="#6c996c"/>
+  <use href="#stem" transform="translate(486 453) rotate(31)" color="#83ab7c"/>
+  <use href="#daisy" x="95" y="286"/>
+  <use href="#daisy" x="516" y="330"/>
+  <use href="#daisy" transform="translate(191 377) scale(.7)"/>
+  <use href="#daisy" transform="translate(567 241) scale(.6)"/>
+</svg>

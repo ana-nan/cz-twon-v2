@@ -49,6 +49,7 @@
   display:flex;flex-direction:column;min-width:0;min-height:0;
   background:var(--ui-rail);
 }
+#root .circle-dialog .community-tabs {display:none;}
 #root .circle-dialog .community-nav-groups {
   flex:1;min-height:0;overflow:auto;padding:0 12px;
   scrollbar-width:thin;scrollbar-color:var(--ui-rim) transparent;
@@ -98,6 +99,14 @@
 #root .circle-dialog .community-layout .editorial-nav>button small {color:inherit;font:400 12px/16px var(--ui-body-font);}
 #root .circle-dialog .community-layout .editorial-nav>p {margin:16px 0 8px;padding:16px 12px 0;letter-spacing:0;}
 #root .circle-dialog .community-layout .editorial-nav .circle-date {margin-top:auto;padding:24px 12px 0;white-space:nowrap;letter-spacing:0;}
+
+#root .circle-dialog .community-layout .community-talk-nav>button {
+  justify-content:space-between;
+  width:100%;
+  color:var(--ui-rail-selected);
+  font:600 15px/24px var(--ui-title-font);
+}
+#root .circle-dialog .community-layout .community-talk-nav+.community-nav-group {margin-top:4px;}
 
 /* The cover, heading and sidebars stay in place; the story stream scrolls. */
 #root .circle-dialog .community-layout>.circle-workspace {
@@ -155,27 +164,6 @@
   outline-offset:-2px;
 }
 #root .circle-dialog .community-layout .editorial-cards {display:block;columns:auto;}
-#root .circle-dialog .community-layout .editorial-card {
-  width:100%;
-  margin:0;
-  padding:24px 0;
-  border:0;
-  border-bottom:1px solid var(--ui-line);
-  border-radius:0;
-  background:transparent;
-  box-shadow:none;
-}
-#root .circle-dialog .community-layout .editorial-card>:is(header,.editorial-story,footer) {margin-inline:0;}
-#root .circle-dialog .community-layout .editorial-card>header {flex-wrap:nowrap;}
-#root .circle-dialog .community-layout .editorial-card>header>div {min-width:0;}
-#root .circle-dialog .community-layout .editorial-card>header time {display:block;flex:none;}
-#root .circle-dialog .community-layout .editorial-story h4 {font:600 20px/28px var(--ui-title-font);}
-#root .circle-dialog .community-layout .editorial-story h4 i {left:0;top:10px;}
-#root .circle-dialog .community-layout .editorial-story h4:has(i) {padding-left:12px;}
-#root .circle-dialog .community-layout .editorial-story p {font:400 16px/28px var(--ui-body-font);}
-#root .circle-dialog .community-layout .editorial-card footer {gap:16px;}
-#root .circle-dialog .community-layout .editorial-card footer button {font:400 13px/20px var(--ui-body-font);}
-#root .circle-dialog .community-layout .editorial-card footer button:last-child {margin-left:auto;}
 #root .circle-dialog .community-layout .daily-footer {gap:16px;}
 
 /* The right rail uses the same light surfaces and compact square controls. */
@@ -296,9 +284,6 @@
 #root .circle-dialog .community-layout .activity-wish-link:hover {background:var(--ui-selected);}
 #root .circle-dialog .community-activity-notices {margin:24px 0 0;padding:16px 0 0;border-top:1px solid var(--ui-line);color:var(--ui-muted);font:600 14px/20px var(--ui-body-font);letter-spacing:0;}
 #root .circle-dialog .community-layout .expert-board {min-width:0;}
-#root .circle-dialog .community-layout .expert-poster {padding:24px;}
-#root .circle-dialog .community-layout .expert-poster h4 {font:600 22px/32px var(--ui-title-font);}
-#root .circle-dialog .community-layout .expert-poster img {width:30%;max-width:170px;object-fit:contain;}
 #root .circle-dialog .community-sidebar-toggle,
 #root .circle-dialog .community-sidebar-close,
 #root .circle-dialog .community-sidebar-backdrop {display:none;}
@@ -319,14 +304,35 @@
   #root .town-dialog.circle-dialog:has(.community-layout) {inset:8px;margin:0;width:calc(100vw - 16px);height:calc(100dvh - 16px);max-height:none;--community-gutter:16px;}
   #root .circle-dialog:has(.community-layout)>.dialog-heading {background:var(--ui-rail);}
   #root .circle-dialog .editorial-paper.community-layout {display:flex;flex-direction:column;gap:0;padding:0;}
-  #root .circle-dialog .community-navigation {flex:0 0 auto;}
-  #root .circle-dialog .community-nav-groups {flex:none;overflow:hidden;padding:0 12px 8px;}
-  #root .circle-dialog .community-navigation>.circle-date {display:none;}
-  #root .circle-dialog .community-nav-title {position:sticky;left:0;z-index:1;align-self:stretch;display:flex;align-items:center;min-width:64px;margin:0;padding:8px;background:var(--ui-rail);font-size:14px;}
-  #root .circle-dialog .community-layout .editorial-nav {display:flex;flex:0 0 auto;flex-direction:row;gap:4px;width:100%;margin:0;padding:4px 0;background:var(--ui-rail);overflow-x:auto;overflow-y:hidden;}
-  #root .circle-dialog .community-layout .community-nav-group+.community-nav-group {margin:0;padding:4px 0;border-top:1px solid #ffffff26;}
-  #root .circle-dialog .community-layout .editorial-nav>button {width:auto;min-height:36px;padding:8px 10px;font-size:13px;}
-  #root .circle-dialog .community-layout .editorial-nav>:is(p,.circle-date) {display:none;}
+  /* Keep the three main sections on one line, with only their own filters below. */
+  #root .circle-dialog .community-navigation {display:grid;grid-template-columns:minmax(0,1fr) auto;flex:none;}
+  #root .circle-dialog .community-tabs {display:flex;align-items:stretch;padding:0 4px;gap:2px;}
+  #root .circle-dialog .community-tabs button {
+    flex:1;min-height:42px;padding:0 4px;white-space:nowrap;border:0;
+    font:500 14px/20px var(--ui-title-font);background:none;color:var(--ui-on-rail);
+  }
+  #root .circle-dialog .community-tabs button[aria-pressed=true] {
+    font-weight:600;color:var(--ui-rail-selected);box-shadow:inset 0 -3px #f0ce93;
+  }
+  #root .circle-dialog .community-navigation-footer {position:relative;grid-area:1/2;border:0;gap:4px;padding:3px 10px 3px 0;}
+  #root .circle-dialog .community-navigation-footer>button,
+  #root .circle-dialog .community-navigation-footer .identity-menu-trigger {display:grid;place-items:center;padding:0;width:36px;height:36px;}
+  #root .circle-dialog .community-navigation-footer :is(.community-mode-switch,.community-manage-entry)>span,
+  #root .circle-dialog .community-navigation-footer .identity-menu-trigger :is(.identity-menu-name,svg) {display:none;}
+  #root .circle-dialog .community-navigation-footer .identity-menu {position:static;}
+  #root .circle-dialog .community-navigation-footer .identity-menu>:is(.identity-account-list,.identity-editor) {
+    inset:calc(100% + 4px) 10px auto auto;max-width:calc(100vw - 20px);max-height:calc(100dvh - 132px);
+  }
+  #root .circle-dialog .community-nav-groups {grid-column:1/-1;overflow:hidden;padding:0 10px;}
+  #root .circle-dialog .community-layout .community-nav-title,
+  #root .circle-dialog .community-layout .community-talk-nav,
+  #root .circle-dialog .community-layout .community-nav-group:not(:has(button[aria-pressed=true])) {display:none;}
+  #root .circle-dialog .community-layout .community-nav-group:not(.community-talk-nav) {
+    display:flex;flex-direction:row;gap:4px;width:100%;margin:0;padding:5px 0;
+    border-top:1px solid #ffffff26;overflow-x:auto;overflow-y:hidden;
+  }
+  #root .circle-dialog .community-layout .editorial-nav>button {width:auto;min-height:34px;padding:6px 10px;font-size:13px;}
+  #root .circle-dialog .community-layout:has(.community-talk-nav button[aria-pressed=true]) .home-banner {display:none;}
   #root .circle-dialog .community-layout>.circle-workspace {display:flex;flex:1;min-height:0;padding:16px 16px 0;}
   #root .circle-dialog .community-layout .banner-poster {height:112px;}
   #root .circle-dialog .community-layout .banner-copy {padding:0 16px;gap:4px;}
@@ -338,16 +344,10 @@
   #root .circle-dialog .community-layout .feed-heading-actions {gap:6px;}
   #root .circle-dialog .community-layout .feed-heading-actions>button {min-height:36px;padding:8px 10px;font-size:13px;}
   #root .circle-dialog .community-layout .feed-heading-actions>.community-sidebar-toggle {padding:8px;}
-  #root .circle-dialog .community-layout .editorial-card {padding:20px 0;}
-  #root .circle-dialog .community-layout .editorial-story h4 {font-size:18px;line-height:26px;}
-  #root .circle-dialog .community-layout .editorial-story p {font-size:15px;line-height:26px;}
-  #root .circle-dialog .community-layout .editorial-card footer {gap:12px;}
-  #root .circle-dialog .community-layout .editorial-card>header time {font-size:11px;}
   #root .circle-dialog .community-layout .editorial-feed {padding-bottom:16px;}
   #root .circle-dialog .community-activities .island-events>li {grid-template-columns:minmax(0,1fr) auto;gap:12px;}
   #root .circle-dialog .community-activities .island-event-copy strong {font-size:18px;line-height:26px;}
   #root .circle-dialog .community-activities .island-event-copy>span {font-size:15px;line-height:26px;}
-  #root .circle-dialog .community-layout .expert-poster {padding:16px;}
 }
 @media(max-width:440px) {
   #root .circle-dialog .community-layout .feed-heading-actions {gap:4px;}
@@ -355,7 +355,6 @@
   #root .circle-dialog .community-layout .circle-section-title {gap:6px;}
   #root .circle-dialog .community-layout .circle-section-title h3 {font-size:17px;}
   #root .circle-dialog .community-layout .circle-section-title small {font-size:11px;}
-  #root .circle-dialog .community-layout .editorial-card footer .editorial-pick {width:100%;}
   #root .circle-dialog .community-activities .island-events>li {display:flex;flex-wrap:wrap;}
   #root .circle-dialog .community-activities .island-event-copy {flex:1 1 100%;}
   #root .circle-dialog .community-activities .island-join {margin-left:auto;}
@@ -430,7 +429,7 @@
   #root .circle-dialog .pond-embedded .pond-letter-heading .pond-sender {max-width:55%;}
 }
 
-/* Community is the full-page home; dialogs only host temporary detail views. */
+/* Community is a full-page sheet; dialogs only host temporary detail views. */
 #root .immersive-app[data-surface=community]>.app-header,
 #root .immersive-app[data-surface=community]>.player-dock {display:none;}
 #root .immersive-app[data-surface=community]>.game-world {visibility:hidden;}
@@ -457,6 +456,22 @@
 #root .circle-dialog.community-page .community-sidebar {margin-top:calc(var(--corner-height) + 16px);}
 #root .circle-dialog.community-page>.dialog-heading::before,
 #root .circle-dialog.community-page>.dialog-heading::after {display:none;}
+
+/* Give the three navigation groups room on shorter laptop screens. */
+@media(min-width:741px) and (max-height:995px) {
+  #root .circle-dialog.community-page>.dialog-heading h2 {height:60px;padding-block:18px;}
+  #root .circle-dialog.community-page .community-navigation {padding-top:60px;}
+  #root .circle-dialog .community-nav-title {margin:0;padding-block:4px;}
+  #root .circle-dialog .community-layout .editorial-nav {gap:2px;padding-bottom:6px;}
+  #root .circle-dialog .community-layout .community-nav-group+.community-nav-group {margin-top:6px;padding-top:6px;}
+  #root .circle-dialog .community-layout .editorial-nav>button {min-height:clamp(32px,6dvh - 11px,40px);padding-block:4px;}
+  #root .circle-dialog .community-navigation-footer {gap:4px;padding-block:8px;}
+  #root .circle-dialog .community-mode-switch {min-height:36px;padding-block:6px;}
+  #root .circle-dialog .community-mode-switch small {display:none;}
+}
+@media(min-width:741px) and (max-height:820px) {
+  #root .circle-dialog .community-manage-entry~.circle-date {display:none;}
+}
 
 /* A curled paper edge reveals the illustrated world below the community. */
 #root .circle-dialog.community-page>.dialog-heading .community-town-entry {
@@ -533,19 +548,23 @@
   #root .community-town-entry .paper-corner-label {left:12px;bottom:14px;font-size:13px;}
 }
 @media(max-width:740px) {
-  #root .town-dialog.circle-dialog.community-page:has(.community-layout) {--corner-width:220px;--corner-height:110px;}
+  #root .town-dialog.circle-dialog.community-page:has(.community-layout) {--corner-width:clamp(128px,40vw,160px);--corner-height:74px;}
   #root .circle-dialog.community-page>.dialog-heading {position:relative;inset:auto;flex:0 0 var(--corner-height);height:var(--corner-height);min-height:var(--corner-height);background:var(--ui-rail);}
   #root .circle-dialog.community-page>.dialog-heading h2 {height:auto;width:auto;max-width:none;padding:20px 12px;font-size:16px;white-space:nowrap;}
   #root .circle-dialog.community-page .community-navigation {padding-top:0;}
-  #root .circle-dialog.community-page .community-layout>.circle-workspace {padding-top:16px;}
+  #root .circle-dialog.community-page .community-layout>.circle-workspace {padding-top:12px;}
   #root .circle-dialog.community-page .community-sidebar.is-mobile-open {margin-top:0;padding-top:16px;}
   #root .circle-dialog.community-page>.dialog-heading .community-town-entry {width:308px;max-width:calc(100% - 12px);color:var(--ui-on-rail);pointer-events:none;}
-  #root .community-town-entry .paper-corner-label {left:auto;bottom:auto;right:220px;top:54px;gap:2px;font-size:12px;line-height:20px;}
+  #root .community-town-entry .paper-corner-label {left:auto;bottom:auto;right:var(--corner-width);top:18px;gap:2px;font-size:12px;line-height:20px;}
   #root .community-town-entry .paper-corner-label,
   #root .community-town-entry .paper-corner-art {pointer-events:auto;}
   #root .community-town-entry .paper-corner-label small {color:#b6c3cf;font-size:10px;letter-spacing:0;}
   #root .community-town-entry .paper-corner-label svg {width:12px;}
   #root .circle-dialog.community-page>.dialog-heading .community-town-entry:focus-visible {outline-color:var(--ui-on-rail);}
+}
+@media(max-width:740px) and (max-height:540px) {
+  #root .circle-dialog.community-page .community-layout .home-banner {display:none;}
+  #root .circle-dialog.community-page .community-layout>.circle-workspace {padding-top:0;}
 }
 @media(max-width:740px) and (hover:hover) {
   #root .circle-dialog.community-page>.dialog-heading .community-town-entry:hover {color:var(--ui-rail-selected);}
@@ -565,7 +584,14 @@ html[data-town-page-turn=town]::view-transition-old(community-sheet) {
   filter:drop-shadow(10px -8px 16px #27324735);
 }
 html[data-town-page-turn=community]::view-transition-new(community-sheet) {
-  animation:community-paper-turn 480ms cubic-bezier(.3,0,.2,1) reverse both;
+  animation:community-paper-unfold 620ms cubic-bezier(.3,0,.2,1) both;
+  filter:drop-shadow(8px -8px 14px #27324735);
+}
+@keyframes community-paper-unfold {
+  from {clip-path:polygon(0 100%,0 83%,0 83%,14% 100%,14% 100%);}
+  35% {clip-path:polygon(0 100%,0 36%,0 36%,66% 100%,66% 100%);}
+  70% {clip-path:polygon(0 100%,0 0,56% 0,100% 56%,100% 100%);}
+  to {clip-path:polygon(0 100%,0 0,100% 0,100% 100%,100% 100%);}
 }
 @keyframes community-paper-turn {
   from {clip-path:polygon(0 0,100% 0,100% 0,100% 100%,0 100%);}

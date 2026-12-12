@@ -22,8 +22,9 @@
 - 日夜所有图层和底景 decode 完成后一起切换，下载过程中保留完整原画。
 - 背景 WebGL 使用局部补底图，水面材质及点击判定仍来自原始组合图。
 - 白天的原有调色在运行时统一应用，PNG 不预烘滤镜。
-- 每个实体叠加半透明暖白纸缘与轻投影：远景纸缘 0.45px，中景 1.2px，前景 1.6px，角色 0.8px。日景纸缘不透明度 34–66%，夜景再降低 24%；薄厚边只向右下微偏移。原画像素与位置不变。
-- `paperCutoutStyle.ts` 统一管理层次滤镜；远山、云和远岸树丛使用远景强度，板报、创智小龙、角色和节日装饰共用这套轻纸感。滤镜仅作用于场景，社区 UI 及头像不变。
+- `paperCutoutStyle.ts` 根据原图的透明轮廓生成受光边、背光线与轻投影。远景、中景、植被和前景分别控制描线宽度与明暗。移动角色与换装头像沿用原有的细纸边。
+- `scenePencil.ts` 把云山、树叶、木纹、灯柱等细节画在各自的透明画布上。画布与对应实体共享位置、尺寸和层级，原 PNG 的透明度遮罩将笔触限制在物体内部。
+- 水面和广场的笔触在底景上方、所有实体下方。`plazaJoints.ts` 按日夜两幅原画分别勾出弧形台阶、扇形砖缝和入口铺石。`plazaPencil.ts` 补上高光和短排线。笔触在画布挂载和日夜切换时绘制，随场景一起缩放。
 - 日夜切换时背景与实体同帧切换，避免底景渐变、实体瞬间换色造成的短暂拼贴。
 - 分层场景关闭仅作用于底图的移动云影压暗，避免独立实体和底景光照不一致；保留湖面与天空动效。
 - 五个圆凳保持在围坐小龙之后；板报在后方花丛之前。
@@ -32,7 +33,9 @@
 
 ## 复查与导出
 
-启动 Vite 后打开 `/docs/original-scene-layer-review.html`：支持逐个显示/隐藏实体、透明底检查、白天/夜晚切换、按住对比原图。纸感层次默认开启，可用开关对比纯抠图；切换日夜会保持开关状态。描边与投影实时叠加，没有烘焙进 PNG。
+启动 Vite 后打开 [图层检查页](./original-scene-layer-review.html)。“轮廓与投影”和“手绘笔触”可单独开关，默认均开启，切换日夜会保留这两项设置。关闭两项可检查原始抠图，按住“对比原图”可核对位置和比例。
+
+隐藏物体会一起隐藏对应的笔触。开启“透明底检查”会隐藏底景、水面和广场笔触，便于检查镂空与遮挡。所有视觉效果都在运行时叠加，原始 PNG 保持不变。
 
 轮廓源码分别位于 `originalArchitectureContours.ts`、`originalPropContours.ts`、`originalFoliageContours.ts`、`originalInfrastructureContours.ts`、`originalRemainingFoliageContours.ts`、`originalRearInfrastructureContours.ts` 和 `originalSkyContours.ts`。远景遮挡通过 `excludePaths` / `nightExcludePaths` 逐项从蒙版中扣除，避免遮挡轮廓相交时出现镂空反转；日夜独有实体通过 `dayHidden` / `nightHidden` 控制，不会生成空白占位图层。
 

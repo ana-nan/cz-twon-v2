@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#41799e" stop-opacity="0"/><stop offset="1" stop-color="#6ea0ba"/>
+    </linearGradient>
+    <linearGradient id="gold" x1=".2" y1=".8" x2=".7" y2="0">
+      <stop stop-color="#efa449"/><stop offset="1" stop-color="#ffea9e"/>
+    </linearGradient>
+    <path id="spark" d="M0-13Q1-1 9 0 1 1 0 13-1 1-9 0-1-1 0-13" fill="#ffefbc"/>
+    <path id="pine" d="M0 0L-8 41-5 38-14 62-9 60-19 84H17L10 59 14 61 6 37 8 41Z"/>
+    <g id="pages">
+      <path fill="#cc8059" d="M0 328Q135 283 300 367V403H0Z"/>
+      <path fill="#ffdd97" d="M0 290Q174 260 300 364V393Q164 338 0 375Z"/>
+      <path fill="#fff3cd" d="M0 290Q137 245 300 364 164 305 0 349Z"/>
+      <path stroke="#cc8758" stroke-width="2" d="M0 356Q157 314 300 374M0 366Q163 326 300 382"/>
+      <path fill="#eb9b5d" d="M30 287Q178 228 300 364 166 257 30 296Z"/>
+      <path fill="#ffe5ab" d="M30 287Q168 224 300 364 168 272 30 287Z"/>
+      <path fill="#fff6d4" d="M66 269Q210 235 300 364 215 278 66 269Z"/>
+      <path fill="#d99851" d="M46 322Q172 304 259 349 158 311 46 322ZM73 305Q157 290 242 334 144 295 73 305Z"/>
+    </g>
+  </defs>
+  <path d="M0 25H600V400H0Z" fill="url(#sky)"/>
+  <g fill="#ffdfa0">
+    <circle cx="161" cy="70" r="3"/><circle cx="201" cy="34" r="1.5"/><circle cx="139" cy="140" r="2"/><circle cx="88" cy="109" r="1.7"/>
+    <circle cx="443" cy="32" r="2"/><circle cx="504" cy="79" r="2.5"/><circle cx="532" cy="148" r="1.8"/><circle cx="415" cy="121" r="1.7"/>
+    <circle cx="55" cy="151" r="3"/><circle cx="377" cy="19" r="1.5"/><circle cx="568" cy="52" r="2.2"/><circle cx="44" cy="51" r="1.9"/>
+  </g>
+  <g stroke="#baccd6" opacity=".75" stroke-width="1.2">
+    <path d="M116 184C-29 212 52 77 218 65M406 68C566 61 515 190 342 178" stroke-dasharray="3 7"/>
+    <path d="M395 170Q538 98 561 2M126 199 237 158M388 190 578 118M92 88l58-24M159 165l42-20M393 170l64-46"/>
+  </g>
+  <use href="#spark" x="187" y="115"/><use href="#spark" x="413" y="59"/><use href="#spark" x="545" y="112"/>
+  <use href="#spark" x="95" y="54"/><use href="#spark" x="359" y="200"/>
+  <!-- A question rising out of the page block. -->
+  <path d="M271 211C255 144 347 136 347 76 347 44 329 26 298 26 266 26 245 47 247 68 268 59 289 70 287 88 286 105 274 114 256 114 224 114 209 92 215 64 221 27 261 7 309 7 368 7 399 33 398 74 396 143 298 137 294 211Z" fill="#0f2647" transform="translate(6 5)"/>
+  <path d="M271 211C255 144 347 136 347 76 347 44 329 26 298 26 266 26 245 47 247 68 268 59 289 70 287 88 286 105 274 114 256 114 224 114 209 92 215 64 221 27 261 7 309 7 368 7 399 33 398 74 396 143 298 137 294 211Z" fill="url(#gold)"/>
+  <path d="M219 74Q235 1 336 13 232 13 219 74M276 202C272 156 340 133 349 91 345 136 275 162 276 202" fill="#fff3cd"/>
+  <circle cx="283" cy="247" r="23" fill="#ffc763"/>
+  <g transform="translate(458 54) rotate(-14)">
+    <path fill="#e66b43" d="M-55 4 74-26-9 26-16 13Z"/><path fill="#ffedaf" d="M-55 4 74-26-14 12Z"/>
+    <path fill="#ffb560" d="M74-26-14 12-9 26Z"/><path fill="#fff4d8" d="M74-26-5 15 20 32Z"/>
+  </g>
+  <path d="M0 187 79 164 123 198 182 178 255 228 285 287 347 226 411 198 434 211 506 167 600 141V400H0Z" fill="#436889"/>
+  <path d="M0 163 77 213 132 199 269 278 304 294 359 249 406 240 456 212 485 219 578 173 600 183V400H0Z" fill="#24486c"/>
+  <path d="M0 202 97 249 208 258 274 295 355 272 481 241 600 210V400H0Z" fill="#122d4e"/>
+  <g fill="#112c4d">
+    <use href="#pine" x="30" y="151"/><use href="#pine" x="64" y="173"/><use href="#pine" x="96" y="202"/>
+    <use href="#pine" x="537" y="165"/><use href="#pine" x="567" y="146"/><use href="#pine" x="593" y="134"/>
+  </g>
+  <path d="M0 265C71 236 194 262 305 316 399 272 532 207 600 249V400H0Z" fill="#0c2341"/>
+  <use href="#pages"/><use href="#pages" transform="translate(600) scale(-1 1)"/>
+  <path fill="#ffe29a" d="M235 331 278 273 294 273 384 312 301 364Z"/>
+  <path d="M277 279h28l8 4h-38Zm-6 7h49l7 4h-59Zm-5 8h68l10 5h-83Zm-8 10h97l10 6H253Zm-7 11h126l-13 6H246Zm-6 13h105l-15 8h-83Z" fill="#ec9953"/>
+  <!-- A student at the foot of the steps. -->
+  <path d="m397 290-7 30-24 8 34-4 18-34" fill="#cf814f"/>
+  <g fill="#132a49">
+    <path d="M405 241q-11-5-7-17 5-10 15-4 8 6 0 18l1 6-10 5Z"/>
+    <path d="M403 239q-8 2-10 12l-5 19 5 2 5-14-2 22h5l-10 33h8l9-26 3 22h8l-1-41 6 1-2-17q0-15-19-13Z"/>
+    <path d="m398 252-18-8-11-15-4 3 10 18 19 10Z"/>
+  </g>
+  <path fill="#e97746" d="M413 238q-16 1-32 12-11 8-24 1 10 14 26 7l18-13 14-2Z"/>
+  <path fill="#eeaa5e" d="M416 246q11 0 10 9v12q0 5-11 4l-2-22Z"/>
+  <path fill="#de6240" d="M151 299Q208 293 257 330 194 303 151 311l-34 67-7-16-24 8Z"/>
+</svg>

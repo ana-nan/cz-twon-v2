@@ -1,43 +1,137 @@
+import { createPortal } from 'react-dom';
 import { beijingTime, beijingInputValue } from '../data/townTime';
-import { PostTextEditor } from './PostTextEditor';
-import { MessageText } from './PostText';
-import { emptyMessage, trimmedRuns, type MessageDraft } from '../data/postText';
-import { useEffect, useState, type FormEvent } from 'react';
 import { asset } from '../data/town';
+import { QuestionWall } from './QuestionWall';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { talkIntroLimit } from '../data/talkLimits.mjs';
+import { coverFor, printTitle, talkAction, TalkShelf, TalkStatus, TalkTurns } from './TalkShelf';
 import { archiveQuestions, phaseOf, type ExpertTalk } from '../data/expertTalks';
 import { useExpertTalks } from '../hooks/useExpertTalks';
 import { Icon } from './Icon';
 import './expert-talks.css';
 
-const labels = { live:'互动中', upcoming:'即将开始', ended:'已结束' };
 const date = new Intl.DateTimeFormat('zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Shanghai'});
-const timing = (talk:ExpertTalk) => date.format(talk.start)+' — '+date.format(talk.end)+'（北京时间）';
+const timeRange = (talk:ExpertTalk) => date.formatRange(talk.start,talk.end);
+const timing = (talk:ExpertTalk) => timeRange(talk)+'（北京时间）';
 
-export function ExpertTalks({name, words, canManage = false}:{name:string; words:string[]; canManage?:boolean}) {
+function TalkIntro({talk,now,open,aside}:{talk:ExpertTalk;now:number;open?:()=>void;aside?:boolean}) {
+  const phase = phaseOf(talk,now);
+  const root = useRef<HTMLElement>(null);
+  const [long,setLong] = useState(false);
+  const onShelf = !!open;
+  const [reading,setReading] = useState(false);
+  useLayoutEffect(()=>{
+    if (!root.current || !onShelf || reading) return;
+    const fields = Array.from(root.current.querySelectorAll<HTMLElement>('.talk-copy,.talk-guest'));
+    const measure = ()=>setLong(talk.title.length>32 || fields.some(el=>el.scrollHeight>el.clientHeight+1 || el.scrollWidth>el.clientWidth+1));
+    measure();
+    const observer = new ResizeObserver(measure);
+    fields.forEach(field=>observer.observe(field));
+    return ()=>observer.disconnect();
+  },[reading,onShelf,talk.guestBio,talk.summary,talk.title,talk.guest,talk.affiliation]);
+  const sections = <div className="talk-chapters">
+    <div className="talk-chapter">
+      <div className="talk-chapter-heading">
+        <h4><Icon name="people" size={17}/>嘉宾介绍</h4>
+        <p className="talk-guest"><strong>{talk.guest}</strong> · {talk.affiliation}</p>
+      </div>
+      {(talk.guestBio || onShelf) && <p className="talk-copy">{talk.guestBio || '暂无嘉宾介绍'}</p>}
+    </div>
+    <div className="talk-chapter">
+      <div className="talk-chapter-heading"><h4><Icon name="book" size={17}/>内容介绍</h4></div>
+      <p className="talk-copy">{talk.summary || talk.title}</p>
+    </div>
+  </div>;
+  return <section className="talk-intro" ref={root} aria-label="场次介绍" data-reading={open ? reading : undefined}>
+    {aside ? sections : open ? <>
+      <header>
+        <TalkStatus className="talk-status" phase={phase}/>
+        <time title={timing(talk)} dateTime={new Date(talk.start).toISOString()}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8">
+            <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3M14 15h2"/>
+          </svg>
+          {timeRange(talk)}
+        </time>
+        {long && <button type="button" className="talk-jump" aria-expanded={reading} onClick={()=>setReading(!reading)}>
+          {reading?'收起介绍':'展开介绍'}<Icon name="chevron" size={15} style={{transform:reading?'rotate(-90deg)':'rotate(90deg)'}}/>
+        </button>}
+        <button type="button" className="talk-open" onClick={open}>{talkAction(phase)}<Icon name="arrow" size={16}/></button>
+      </header>
+      <div className="talk-reading" tabIndex={reading ? 0 : undefined}>
+        <h3>{talk.title}</h3>
+        {sections}
+      </div>
+    </> : <details open={phase==='upcoming'}><summary>嘉宾与内容介绍<Icon name="chevron" size={16}/></summary>{sections}</details>}
+  </section>;
+}
+
+const guide = [
+  {phase:'live', hint:'向嘉宾提问，给感兴趣的问题点赞。'},
+  {phase:'upcoming', hint:'提前了解话题，开场后就能提问。'},
+  {phase:'ended', hint:'翻阅往期，回看嘉宾的精选回答。'},
+] as const;
+
+function TalkGuide({talks,now,filtered,browse,review}:{talks:ExpertTalk[];now:number;filtered:boolean;browse?:(id:string)=>void;review:(id:string)=>void}) {
+  const picks = talks.filter(t=>t.end<=now).map(t=>({talk:t,question:archiveQuestions(t.questions)[0]})).filter(item=>item.question).slice(0,3);
+  return <>
+    <section className="community-side-card talk-guide" aria-label="参与指南">
+      <header><h4>参与指南</h4><small>{filtered?'匹配':'共'} {talks.length} 期</small></header>
+      {browse && <p>点右侧海报选期，往期按时间从近到远排列。</p>}
+      {guide.map(({phase,hint})=>{
+        const matches = talks.filter(t=>phaseOf(t,now)===phase);
+        const contents = <>
+          <TalkStatus phase={phase} className="talk-guide-mark"/>
+          <span>{matches.length} 期</span>
+          {browse && matches.length>0 && <Icon name="arrow" size={16}/>}
+          <small>{hint}</small>
+        </>;
+        return browse && matches.length>0
+          ? <button key={phase} className="talk-route" onClick={()=>browse(matches[0].id)}>{contents}</button>
+          : <div key={phase} className="talk-route">{contents}</div>;
+      })}
+    </section>
+    {browse && picks.length>0 && <section className="community-side-card talk-picks" aria-label="往期精选">
+      <header><h4>往期精选</h4><Icon name="chat" size={18}/></header>
+      {picks.map(({talk,question})=><button key={talk.id} onClick={()=>review(talk.id)}>
+        <span>{question.text}</span><small>{talk.guest} · {talk.affiliation}</small>
+      </button>)}
+    </section>}
+  </>;
+}
+
+export function ExpertTalks({name, words, aside, toolbar, onNavigate, onClearSearch, canManage = false}:{
+  name:string; words:string[]; aside:HTMLDivElement|null; toolbar:HTMLDivElement|null;
+  onNavigate:()=>void; onClearSearch:()=>void; canManage?:boolean;
+}) {
   const {board,now,busy,error,execute,staticView}=useExpertTalks();
   const [selected,select]=useState('');
+  const [front,choose]=useState('');
   const [panel,setPanel]=useState<'none'|'login'|'manage'>('none');
   const [code,setCode]=useState('');
   const [invitation,setInvitation]=useState('');
-  const [question,setQuestion]=useState<MessageDraft>(emptyMessage);
-  const [questionId,setQuestionId]=useState(()=>crypto.randomUUID());
-  const [replyTo,setReplyTo]=useState('');
-  const [reply,setReply]=useState<MessageDraft>(emptyMessage);
-  const [sort,setSort]=useState<'recent'|'popular'>('recent');
-  const [draft,setDraft]=useState(()=>({title:'',guest:'',affiliation:'',start:beijingInputValue(Date.now()),end:beijingInputValue(Date.now()+2*3600000)}));
+  const [draft,setDraft]=useState(()=>({title:'',guest:'',affiliation:'',guestBio:'',summary:'',start:beijingInputValue(Date.now()),end:beijingInputValue(Date.now()+2*3600000)}));
   const host = canManage && Boolean(board?.host);
-  useEffect(() => { if (!canManage) { setPanel('none'); setInvitation(''); } }, [canManage]);
+  useEffect(() => { if (!canManage) { setPanel('none'); setInvitation(''); setCode(''); } }, [canManage]);
   const talk=board?.talks.find(t=>t.id===selected);
   const guest=board?.talks.find(t=>t.id===board.guestTalk && now<t.end);
   const live=talk && phaseOf(talk,now)==='live';
-  const ended=talk && phaseOf(talk,now)==='ended';
+  const upcoming=talk && phaseOf(talk,now)==='upcoming';
   const matches = (text:string) => words.every(word => text.toLocaleLowerCase().includes(word));
-  const talkText = (t:ExpertTalk) => [t.title,t.guest,t.affiliation].join(' ');
+  const talkText = (t:ExpertTalk) => [t.title,t.guest,t.affiliation,t.guestBio,t.summary].join(' ');
   const publicQuestions = (t:ExpertTalk) => phaseOf(t,now)==='ended' && !host ? archiveQuestions(t.questions) : t.questions;
-  const searchableTalks = (board?.talks ?? []).filter(t => matches([talkText(t), ...publicQuestions(t).flatMap(q => [q.author,q.text,q.answer])].join(' ')));
+  const searchableTalks = (board?.talks ?? []).filter(t => !words.length || matches([talkText(t), ...publicQuestions(t).flatMap(q => [q.author,q.text,q.answer])].join(' ')));
   const activeTalks=searchableTalks.filter(t=>phaseOf(t,now)!=='ended').sort((a,b)=>Number(phaseOf(b,now)==='live')-Number(phaseOf(a,now)==='live')||a.start-b.start);
   const past=searchableTalks.filter(t=>phaseOf(t,now)==='ended').sort((a,b)=>b.end-a.end);
-  function open(id:string) {select(id);setPanel('none');setQuestion(emptyMessage);setReply(emptyMessage);setReplyTo('');setQuestionId(crypto.randomUUID());setSort('recent');}
+  const talks = [...activeTalks, ...past];
+  const browsing = {talks, index: Math.max(0,talks.findIndex(t=>t.id===front)), choose};
+  const showShelf = board && !talk && !(host && panel==='manage');
+  function toShelf(id:string) {
+    choose(id);
+    onNavigate();
+    document.querySelector<HTMLButtonElement>('.talk-pick')?.focus({preventScroll:true});
+  }
+  const introduction = (edition:ExpertTalk) => <TalkIntro key={edition.id} talk={edition} now={now} open={()=>open(edition.id)}/>;
+  function open(id:string) {onNavigate();if (id) choose(id);select(id);setPanel('none');}
   async function login(e:FormEvent) {
     e.preventDefault();
     const data=await execute(undefined,code.trim());
@@ -48,63 +142,58 @@ export function ExpertTalks({name, words, canManage = false}:{name:string; words
     e.preventDefault();
     if (!host) return;
     const data=await execute({...draft,type:'create',start:beijingTime(draft.start),end:beijingTime(draft.end)});
-    if(data?.invitation){setInvitation(data.talks[0].guest+' · '+data.talks[0].title+'\n'+data.invitation);setDraft({...draft,title:'',guest:'',affiliation:''});}
-  }
-  async function ask(e:FormEvent) {
-    e.preventDefault();
-    if(!talk || !question.body.trim()) return;
-    const result=await execute({type:'ask',talk:talk.id,question:questionId,text:question.body.trim(),textRuns:trimmedRuns(question.textRuns,question.body),author:name==='我'?'小镇同学':name});
-    if(result){setQuestion(emptyMessage);setQuestionId(crypto.randomUUID());setSort('recent');}
-  }
-  async function answer(e:FormEvent) {
-    e.preventDefault();
-    if(talk && reply.body.trim() && await execute({type:'answer',talk:talk.id,question:replyTo,text:reply.body.trim(),textRuns:trimmedRuns(reply.textRuns,reply.body)})){setReply(emptyMessage);setReplyTo('');}
+    if(data?.invitation){setInvitation(data.talks[0].guest+' · '+data.talks[0].title+'\n'+data.invitation);setDraft({...draft,title:'',guest:'',affiliation:'',guestBio:'',summary:''});}
   }
   const questions=talk ? publicQuestions(talk).filter(q => matches([talkText(talk),q.author,q.text,q.answer].join(' '))) : [];
-  if(sort==='popular')questions.sort((a,b)=>b.likes-a.likes);
+  const volume = board && talk ? board.talks.length-board.talks.indexOf(talk) : 0;
   return <section className="expert-board" aria-label="大咖面对面">
-    {board && !staticView && <div className="expert-head expert-tools"><div>{(host || guest) && <span>{host?'主持人':guest?.guest+' · 嘉宾'}</span>}
+    {showShelf && toolbar && createPortal(<TalkTurns {...browsing}/>,toolbar)}
+    {talk && toolbar && createPortal(<button type="button" className="expert-back" onClick={()=>open('')}>
+      <Icon name="arrow" size={16} style={{transform:'rotate(180deg)'}}/>全部场次
+    </button>,toolbar)}
+    {board && canManage && !staticView && <div className="expert-head expert-tools">
+      <div>{(host || guest) && <span>{host?'主持人':guest?.guest+' · 嘉宾'}</span>}
         {host && <button onClick={()=>{setPanel(panel==='manage'?'none':'manage');select('');}}>场次管理</button>}
         {board.host || guest ? <button disabled={busy} onClick={async()=>{if(await execute(undefined,'')){setInvitation('');setPanel('none');}}}>退出身份</button>
-          : <button onClick={()=>setPanel(panel==='login'?'none':'login')}>{canManage ? '嘉宾 / 主持人入口' : '嘉宾入口'}</button>}</div></div>}
+          : <button onClick={()=>setPanel(panel==='login'?'none':'login')}>场次管理</button>}</div></div>}
+    {board && aside && createPortal(talk && !upcoming
+      ? <TalkIntro key={talk.id} talk={talk} now={now} aside/>
+      : <TalkGuide talks={talks} now={now} filtered={!!words.length} browse={showShelf ? toShelf : undefined} review={open}/>,aside)}
     {error && <p role="alert" className="expert-error">{error}</p>}
     {staticView && <p className="expert-muted">静态预览 · 连接小镇服务后可参与现场问答。</p>}
-    {panel==='login' && <form className="expert-form expert-access" onSubmit={login}><label>活动凭证<input type="password" autoFocus required autoComplete="off" value={code} onChange={e=>setCode(e.target.value)} placeholder={canManage ? '输入嘉宾邀请码或主持人凭证' : '输入本场嘉宾邀请码'}/></label><button className="expert-primary" disabled={!code.trim()||busy}>验证身份</button></form>}
+    {canManage && panel==='login' && <form className="expert-form expert-access" onSubmit={login}><label>主持人凭证<input type="password" autoFocus required autoComplete="off" value={code} onChange={e=>setCode(e.target.value)} placeholder="输入主持人凭证"/></label><button className="expert-primary" disabled={!code.trim()||busy}>验证身份</button></form>}
     {!board && !error && <p role="status">正在打开问答专区…</p>}
     {host && panel==='manage' ? <div className="expert-manage">
       <form className="expert-form" onSubmit={create}><h4>开设限时话题</h4>
         <label>话题名称<input required maxLength={80} value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})}/></label>
         <div className="expert-pair"><label>来访嘉宾<input required maxLength={30} value={draft.guest} onChange={e=>setDraft({...draft,guest:e.target.value})}/></label><label>单位或研究方向<input required maxLength={80} value={draft.affiliation} onChange={e=>setDraft({...draft,affiliation:e.target.value})}/></label></div>
+        <label><span>嘉宾介绍<small aria-hidden="true">{draft.guestBio.length} / {talkIntroLimit}</small></span><textarea aria-label="嘉宾介绍" required maxLength={talkIntroLimit} rows={5} value={draft.guestBio} onChange={e=>setDraft({...draft,guestBio:e.target.value})} placeholder="介绍嘉宾的经历和擅长的领域"/></label>
+        <label><span>内容介绍<small aria-hidden="true">{draft.summary.length} / {talkIntroLimit}</small></span><textarea aria-label="内容介绍" required maxLength={talkIntroLimit} rows={5} value={draft.summary} onChange={e=>setDraft({...draft,summary:e.target.value})} placeholder="这次交流会聊到哪些问题？"/></label>
         <div className="expert-pair"><label>开始时间（北京）<input type="datetime-local" required value={draft.start} onChange={e=>setDraft({...draft,start:e.target.value})}/></label><label>结束时间（北京）<input type="datetime-local" required value={draft.end} onChange={e=>setDraft({...draft,end:e.target.value})}/></label></div>
         <button className="expert-primary" disabled={busy}>创建场次并签发嘉宾邀请码</button></form>
       {invitation && <div className="expert-invite" role="status"><strong>本场嘉宾邀请码</strong><pre>{invitation}</pre><small>将邀请码交给本场嘉宾，到结束时间自动失效。</small></div>}
       {activeTalks.map(t=><div key={t.id} className="expert-manage-row"><strong>{t.title}</strong><button disabled={busy} onClick={async()=>{const d=await execute({type:'invite',talk:t.id});if(d?.invitation)setInvitation(t.guest+' · '+t.title+'\n'+d.invitation);}}>换发邀请码</button></div>)}
     </div> : board && !talk ? <>
-      {activeTalks.map(t=><article key={t.id} className="expert-poster"><div>
-        <span className={'expert-phase '+phaseOf(t,now)}>{labels[phaseOf(t,now)]}</span>
-        <h4>{t.title}</h4><p><strong>{t.guest}</strong> <span>／ {t.affiliation}</span></p>
-        <time>{timing(t)}</time><button className="expert-primary" onClick={()=>open(t.id)}>{phaseOf(t,now)==='live'?'进入问答':'查看场次'} <Icon name="arrow" size={16}/></button>
-      </div><img src={asset('landmarks/open-stage.png')} alt=""/></article>)}
-      {!words.length && !activeTalks.length && <p className="expert-muted">下一场嘉宾交流正在安排中。</p>}
-      {(!words.length || past.length > 0) && <h4 className="expert-archive-title">往期精选</h4>}
-      {past.map(t=><button className="expert-archive" key={t.id} onClick={()=>open(t.id)}><span className="expert-book"><Icon name="book" size={23}/></span><span><strong>{t.title}</strong><small>{t.guest} · {archiveQuestions(t.questions).length} 组精选问答</small></span><Icon name="chevron" size={17}/></button>)}
-      {!words.length && !past.length && <p className="expert-muted">首场结束后，在这里回看精选问答。</p>}
+      {talks.length>0 && <div className="talk-stage"><TalkShelf {...browsing} all={board.talks} now={now} open={open} introduction={introduction}/></div>}
+      {!words.length && !talks.length && <p className="expert-muted">下一场嘉宾交流正在安排中。</p>}
       {words.length > 0 && !searchableTalks.length && <p className="expert-muted" role="status">没有找到匹配的场次或问答。</p>}
-    </> : talk && <>
-      <button className="expert-back" onClick={()=>open('')}>‹ 全部场次</button>
-      <div className="expert-room"><span className={'expert-phase '+phaseOf(talk,now)}>{labels[phaseOf(talk,now)]}</span><h4>{talk.title}</h4>
-        <p><strong>{talk.guest}</strong> <span className="expert-verified">✓ 认证嘉宾</span> · {talk.affiliation}</p><time>{timing(talk)}</time></div>
-      {live && !staticView && guest?.id!==talk.id && <form className="expert-form expert-ask" onSubmit={ask}><strong>向{talk.guest}提问</strong><PostTextEditor compact label="提问内容" {...question} maxLength={300} disabled={busy} onChange={setQuestion} placeholder="写下你想请教的问题…"/><button className="expert-primary" disabled={busy||!question.body.trim()}>提交问题</button></form>}
-      <div className="expert-list-title"><h4>{ended?(host?'归档管理':'精选问答'):'现场问答'} <small>{questions.length}</small></h4>
-        {!ended && <button aria-pressed={sort==='popular'} onClick={()=>setSort(sort==='recent'?'popular':'recent')}>{sort==='popular'?'按热度 ↓':'按最新 ↓'}</button>}</div>
-      {questions.map(q=><article key={q.id} className="expert-question"><header><small>{q.author} 提问</small>{q.featured && <span>精选</span>}</header><h5><MessageText body={q.text} textRuns={q.textRuns}/></h5>
-        {q.answer && <blockquote><strong>{talk.guest} <small>嘉宾回复</small></strong><p><MessageText body={q.answer} textRuns={q.answerRuns}/></p></blockquote>}
-        <footer><button disabled={!live||staticView||busy} aria-label={'点赞：'+q.text} aria-pressed={!!q.liked} onClick={()=>execute({type:'like',talk:talk.id,question:q.id,on:!q.liked})}>♡ 赞同 {q.likes}</button>
-          {live && guest?.id===talk.id && !q.answer && <button onClick={()=>{setReplyTo(replyTo===q.id?'':q.id);setReply(emptyMessage);}}>回复问题</button>}
-          {canManage && (host || (live && guest?.id===talk.id)) && q.answer && <button disabled={busy} onClick={()=>execute({type:'feature',talk:talk.id,question:q.id,on:!q.featured})}>{q.featured?'取消精选':'设为精选'}</button>}</footer>
-        {replyTo===q.id && live && guest?.id===talk.id && !q.answer && <form className="expert-form" onSubmit={answer}><PostTextEditor compact autoFocus label="嘉宾回复内容" {...reply} disabled={busy} maxLength={1200} onChange={setReply} placeholder="回复这个问题…"/><button className="expert-primary" disabled={busy||!reply.body.trim()}>以嘉宾身份回复</button></form>}
-      </article>)}
-      {!questions.length && <p className="expert-muted">{words.length?'本场没有匹配的问答。':ended?'本场暂无可回看的问答。':live?'还没有提问，来问第一个问题吧。':'话题开始后开放提问。'}</p>}
-    </>}
+    </> : talk && <div className="expert-session" key={talk.id} data-upcoming={upcoming}>
+      <header className="expert-room">
+        <img src={asset(coverFor(talk,volume).art)} alt=""/>
+        <div className="session-meta">
+          <TalkStatus className="expert-phase" phase={phaseOf(talk,now)}/>
+          <span>VOL. {String(volume).padStart(2,'0')}</span>
+          <time title={timing(talk)} dateTime={new Date(talk.start).toISOString()}>{timeRange(talk)}</time>
+        </div>
+        <h4>{printTitle(talk)}</h4>
+        <p><strong>{talk.guest}</strong><svg role="img" aria-label="认证嘉宾" viewBox="0 0 20 20" width="16" height="16">
+          <circle cx="10" cy="10" r="9" fill="currentColor"/><path d="m5.5 10 3 3 6-6" fill="none" stroke="var(--ui-rail)" strokeWidth="2"/>
+        </svg>{talk.affiliation}</p>
+      </header>
+      {upcoming && <p className="session-next"><Icon name="chat" size={17}/>本场将于{date.format(talk.start)}开放提问。</p>}
+      <TalkIntro talk={talk} now={now}/>
+      {!upcoming && <QuestionWall talk={talk} questions={questions} name={name} onClearSearch={words.length ? onClearSearch : undefined} live={!!live}
+        staticView={staticView} host={host} guest={guest?.id===talk.id} canManage={canManage} busy={busy} execute={execute}/>}
+    </div>}
   </section>;
 }

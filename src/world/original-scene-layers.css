@@ -1,4 +1,5 @@
-/* Original artwork stays registered, with a restrained paper edge and shadow. */
+/* Pencil accents use the same box and alpha as their corresponding cutout. */
+.scene-pencil {position:absolute;display:block;max-width:none;pointer-events:none;mask-size:100% 100%;}
 .town-paper-definitions {position:absolute;pointer-events:none;overflow:hidden;}
 .original-scene-cutout {
   position:absolute;

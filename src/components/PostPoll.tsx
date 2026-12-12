@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import type { Post } from '../data/town';
 
-export function PostPoll({post,onVote}:{post:Post;onVote:(option:number)=>void}) {
+export function PostPoll({post,onVote,hideQuestion=false}:{post:Post;hideQuestion?:boolean;onVote:(option:number)=>void}) {
   const [choice,setChoice] = useState<number | null>(null);
   const poll=post.poll;
   if(!poll) return null;
   const voted=poll.selected!==undefined;
   const total=poll.options.reduce((sum,option)=>sum+option.votes,0);
   return <section className="post-poll" aria-label={'投票：'+poll.question}>
-    <header><span>小镇投票</span><small>单选</small></header><h4>{poll.question}</h4>
+    <header><span>小镇投票</span><small>单选</small></header>{!hideQuestion && <h4>{poll.question}</h4>}
     <div className="poll-options" role="group" aria-label={poll.question}>{poll.options.map((option,index)=>{const percent=total?Math.round(option.votes/total*100):0;return <button type="button" key={index} disabled={voted} aria-pressed={voted?poll.selected===index:choice===index} onClick={()=>setChoice(index)} className="poll-option">
       {voted&&<i style={{width:percent+'%'}}/>}<span>{(voted?poll.selected===index:choice===index)?'●':'○'} {option.label}</span>{voted&&<b>{percent}% <small>· {option.votes} 票</small></b>}
     </button>;})}</div>

@@ -1,3 +1,4 @@
+import { talkIntroLimit } from '../src/data/talkLimits.mjs';
 import { randomBytes, randomUUID, createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -10,7 +11,7 @@ function field(value, limit) {
   return value.trim();
 }
 
-export function expertTalks(seed, archive, directory = resolve('.town-data'), readTextRuns) {
+export function expertTalks(loadTalks, archive, directory = resolve('.town-data'), readTextRuns) {
   const file = resolve(directory,'expert-talks.json');
   const keyFile = resolve(directory,'expert-host.key');
   function write(data) {
@@ -19,6 +20,8 @@ export function expertTalks(seed, archive, directory = resolve('.town-data'), re
     renameSync(tmp,file);
   }
   function install(server) {
+    // Unsaved examples keep the same time slot between polls, even across an hour boundary.
+    const demoStart = Date.now();
     server.middlewares.use(async (req,res,next) => {
       if (!req.url?.split('?')[0].endsWith('/api/expert-talks')) return next();
       const send = (status,data) => { res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}); res.end(JSON.stringify(data)); };
@@ -39,8 +42,9 @@ export function expertTalks(seed, archive, directory = resolve('.town-data'), re
         mkdirSync(directory,{recursive:true});
         if (!existsSync(keyFile)) writeFileSync(keyFile,newCode()+'\n',{mode:0o600,flag:'wx'});
         const now=Date.now();
-        if (!existsSync(file)) write(seed(now));
-        const talks=JSON.parse(readFileSync(file,'utf8'));
+        const saved=existsSync(file) ? JSON.parse(readFileSync(file,'utf8')) : undefined;
+        const talks=loadTalks(demoStart,saved);
+        if (!saved) write(talks);
         const token=req.headers.authorization?.replace(/^Bearer /,'') || '';
         const host=token!=='' && digest(token)===digest(readFileSync(keyFile,'utf8').trim());
         const guest=token && talks.find(t=>now<t.end && t.invitation===digest(token));
@@ -56,7 +60,13 @@ export function expertTalks(seed, archive, directory = resolve('.town-data'), re
             const {start,end}=action;
             if (!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||!Number.isFinite(new Date(start).getTime())||!Number.isFinite(new Date(end).getTime())||end<=start||end<=now) reject(400,'请设置有效的互动时段。');
             invitation=newCode();
-            talks.unshift({id:randomUUID(),title:field(action.title,80),guest:field(action.guest,30),affiliation:field(action.affiliation,80),start,end,invitation:digest(invitation),questions:[]});
+            talks.unshift({
+              id:randomUUID(), title:field(action.title,80), guest:field(action.guest,30),
+              affiliation:field(action.affiliation,80),
+              guestBio:action.guestBio == null ? undefined : field(action.guestBio,talkIntroLimit),
+              summary:action.summary == null ? undefined : field(action.summary,talkIntroLimit),
+              start,end,invitation:digest(invitation),questions:[]
+            });
           } else {
             if (!talk) reject(404,'找不到这场活动。');
             const question=talk.questions.find(q=>q.id===action.question);

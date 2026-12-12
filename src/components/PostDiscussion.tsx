@@ -19,10 +19,8 @@ type Props = {
 };
 
 export function PostDiscussion({ post, bookmarked, onBookmark, onReply, onPin, onVote }: Props) {
-  const [draft,setDraft] = useState<MessageDraft>(emptyMessage);
   const pinned = post.comments.find(comment => comment.id === post.pinnedReplyId);
   const comments = pinned ? [pinned, ...post.comments.filter(comment => comment.id !== pinned.id)] : post.comments;
-  const canReply = Boolean(draft.body.trim());
   return <div className="post-discussion">
     <div className="discussion-reading">
       <div className="discussion-author">
@@ -48,16 +46,22 @@ export function PostDiscussion({ post, bookmarked, onBookmark, onReply, onPin, o
       </div>
       {post.category === 'voice' && <AnonymousIdentityPanel compact/>}
     </div>
-    <form className="discussion-compose" onSubmit={event=>{
+    <PostReplyForm onReply={onReply}/>
+  </div>;
+}
+
+export function PostReplyForm({onReply,inline=false}:Pick<Props,'onReply'> & {inline?:boolean}) {
+  const [draft,setDraft] = useState<MessageDraft>(emptyMessage);
+  const canReply = Boolean(draft.body.trim());
+  return <form className={inline ? 'feed-compose' : 'discussion-compose'} onSubmit={event=>{
       event.preventDefault();
       if (!canReply) return;
       onReply(draft.body.trim(),trimmedRuns(draft.textRuns,draft.body));
       setDraft(emptyMessage);
     }}>
       <div className="reply-form">
-        <PostTextEditor compact submitOnEnter {...draft} maxLength={400} label="回复内容" placeholder="留下你的想法…" onChange={setDraft}/>
+        <PostTextEditor compact autoFocus={inline} submitOnEnter {...draft} maxLength={400} label="回复内容" placeholder="留下你的想法…" onChange={setDraft}/>
         <button className="icon-button" disabled={!canReply} aria-label="发送回复"><Icon name="send" size={18}/></button>
       </div>
-    </form>
-  </div>;
+    </form>;
 }

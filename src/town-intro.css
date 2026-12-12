@@ -1,0 +1,76 @@
+/* A night-sky title page opens into the actual plaza. Reuse the scene's own artwork. */
+#town-intro {
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  display:grid;
+  place-items:center;
+  isolation:isolate;
+  pointer-events:none;
+  user-select:none;
+}
+#town-intro::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(ellipse at 50% 46%, #2361a653, #092046ad 85%),
+    linear-gradient(#0c27562b 15%,#143a7545 45%,#0e2344bc),
+    #10366c url('/assets/plaza-island-pool-night.jpg') center / cover;
+  transition:opacity 420ms ease-out;
+}
+#town-intro .intro-title {
+  position:relative;
+  width:min(450px,74vw,74svh);
+  aspect-ratio:1.28;
+}
+#town-intro img {position:absolute;display:block;height:auto;}
+#town-intro .intro-logo {
+  top:35%;
+  width:100%;
+  transform-origin:top left;
+  filter:drop-shadow(0 5px 7px #0a16394d);
+}
+#town-intro .intro-dragon {
+  z-index:1;
+  width:39%;
+  left:26%;
+  bottom:51%;
+  filter:drop-shadow(0 3px 1px #0b21544d);
+  transform-origin:50% 95%;
+  transition:opacity .14s, translate .19s ease-in;
+}
+#town-intro .intro-lights {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:14px;
+  position:absolute;
+  inset:90% 0 auto;
+  transition:opacity .16s;
+}
+#town-intro i {
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#fff3c7;
+  box-shadow:0 0 8px #ffb848;
+}
+#town-intro i:nth-child(2) {animation-delay:120ms;}
+#town-intro i:nth-child(3) {animation-delay:240ms;}
+#town-intro.is-arriving::before, #town-intro.is-arriving .intro-lights {opacity:0;}
+#town-intro.is-arriving .intro-dragon {opacity:0;translate:0 8%;}
+#town-intro.is-arriving + #root .brand-logo {visibility:hidden;}
+@media(prefers-reduced-motion:no-preference) {
+  #town-intro .intro-dragon {animation:town-pop-up 570ms cubic-bezier(.2,.7,.27,1) both;}
+  #town-intro i {animation:town-light 1s ease-in-out infinite both;}
+}
+@keyframes town-pop-up {
+  from {opacity:0;transform:translateY(20%) rotate(-7deg) scale(.72);}
+  62% {opacity:1;transform:rotate(4deg) scale(1.025);}
+  to {transform:rotate(0) scale(1);}
+}
+@keyframes town-light {
+  0%,68%,100% {opacity:.5;transform:translateY(0);}
+  32% {opacity:1;transform:translateY(-6px);}
+}

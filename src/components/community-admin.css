@@ -7,6 +7,20 @@
   margin:0;padding:4px 12px;color:var(--ui-on-rail);
   font:400 12px/20px var(--ui-body-font);
 }
+/* Identity and the demo role have separate controls in the same rail. */
+#root .circle-dialog .community-navigation-footer .identity-menu-trigger {
+  width:100%;min-height:40px;gap:9px;padding:4px 10px 4px 6px;
+  border:0;border-radius:4px;background:transparent;color:var(--ui-on-rail);
+  font:500 14px/20px var(--ui-body-font);text-align:left;
+}
+#root .circle-dialog .community-navigation-footer .identity-menu-trigger:is(:hover,:focus-visible,[aria-expanded=true]) {background:#ffffff15;}
+#root .circle-dialog .community-navigation-footer .identity-menu-trigger .identity-avatar {width:32px;height:32px;}
+#root .circle-dialog .community-navigation-footer .identity-menu-name {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+#root .circle-dialog .community-navigation-footer .identity-menu-trigger svg {flex:none;margin-left:auto;}
+#root .circle-dialog .community-navigation-footer .identity-menu>:is(.identity-account-list,.identity-editor) {
+  inset:auto auto calc(100% + 6px) 0;max-height:calc(100dvh - 170px);overflow:auto;overscroll-behavior:contain;
+}
+#root .circle-dialog .community-navigation-footer .identity-account-list strong {overflow-wrap:anywhere;}
 #root .circle-dialog .community-mode-switch {
   display:flex;align-items:center;gap:8px;width:100%;min-height:56px;
   padding:10px 12px;border:1px solid #ffffff35;border-radius:4px;
@@ -16,8 +30,8 @@
 #root .circle-dialog .community-mode-switch>span:not(.community-mode-action) {
   display:flex;flex:1;flex-direction:column;min-width:0;gap:2px;
 }
-#root .circle-dialog .community-mode-switch small {font:400 10px/14px var(--ui-body-font);opacity:.8;}
-#root .circle-dialog .community-mode-switch strong {font:500 12px/18px var(--ui-body-font);white-space:nowrap;}
+#root .circle-dialog .community-mode-switch small {color:inherit;font:400 10px/14px var(--ui-body-font);opacity:.8;}
+#root .circle-dialog .community-mode-switch strong {color:inherit;font:500 12px/18px var(--ui-body-font);white-space:nowrap;}
 #root .circle-dialog .community-mode-action {display:flex;align-items:center;gap:1px;font-size:11px;white-space:nowrap;}
 #root .circle-dialog .community-mode-switch:is(:hover,:focus-visible) {background:#ffffff15;border-color:#ffffff70;}
 #root .circle-dialog .community-mode-switch.is-admin {background:var(--ui-rail-selected);color:var(--ui-rail);border-color:var(--ui-rail-selected);}
