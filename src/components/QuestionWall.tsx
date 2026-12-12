@@ -72,8 +72,11 @@ function QuestionNote({talk,question:q,expanded,toggle,canVote,canReply,canFeatu
     event.stopPropagation();
     close();
   }
+  const signature = <span className="answer-signature">{talk.guest}<svg viewBox="0 0 20 20" width="15" height="15" aria-label="认证嘉宾" role="img">
+    <circle cx="10" cy="10" r="9" fill="currentColor"/><path d="m5.5 10 3 3 6-6" stroke="white" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg></span>;
   const response = q.answer && <blockquote>
-    <strong><Icon name="chat" size={17}/>{talk.guest}<small>嘉宾回复</small></strong>
+    <strong>{signature}<small>嘉宾回复</small></strong>
     <p><MessageText body={q.answer} textRuns={q.answerRuns}/></p>
   </blockquote>;
   return <>
@@ -85,7 +88,7 @@ function QuestionNote({talk,question:q,expanded,toggle,canVote,canReply,canFeatu
       </header>
       <h5 ref={text}><MessageText body={q.text} textRuns={q.textRuns}/></h5>
       {fullAnswer ? <div className="note-detail">{response}</div>
-        : q.answer && <p className="note-excerpt"><strong>{talk.guest}</strong>　{q.answer}</p>}
+        : q.answer && <p className="note-excerpt">{signature}{q.answer}</p>}
       <footer>
         <button type="button" className="note-like" disabled={!canVote || busy}
           aria-pressed={!!q.liked} aria-label={'赞同「'+q.text+'」，已有 '+q.likes+' 人赞同'}

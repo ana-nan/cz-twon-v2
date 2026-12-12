@@ -1,14 +1,17 @@
 import { useId } from 'react';
-import { asset } from '../data/town';
+import { Icon } from './Icon';
+import { asset, neighbors } from '../data/town';
 
 export function TownPageCorner({ night, onEnter }: { night: boolean; onEnter: () => void }) {
   const id = useId();
+  const status = night ? '夜晚' : '白天';
+  const presence = `${neighbors.length + 1} 人在广场`;
   const guardian = asset('guardian/classic.png');
   // Keep body, arm and the fixed shoulder overlap behind the same paper edge.
   const arm = 'M176 699C171 674 191 660 215 666L238 680C232 653 261 650 277 671L299 697C342 697 386 720 418 746L407 805L385 836C321 842 271 811 245 792C205 773 181 741 176 699Z';
-  return <button type="button" className="community-town-entry" onClick={onEnter} aria-label="去小镇">
+  return <button type="button" className="community-town-entry" onClick={onEnter} aria-label="去小镇" aria-describedby={id} title={`${status} · ${presence}（你和 ${neighbors.length} 位模拟居民）`}>
     <span className="paper-corner-label">
-      <small>掀开这一角</small>
+      <small id={id}><Icon name={night ? 'moon' : 'sun'} size={14}/>{presence}</small>
       <span>去小镇逛逛 <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none">
         <path d="M4 18C12 18 12 7 20 6m-6-2 6 2-2 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
       </svg></span>

@@ -8,14 +8,36 @@ export const stickers = {
 } as const;
 export type StickerId = keyof typeof stickers;
 
-export function popularDiscussions(posts: Post[], now: number) {
-  const since = now - 7 * 24 * 60 * 60 * 1000;
-  return posts.map(post => {
-    const recent = post.comments.filter(reply => reply.createdAt !== undefined && reply.createdAt >= since && reply.createdAt <= now);
-    const participants = new Set(recent.map(reply => reply.fromMe ? 'local-user' : 'guest:' + reply.author)).size;
-    const latest = recent.reduce((last, reply) => Math.max(last, reply.createdAt!), 0);
-    return { post, participants, replies: recent.length, latest };
-  }).filter(item => item.replies > 0)
-    .sort((a, b) => b.participants - a.participants || b.replies - a.replies || b.latest - a.latest || a.post.id.localeCompare(b.post.id))
-    .slice(0, 3);
+// The featured series use short topic tags in the feed. Full titles stay searchable.
+export const feedTopics:Record<string,string> = {
+  'daily-culture':'周末去哪儿', 'daily-learning':'文献互助',
+  'daily-ideas':'小作品分享', 'post-4':'本周灵感速递',
+};
+
+export function postTopics(post:Post) {
+  const topics = new Map<string,string>();
+  const add = (tag:string) => topics.set(tag.toLowerCase(),tag);
+  if (feedTopics[post.id]) add(feedTopics[post.id]);
+  for (const match of (post.title+' '+post.body).matchAll(/[#＃][ \t]*([\p{L}\p{N}_-]{1,40})(?![\p{L}\p{N}_-])/gu)) add(match[1]);
+  return topics;
+}
+
+export function popularDiscussions(posts: Post[]) {
+  const topics = new Map<string,{name:string;count:number;score:number}>();
+  const ranked = posts.map(post=>{
+    const replies = post.comments.length;
+    const people = new Set(post.comments.map(r=>r.fromMe?'me':'user:'+r.author)).size;
+    const score = people*2 + replies + Number(!!post.liked);
+    postTopics(post).forEach((name,key)=>{
+      const group=topics.get(key) ?? {name,count:0,score:0};
+      group.count++;
+      group.score+=score+2;
+      topics.set(key,group);
+    });
+    return {post,replies,score};
+  });
+  return {
+    topics:[...topics.values()].sort((a,b)=>b.score-a.score).slice(0,5),
+    posts:ranked.filter(item=>item.score>0).sort((a,b)=>b.score-a.score).slice(0,5)
+  };
 }

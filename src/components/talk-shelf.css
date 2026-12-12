@@ -395,11 +395,8 @@
   background:linear-gradient(color-mix(in srgb,var(--edition) 5%,transparent),transparent 360px);
   overflow-wrap:anywhere;
 }
-.talk-intro>header,.talk-intro summary,.talk-chapter-heading {display:flex;align-items:center;gap:12px;}
+.talk-intro>header,.talk-chapter-heading {display:flex;align-items:center;gap:12px;}
 .talk-intro>header {flex:none;padding:9px 0;border-bottom:1px solid var(--hairline);}
-.talk-intro summary {justify-content:space-between;padding:14px 0;font:600 15px/22px var(--ui-title-font);color:var(--edition);cursor:pointer;list-style:none;}
-.talk-intro summary::-webkit-details-marker {display:none;}
-.talk-intro details[open] summary svg {transform:rotate(90deg);}
 #root .circle-dialog .talk-intro time {
   display:inline-flex;
   align-items:center;

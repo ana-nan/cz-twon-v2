@@ -1,10 +1,10 @@
 import type { usePostLink } from '../hooks/usePostLink';
 import type { useBookmarks } from '../hooks/useBookmarks';
-import { popularDiscussions } from '../data/discussions';
-import { FeedPost, feedTopics, type FeedActions } from './FeedPost';
+import { popularDiscussions, postTopics, feedTopics } from '../data/discussions';
+import { FeedPost, type FeedActions } from './FeedPost';
 import { HomeBanner } from './HomeBanner';
 import type { Banner } from '../data/banners';
-import { lazy, Suspense, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { lazy, Suspense, useMemo, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { Post } from '../data/town';
 import { boardOf, editorialBoards, featuredIds } from '../data/editorial';
 import { Icon } from './Icon';
@@ -12,14 +12,14 @@ import { ActivityIsland } from './ActivityIsland';
 import { ActivityWishForm } from './ActivityWishForm';
 import type { useWishes } from '../hooks/useWishes';
 import { CommunitySidebar } from './CommunitySidebar';
-import { CommunityModeSwitch } from './CommunityModeSwitch';
-import type { PlazaMessage } from '../hooks/usePlazaBroadcast';
+import { IdentityMenu, type IdentityProps } from './IdentityMenu';
+import { useExpertTalks } from '../hooks/useExpertTalks';
 
 const ExpertTalks = lazy(() => import('./ExpertTalks').then(module=>({default:module.ExpertTalks})));
 
 export type CirclePosition = {board:string; feedQuery:string; expertQuery:string; offset:number; activityMine?:boolean; activityQuery?:string; wishQuery?:string};
 
-export function DailyBriefing({ postLink, onRead, onLike, onPin, onReply, isAdmin, onToggleView, bannerCount, onManageBanners, position, saved, identityMenu, publicName, banners, onBanner, posts, unread, onPost, onDismiss, onMarkAll, initialBoard = 'home', onCompose, onBoard, onVote, wishes, onLaunchWish, broadcast }: FeedActions & { postLink:ReturnType<typeof usePostLink>; isAdmin: boolean; onToggleView: () => void; bannerCount: number; onManageBanners: () => void; position:RefObject<CirclePosition | null>; saved: ReturnType<typeof useBookmarks>; identityMenu: ReactNode; publicName:string; banners: Banner[]; onBanner: (banner: Banner) => void; onVote: (id: string, option: number) => void; initialBoard?: string; onCompose: () => void; onBoard: (board: string) => void; posts: Post[]; unread: Post[]; onPost: (post: Post) => void; onDismiss: () => void; onMarkAll: () => void; wishes: ReturnType<typeof useWishes>; onLaunchWish: (id: string) => void; broadcast: PlazaMessage[] }) {
+export function DailyBriefing({ postLink, onRead, onLike, onPin, onReply, identity, position, saved, publicName, banners, onBanner, posts, unread, onPost, onDismiss, onMarkAll, initialBoard = 'home', onCompose, onBoard, onVote, wishes, onLaunchWish }: FeedActions & { postLink:ReturnType<typeof usePostLink>; identity:IdentityProps; position:RefObject<CirclePosition | null>; saved: ReturnType<typeof useBookmarks>; publicName:string; banners: Banner[]; onBanner: (banner: Banner) => void; onVote: (id: string, option: number) => void; initialBoard?: string; onCompose: () => void; onBoard: (board: string) => void; posts: Post[]; unread: Post[]; onPost: (post: Post) => void; onDismiss: () => void; onMarkAll: () => void; wishes: ReturnType<typeof useWishes>; onLaunchWish: (id: string) => void; }) {
   const [board, updateBoard] = useState(initialBoard);
   const [resume] = useState(() => position.current?.board === initialBoard ? position.current : null);
   const [target,setTarget] = useState<{id:string;comments:boolean;shared?:boolean}>();
@@ -29,10 +29,17 @@ export function DailyBriefing({ postLink, onRead, onLike, onPin, onReply, isAdmi
     setTarget({id:postLink.post.id,comments:false,shared:true});
   });
   useEffect(() => { openShared(); }, [postLink.post?.id]);
-  const setBoard = (value: string) => { postLink.clear(); setTarget(undefined); updateBoard(value); onBoard(value); };
+  const setBoard = (value: string) => { setSelectedTalk(''); if (/^[#＃]/.test(feedQuery)) setFeedQuery(''); postLink.clear(); setTarget(undefined); updateBoard(value); onBoard(value); };
   const [feedQuery, setFeedQuery] = useState(resume?.feedQuery ?? '');
   const [talkToolbar,setTalkToolbar] = useState<HTMLDivElement|null>(null);
-  const [talkAside,setTalkAside] = useState<HTMLDivElement|null>(null);
+  const talks = useExpertTalks();
+  const [selectedTalk,setSelectedTalk]=useState('');
+  function visitTalk(id:string) {
+    setBoard('expert');
+    setExpertQuery('');
+    setSelectedTalk(id);
+    feed.current?.scrollTo({top:0});
+  }
   const [expertQuery, setExpertQuery] = useState(resume?.expertQuery ?? '');
   const [activityQuery, setActivityQuery] = useState(resume?.activityQuery ?? '');
   const [wishQuery, setWishQuery] = useState(resume?.wishQuery ?? '');
@@ -66,10 +73,10 @@ export function DailyBriefing({ postLink, onRead, onLike, onPin, onReply, isAdmi
     change(value);
   };
   const { bookmarks, toggle, storageError } = saved;
-  const entries = posts.filter(post => post.category === 'notice' || post.category === 'voice');
-  const hot = popularDiscussions(entries, Date.now());
+  const entries = useMemo(()=>posts.filter(post => post.category === 'notice' || post.category === 'voice'),[posts]);
+  const hot = useMemo(()=>popularDiscussions(entries),[entries]);
   const words = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-  const visible = entries.filter(post => ((board === 'home') || (board === 'saved' ? bookmarks.includes(post.id) : boardOf(post) === board)) && words.every(word => [post.title,post.body,post.author,feedTopics[post.id],editorialBoards.find(item => item.id === boardOf(post))?.name].join(' ').toLocaleLowerCase().includes(word))).sort((a,b) => Number(featuredIds.includes(b.id)) - Number(featuredIds.includes(a.id)));
+  const visible = entries.filter(post => ((board === 'home') || (board === 'saved' ? bookmarks.includes(post.id) : boardOf(post) === board)) && words.every(word => /^[#＃]/.test(word) ? postTopics(post).has(word.slice(1)) : [post.title,post.body,post.author,feedTopics[post.id],editorialBoards.find(item => item.id === boardOf(post))?.name].join(' ').toLocaleLowerCase().includes(word))).sort((a,b) => Number(featuredIds.includes(b.id)) - Number(featuredIds.includes(a.id)));
   function showInline(post:Post,comments:boolean) {
     postLink.clear();
     if (isExpert || isActivity || !visible.includes(post)) {
@@ -114,9 +121,7 @@ export function DailyBriefing({ postLink, onRead, onLike, onPin, onReply, isAdmi
     </nav>
     </div>
     <div className="community-navigation-footer">
-      {isAdmin && <button className="community-manage-entry" aria-label="Banner 管理" onClick={onManageBanners}><Icon name="poster" size={18}/><span>Banner 管理</span></button>}
-      {identityMenu}
-      <CommunityModeSwitch isAdmin={isAdmin} onToggle={onToggleView}/>
+      <IdentityMenu {...identity} talks={talks} visitTalk={visitTalk}/>
       <time className="circle-date">{date}</time>
     </div>
     </div>
@@ -132,8 +137,8 @@ export function DailyBriefing({ postLink, onRead, onLike, onPin, onReply, isAdmi
       </header>
       <section ref={feed} className={'editorial-feed' + (isPond ? ' community-pond-feed' : '')} tabIndex={0} aria-label={boardTitle}>
       {isPond ? <ActivityWishForm embedded query={wishQuery} local={wishes} name={publicName} onIsland={() => { setActivityMine(false); setBoard('heart'); }} onLaunch={id => { setWishQuery(''); onLaunchWish(id); }}/> : isExpert ? <Suspense fallback={<p role="status">正在加载海报…</p>}>
-        <ExpertTalks toolbar={talkToolbar} aside={talkAside} onNavigate={()=>{ setSidebarOpen(false); feed.current?.scrollTo({top:0}); }}
-          onClearSearch={()=>setExpertQuery('')} name={publicName} words={words} canManage={isAdmin}/>
+        <ExpertTalks toolbar={talkToolbar} state={talks} selected={selectedTalk} select={setSelectedTalk} onNavigate={()=>{ setSidebarOpen(false); feed.current?.scrollTo({top:0}); }}
+          onClearSearch={()=>setExpertQuery('')} name={publicName} words={words}/>
       </Suspense> : <>
     {isActivity && <ActivityIsland embedded query={query} mine={activityMine} onMine={setActivityMine} posts={posts} onPost={readPost} onCompose={compose} onWish={wish}/>}
     {storageError && <p role="status">浏览器存储不可用，收藏仅在本次打开期间保留。</p>}
@@ -154,6 +159,10 @@ export function DailyBriefing({ postLink, onRead, onLike, onPin, onReply, isAdmi
     </>}
     {!isPond && !isExpert && <footer className="daily-footer"><button className="daily-mark-read" onClick={onMarkAll} disabled={!unread.length}>全部标为已读</button><button className="primary-button" onClick={onDismiss}>去广场逛逛<Icon name="arrow" size={17}/></button></footer>}
     </section></div>
-    <CommunitySidebar onTalkAside={setTalkAside} administration={isAdmin ? { bannerCount, activeBanners: banners.length, onManageBanners } : undefined} open={sidebarOpen} onClose={() => setSidebarOpen(false)} query={query} onQuery={setQuery} isExpert={isExpert} isActivity={isActivity} isPond={isPond} hot={hot} onPost={post=>showInline(post,true)} onExpert={() => setBoard('expert')} onWish={wish} messages={broadcast}/>
+    <CommunitySidebar open={sidebarOpen} onClose={()=>setSidebarOpen(false)} query={query} onQuery={setQuery}
+      isExpert={isExpert} isActivity={isActivity} isPond={isPond} hot={hot}
+      talks={(talks.board?.talks ?? []).filter(t=>t.start<=talks.now && talks.now<t.end).sort((a,b)=>a.end-b.end)}
+      activities={posts.filter(p=>p.category==='heart')} onExpert={visitTalk} onActivity={readPost}
+      onPost={post=>showInline(post,true)} onTopic={tag=>{setBoard('home');setFeedQuery('#'+tag);}}/>
   </div>;
 }

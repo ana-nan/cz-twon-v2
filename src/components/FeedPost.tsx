@@ -1,3 +1,4 @@
+import { feedTopics } from '../data/discussions';
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react';
 import { boardOf, editorialBoards, featuredIds } from '../data/editorial';
 import { publishSharedPost } from '../data/postSharing';
@@ -27,12 +28,6 @@ type Props = FeedActions & {
   onVote:(option:number)=>void;
   onBoard:(board:string)=>void;
   target?:{comments:boolean;shared?:boolean};
-};
-
-// The featured series use short topic tags in the feed. Full titles stay searchable.
-export const feedTopics:Record<string,string> = {
-  'daily-culture':'周末去哪儿', 'daily-learning':'文献互助',
-  'daily-ideas':'小作品分享', 'post-4':'本周灵感速递',
 };
 
 const shareMessages = {

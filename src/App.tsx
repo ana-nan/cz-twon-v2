@@ -2,7 +2,8 @@ import { BannerManager } from './components/BannerManager';
 import { useBanners } from './hooks/useBanners';
 import { isHttps, type Banner } from './data/banners';
 import { characterArt } from './data/characterArt';
-import { IdentityMenu } from './components/IdentityMenu';
+import type { LocalRole } from './components/IdentityMenu';
+import { useAnonymousIdentity } from './hooks/useAnonymousIdentity';
 import { usePublicIdentity } from './hooks/usePublicIdentity';
 import { HonorCelebration } from './components/HonorCelebration';
 import { HonorWall } from './components/HonorWall';
@@ -56,7 +57,11 @@ export default function App() {
   const [customDragon, setCustomDragon] = useState<string | null>(loadCustomDragon);
   const [selected, setSelected] = useState<Place | null>(null);
   const [travel] = useState<{ place: Place; sequence: number } | null>(null);
-  const [isCommunityAdmin, setCommunityAdmin] = useState(false);
+  const [role,setRole] = useState<LocalRole>('resident');
+  const anonymous = useAnonymousIdentity();
+  const profile = role==='anonymous' ? anonymous.identity : publicIdentity.identity;
+  const canPin = role==='moderator';
+  const canEditBanners = role==='editor';
   const pageTurn = useRef<ViewTransition | null>(null);
   const [communitySession, setCommunitySession] = useState(0);
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -69,20 +74,20 @@ export default function App() {
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const saved = useBookmarks();
   const broadcast = usePlazaBroadcast();
-  const { posts, importSharedPost, createPost, pinReply, replyToPost, voteOnPost, toggleLike, storageError } = usePosts({name:publicIdentity.identity.name,avatar:(publicIdentity.identity.avatar??'player') as Outfit,customAvatar:publicIdentity.identity.image});
+  const { posts, importSharedPost, createPost, pinReply, replyToPost, voteOnPost, toggleLike, storageError } = usePosts({name:profile.name,avatar:(profile.avatar??'player') as Outfit,customAvatar:profile.image});
   const postLink = usePostLink(posts, importSharedPost);
   const [surface, setSurface] = useState<'community' | 'town'>(postLink.active ? 'community' : 'town');
-  const localPond = useWishes({name:publicIdentity.identity.name,avatar:(publicIdentity.identity.avatar??'player') as Outfit,customAvatar:publicIdentity.identity.image});
+  const localPond = useWishes({name:profile.name,avatar:(profile.avatar??'player') as Outfit,customAvatar:profile.image});
   const honors = useHonors();
   const banners = useBanners();
   const vote = (id: string, option: number) => { const post = posts.find(item=>item.id===id); if(post?.poll && post.poll.selected===undefined && post.poll.options[option]) {voteOnPost(id,option); honors.record('vote',id);} };
   const { unread, markRead } = useUnread(posts);
   const activePost = dialog?.type === 'post' ? posts.find(post => post.id === dialog.id) : null;
   const toggleCommunityView = () => {
-    setCommunityAdmin(value => !value);
+    setRole('resident');
     if (dialog?.type === 'banners') setDialog(null);
   };
-  const manageBanners = () => { if (isCommunityAdmin && surface === 'community') setDialog({ type: 'banners' }); };
+  const manageBanners = () => { if (canEditBanners && surface === 'community') setDialog({ type: 'banners' }); };
 
   useEffect(() => { try { localStorage.setItem('chuangzhi-light-mode', night ? 'night' : 'day'); } catch { /* Session remains usable. */ } }, [night]);
   useEffect(() => { try { localStorage.setItem('chuangzhi-outfit', outfit); } catch { /* keep the current session usable */ } }, [outfit]);
@@ -176,13 +181,13 @@ export default function App() {
     {surface === 'town' && !dialog && <TownCommunityCorner onEnter={() => openCommunity('home')}/>}
 
     {dialog?.type === 'honors' && <Modal wide title="荣誉墙" onClose={closeDialog}><HonorWall progress={honors.progress} saveError={honors.saveError}/></Modal>}
-    {surface === 'community' && <main className="town-dialog circle-dialog daily-drawer community-page" style={circleTheme as CSSProperties} aria-labelledby="community-title"><div className="dialog-heading"><h2 id="community-title">小镇社区</h2><TownPageCorner night={night} onEnter={enterTown}/></div><div className="daily-sheet-body"><DailyBriefing key={communitySession} isAdmin={isCommunityAdmin} onToggleView={toggleCommunityView} bannerCount={banners.items.length} onManageBanners={manageBanners} position={circlePosition} saved={saved} identityMenu={<IdentityMenu profile={publicIdentity.identity} onSave={publicIdentity.save}/>} publicName={publicIdentity.identity.name} banners={banners.active} onBanner={openBanner} onVote={vote}
+    {surface === 'community' && <main className="town-dialog circle-dialog daily-drawer community-page" style={circleTheme as CSSProperties} aria-labelledby="community-title"><div className="dialog-heading"><h2 id="community-title">小镇社区</h2><TownPageCorner night={night} onEnter={enterTown}/></div><div className="daily-sheet-body"><DailyBriefing key={communitySession} identity={{role, setRole, profile:publicIdentity.identity, onSave:publicIdentity.save, manageBanners}} position={circlePosition} saved={saved} publicName={profile.name} banners={banners.active} onBanner={openBanner} onVote={vote}
       postLink={postLink} onRead={read} onReply={reply} onLike={toggleLike}
-      onPin={isCommunityAdmin ? (postId,replyId) => pinReply(postId, replyId, isCommunityAdmin) : undefined}
-      initialBoard={dailyBoard} onCompose={() => { setSelected(getPlace(dailyBoard === 'heart' || dailyBoard === 'wish' ? 'heart' : dailyBoard === 'voice' ? 'voice' : 'notice')); setDialog({ type: 'compose', fromBriefing:true }); }} onBoard={board => { setDailyBoard(board); if (board === 'heart' || board === 'wish') honors.record('island'); }} posts={posts} unread={unread} onPost={post => openPost(post, true)} onDismiss={enterTown} onMarkAll={() => markRead(posts)} wishes={localPond} onLaunchWish={id => honors.record('wish', id)} broadcast={broadcast.messages}/></div></main>}
+      onPin={canPin ? (postId,replyId) => pinReply(postId, replyId, canPin) : undefined}
+      initialBoard={dailyBoard} onCompose={() => { setSelected(getPlace(dailyBoard === 'heart' || dailyBoard === 'wish' ? 'heart' : dailyBoard === 'voice' ? 'voice' : 'notice')); setDialog({ type: 'compose', fromBriefing:true }); }} onBoard={board => { setDailyBoard(board); if (board === 'heart' || board === 'wish') honors.record('island'); }} posts={posts} unread={unread} onPost={post => openPost(post, true)} onDismiss={enterTown} onMarkAll={() => markRead(posts)} wishes={localPond} onLaunchWish={id => honors.record('wish', id)}/></div></main>}
     {dialog?.type === 'board' && <Modal circle wide title="小镇消息墙" kicker="LITTLE NOTES, BIG CONNECTIONS" onClose={closeDialog}><BulletinBoard posts={posts} onPost={openPost} onCompose={() => setDialog({ type: 'compose' })}/></Modal>}
-    {dialog?.type === 'compose' && <Modal circle title={selected?.id === 'heart' ? '发起活动' : '发布动态'} onClose={closeDialog}><PostComposer publicName={publicIdentity.identity.name} publicAvatar={publicIdentity.identity.image??asset(`characters/${publicIdentity.identity.avatar??'player'}.png`)} initialCategory={selected && selected.id !== 'wish' ? selected.id : 'notice'} onSubmit={(title, body, category, noticeType, images, poll, anonymousName, identity, meeting, textRuns) => { createPost(title, body, category, noticeType, images, poll, anonymousName, identity, meeting, textRuns); honors.record('publish',crypto.randomUUID()); setSelected(getPlace(category)); openCommunity(category === 'heart' ? 'heart' : category === 'voice' ? 'voice' : 'home'); notify(category === 'voice' ? '已用匿名身份发出。' : `已分享到「${getPlace(category).name}」`); }}/></Modal>}
-    {dialog?.type === 'post' && activePost && <Modal circle drawer={postFromBriefing} title={activePost.title} kicker={getPlace(activePost.category).name} onClose={closeDialog}><PostDiscussion key={activePost.id} bookmarked={saved.bookmarks.includes(activePost.id)} onBookmark={activePost.category === 'notice' || activePost.category === 'voice' ? () => saved.toggle(activePost.id) : undefined} onPin={isCommunityAdmin ? id => pinReply(activePost.id, id, isCommunityAdmin) : undefined} onVote={option=>vote(activePost.id,option)} post={activePost} onReply={(text, textRuns) => reply(activePost.id,text,textRuns)}/></Modal>}
+    {dialog?.type === 'compose' && <Modal circle title={selected?.id === 'heart' ? '发起活动' : '发布动态'} onClose={closeDialog}><PostComposer anonymousMode={role==='anonymous'} publicName={profile.name} publicAvatar={profile.image??asset(`characters/${profile.avatar??'player'}.png`)} initialCategory={selected && selected.id !== 'wish' ? selected.id : 'notice'} onSubmit={(title, body, category, noticeType, images, poll, anonymousName, identity, meeting, textRuns) => { createPost(title, body, category, noticeType, images, poll, anonymousName, identity, meeting, textRuns); honors.record('publish',crypto.randomUUID()); setSelected(getPlace(category)); openCommunity(category === 'heart' ? 'heart' : category === 'voice' ? 'voice' : 'home'); notify(category === 'voice' ? '已用匿名身份发出。' : `已分享到「${getPlace(category).name}」`); }}/></Modal>}
+    {dialog?.type === 'post' && activePost && <Modal circle drawer={postFromBriefing} title={activePost.title} kicker={getPlace(activePost.category).name} onClose={closeDialog}><PostDiscussion key={activePost.id} bookmarked={saved.bookmarks.includes(activePost.id)} onBookmark={activePost.category === 'notice' || activePost.category === 'voice' ? () => saved.toggle(activePost.id) : undefined} onPin={canPin ? id => pinReply(activePost.id, id, canPin) : undefined} onVote={option=>vote(activePost.id,option)} post={activePost} onReply={(text, textRuns) => reply(activePost.id,text,textRuns)}/></Modal>}
     {dialog?.type === 'place' && (dialog.place.id === 'heart'
       ? <Modal circle wide title="活动岛" kicker="广场 · 活动集会" onClose={closeDialog}>
           <ActivityIsland posts={posts} onPost={post => openPost(post, false, true)} onCompose={() => { setSelected(getPlace('heart')); setDialog({ type: 'compose' }); }} onWish={() => openCommunity('wish')}/>
@@ -197,7 +202,7 @@ export default function App() {
     }}><img src={characterArt(item.id)} alt=""/><strong>{item.name}</strong><span>{item.description}</span><small>{outfit === item.id ? '✓ 正在穿' : '试试看'}</small></button>)}</div></Modal>}
     {dialog?.type === 'painter' && <Modal title="自己画一只小龙" kicker="DRAW YOUR DRAGON" onClose={closeDialog}><DragonPainter saved={customDragon} onSave={url => { saveCustomDragon(url); setCustomDragon(url); wearOutfit('custom', '你的手绘小龙上线啦'); setDialog(null); }} onWear={() => { wearOutfit('custom', '已换上自己画的小龙'); setDialog(null); }}/></Modal>}
     {dialog?.type === 'map' && <Modal wide title="小镇地图" kicker="CHUANGZHI TOWN · 世界导览" onClose={closeDialog}><TownMap onEnter={() => setDialog(null)}/></Modal>}
-    {dialog?.type === 'banners' && isCommunityAdmin && surface === 'community' && <Modal circle wide title="首页 Banner 管理" onClose={() => setDialog(null)}><div className="banner-admin-context"><span><Icon name="settings" size={18}/>管理员视图</span><button onClick={toggleCommunityView}>切换到用户视图</button></div><BannerManager items={banners.items} now={banners.now} update={change => { if (isCommunityAdmin) banners.update(change); }} posts={posts}/></Modal>}
+    {dialog?.type === 'banners' && canEditBanners && surface === 'community' && <Modal circle wide title="首页 Banner 管理" onClose={() => setDialog(null)}><div className="banner-admin-context"><span><Icon name="settings" size={18}/>首页运营管理员</span><button onClick={toggleCommunityView}>切换为居民</button></div><BannerManager items={banners.items} now={banners.now} update={change => { if (canEditBanners) banners.update(change); }} posts={posts}/></Modal>}
     {dialog?.type === 'settings' && <Modal title="小镇氛围" kicker="按你的节奏，慢慢逛" onClose={closeDialog}><SceneSettings night={night} onNight={setNight} birthday={birthdayVisible} onBirthday={() => setBirthdayVisible(v => !v)} music={musicOn} onMusic={() => setMusicOn(v => !v)} zoom={zoom} onZoom={setZoom}/></Modal>}
     {dialog?.type === 'help' && <Modal title="在小镇里，慢慢逛" kicker="MAKE YOURSELF AT HOME" onClose={closeDialog}><div className="help-steps"><p><b>01</b><span><strong>走到想去的地方</strong>点击广场地面，或按 WASD / 方向键移动。</span></p><p><b>02</b><span><strong>推开一扇门</strong>点建筑查看动态，靠近后按 E 进入讨论。</span></p><p><b>03</b><span><strong>和小伙伴碰个面</strong>点击小龙，或按空格打开表情轮盘；底部可以聊天和换装。</span></p><p><b>04</b><span><strong>留下你的小故事</strong>到创智圈发帖、回复，分享今天的新鲜事。</span></p></div></Modal>}
     {(storageError || saved.storageError || localPond.storageError) && <div className="post-storage-warning" role="alert">浏览器存储空间不足，新内容仅在本次打开期间保留。请减少上传图片大小。</div>}

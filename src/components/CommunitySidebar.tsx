@@ -1,29 +1,58 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { popularDiscussions } from '../data/discussions';
-import type { Post } from '../data/town';
-import type { PlazaMessage } from '../hooks/usePlazaBroadcast';
+import { asset, type Post } from '../data/town';
+import type { ExpertTalk } from '../data/expertTalks';
+import './community-discovery.css';
+import { coverFor } from './TalkShelf';
 import { Icon } from './Icon';
 
 type Props = {
-  administration?: { bannerCount: number; activeBanners: number; onManageBanners: () => void };
+  talks: ExpertTalk[];
+  activities: Post[];
   open: boolean;
   onClose: () => void;
   query: string;
   onQuery: (query: string) => void;
   isExpert: boolean;
-  onTalkAside: (element:HTMLDivElement | null) => void;
+  onActivity: (post:Post)=>void;
   isActivity: boolean;
   isPond: boolean;
   hot: ReturnType<typeof popularDiscussions>;
   onPost: (post: Post) => void;
-  onExpert: () => void;
-  onWish: () => void;
-  messages: PlazaMessage[];
+  onExpert: (id:string)=>void;
+  onTopic: (tag:string)=>void;
 };
 
-const broadcastTime = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
+const endTime = new Intl.DateTimeFormat('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Shanghai'});
 
-export function CommunitySidebar({ administration, open, onClose, query, onQuery, isExpert, onTalkAside, isActivity, isPond, hot, onPost, onExpert, onWish, messages }: Props) {
+export function CommunitySidebar({ talks, activities, open, onClose, query, onQuery, isExpert, isActivity, isPond, hot, onPost, onExpert, onTopic, onActivity }: Props) {
+  const [kind,setKind]=useState('全部');
+  const [index,setIndex]=useState(0);
+  const [expanded,setExpanded]=useState(false);
+  const sessions = talks.map(t => ({
+    id:t.id, art:coverFor(t,1).art, title:t.title, type:'大咖面对面',
+    status:'问答中', timing:endTime.format(t.end)+' 结束',
+    meta:[t.guest,t.affiliation].filter(Boolean).join(' · '),
+    bio:t.guestBio, summary:t.summary,
+    byline:t.guestBio?.startsWith(t.guest) ? t.guestBio : [t.guest,t.affiliation,t.guestBio].filter(Boolean).join(' · '),
+    visit:()=>onExpert(t.id),
+  }));
+  const events = activities.map(p => ({
+    id:p.id, art:'landmarks/heart-gazebo.png', title:p.title, type:'活动岛',
+    status:'可报名', timing:p.meeting?.when,
+    meta:p.author+' 发起', byline:p.author+' 发起', bio:undefined, summary:p.body || p.meeting?.where,
+    visit:()=>onActivity(p),
+  }));
+  const all=[...sessions,...events];
+  const current=kind==='全部'?all:all.filter(item=>item.type===kind);
+  const count = current.length;
+  const page = Math.max(0, Math.min(index, count - 1));
+  const slide = current[page];
+  const touch = useRef<{x:number; y:number} | null>(null);
+  function turn(step:number) {
+    if (count > 1) setIndex((page + step + count) % count);
+  }
+  function visit(action:()=>void) { onClose(); action(); }
   const sidebar = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -34,7 +63,7 @@ export function CommunitySidebar({ administration, open, onClose, query, onQuery
 
   return <>
     {open && <button type="button" className="community-sidebar-backdrop" tabIndex={-1} aria-label="收起社区侧栏" onClick={onClose}/>}
-    <aside ref={sidebar} id="community-sidebar" className={`community-sidebar${open ? ' is-mobile-open' : ''}`} aria-label="社区发现与广场动态"
+    <aside ref={sidebar} id="community-sidebar" className={`community-sidebar${open ? ' is-mobile-open' : ''}`} aria-label="社区发现"
       onKeyDown={event => {
         if (!open || !window.matchMedia('(max-width: 1179px)').matches) return;
         if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onClose(); }
@@ -51,38 +80,72 @@ export function CommunitySidebar({ administration, open, onClose, query, onQuery
         {query && <button type="button" onClick={() => onQuery('')} aria-label="清空搜索"><Icon name="close" size={15}/></button>}
       </form>
       <div className="community-sidebar-content">
-        {isExpert && <div ref={onTalkAside}/>}
-        {administration && <section className="community-side-card community-admin-card" aria-label="社区运营管理">
-          <header><h4>运营管理</h4><small>管理员</small></header>
-          <dl className="community-admin-counts"><div><dt>全部 Banner</dt><dd>{administration.bannerCount}</dd></div><div><dt>展示中</dt><dd>{administration.activeBanners}</dd></div></dl>
-          <button className="community-side-link" onClick={() => { onClose(); administration.onManageBanners(); }}>管理首页 Banner<Icon name="arrow" size={17}/></button>
-          <p className="community-admin-note">管理封面、跳转链接、展示顺序与上下线时间。</p>
-        </section>}
-        {!isExpert && <>
-        <section className="community-side-card" aria-label="热门讨论">
-          <header><h4>热门讨论</h4><small>近 7 天</small></header>
-          {hot.length ? <ol className="community-hot-list">{hot.map(({ post, replies }, index) =>
-            <li key={post.id}><button onClick={() => { onClose(); onPost(post); }}><i aria-hidden="true">{index + 1}</i><span><strong>{post.title}</strong><small>{replies} 条回复</small></span></button></li>)}</ol>
-            : <p className="community-side-empty">新的讨论正在发生，来留下第一条回复吧。</p>}
+        <section className="discover live-list" aria-label="正在进行">
+          <header><h4><i/>正在进行 <small>{all.length}</small></h4>
+            {(count>1 || expanded) && <button onClick={()=>setExpanded(!expanded)} aria-expanded={expanded}>{expanded?'收起':'查看全部'}<Icon name="chevron" size={14}/></button>}
+          </header>
+          <div className="discover-tabs" role="group" aria-label="活动类型">
+            {['全部','大咖面对面','活动岛'].map(label=><button key={label} aria-label={"筛选活动 · "+label} aria-pressed={kind===label} onClick={()=>{setKind(label);setIndex(0);setExpanded(false);}}>{label}</button>)}
+          </div>
+          {expanded || !slide ?
+            <div className="discover-rows" aria-live="polite">
+              {current.map(item=><button key={item.type+item.id} title={item.title} onClick={()=>visit(item.visit)}>
+                <span className="discover-icon"><Icon name={item.type==='活动岛'?'heart':'mic'} size={17}/></span>
+                <span><strong>{item.title}</strong><small>{[item.status,item.meta,item.timing].filter(Boolean).join(' · ')}</small></span>
+              </button>)}
+              {!count && <p>{kind==='大咖面对面'?'暂无进行中的问答':'暂无进行中的活动'}</p>}
+            </div>
+          : <div className="live-carousel"
+              onKeyDown={e=>{
+                if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+                e.preventDefault();
+                e.stopPropagation();
+                turn(e.key === 'ArrowLeft' ? -1 : 1);
+              }}
+              onTouchStart={e=>{
+                const point = e.touches[0];
+                touch.current = e.touches.length === 1 ? {x:point.clientX,y:point.clientY} : null;
+              }}
+              onTouchCancel={()=>{touch.current=null;}}
+              onTouchEnd={e=>{
+                const start = touch.current;
+                touch.current = null;
+                if (!start) return;
+                const point = e.changedTouches[0];
+                const dx = point.clientX - start.x;
+                if (Math.abs(dx) > Math.max(36,Math.abs(point.clientY - start.y))) {
+                  if (e.cancelable) e.preventDefault();
+                  turn(dx < 0 ? 1 : -1);
+                }
+              }}>
+              <button className="live-banner" title={[slide.title,slide.meta,slide.timing,slide.bio,slide.summary].filter(Boolean).join('\n')} aria-live="polite" onClick={()=>visit(slide.visit)}>
+                <img src={asset(slide.art)} alt="" draggable={false}/>
+                <span key={slide.type+slide.id}>
+                  <small><Icon name={slide.type==='活动岛'?'heart':'mic'} size={15}/>{slide.type} · {slide.status}{slide.timing && <time>{slide.timing}</time>}</small>
+                  <strong>{slide.title}</strong>
+                  <small className="live-person">{slide.byline}</small>
+                  {slide.summary && <span className="live-summary">{slide.summary}</span>}
+                </span>
+              </button>
+              {count > 1 && <footer>
+                <button aria-label="上一个活动" onClick={()=>turn(-1)}><Icon name="chevron" size={15} style={{transform:'rotate(180deg)'}}/></button>
+                <span>{page+1} / {count}</span>
+                <button aria-label="下一个活动" onClick={()=>turn(1)}><Icon name="chevron" size={15}/></button>
+              </footer>}
+            </div>}
         </section>
-        <section className="community-side-card community-expert-card">
-          <header><h4>大咖面对面</h4><Icon name="people" size={20}/></header>
-          <p>向来访嘉宾提问，也可以回看往期留下的好问题。</p>
-          <button className="community-side-link" onClick={() => { onExpert(); onClose(); }}>进入问答专区<Icon name="arrow" size={17}/></button>
+        <section className="discover trending" aria-label="正在热议">
+          <header><h4><Icon name="chat" size={18}/>正在热议</h4></header>
+          <div className="heat-content">
+            <div className="discover-tags">{hot.topics.map(tag=><button key={tag.name} title={tag.count+' 条动态'} onClick={()=>visit(()=>onTopic(tag.name))}># {tag.name}</button>)}</div>
+            <div className="discover-rows">{hot.posts.map(({post,replies},i)=>
+              <button key={post.id} onClick={()=>visit(()=>onPost(post))} title={post.title || post.body}>
+                <b>{i+1}</b><strong>{post.title || post.body || '图片动态'}</strong><small><Icon name="chat" size={13}/>{replies}</small>
+              </button>)}
+              {!hot.posts.length && !hot.topics.length && <p>还没有讨论</p>}
+            </div>
+          </div>
         </section>
-        <section className="community-side-card community-wish-card">
-          <header><h4>活动许愿池</h4><Icon name="send" size={20}/></header>
-          <p>想一起做些什么？放一艘纸船，让大家看到你的活动心愿。</p>
-          <button className="community-side-link" onClick={() => { onClose(); onWish(); }}>去许愿池看看<Icon name="arrow" size={17}/></button>
-        </section>
-        <section className="community-side-card community-broadcast" aria-label="广场动态">
-          <header><h4>广场动态</h4><small>刚刚在广场</small></header>
-          {messages.length ? <ol className="community-broadcast-list">{messages.map(message => <li key={message.id}>
-            <header><strong>{message.author}</strong><time dateTime={new Date(message.createdAt).toISOString()}>{broadcastTime.format(message.createdAt)}</time></header>
-            <p>{message.kind === 'emote' ? <><Icon name="smile" size={16}/>发了一个「{message.text}」表情</> : message.text}</p>
-          </li>)}</ol> : <p className="community-side-empty">广场里的聊天和表情会留在这里。去和小伙伴打个招呼吧。</p>}
-        </section>
-        </>}
       </div>
     </aside>
   </>;

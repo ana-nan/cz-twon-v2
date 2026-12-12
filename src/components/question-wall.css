@@ -10,7 +10,7 @@
     min-height:calc(var(--corner-height) - 12px);width:calc(100% - var(--corner-width));
   }
 }
-.expert-session {container:session / inline-size;padding:14px 0 24px;}
+.expert-session {container:session / inline-size;padding:14px 0 14px;}
 #root .circle-dialog .expert-session .expert-room {
   position:relative;isolation:isolate;overflow:hidden;
   padding:clamp(17px,2.3cqw,26px) 32% clamp(17px,2.3cqw,26px) clamp(18px,3cqw,36px);
@@ -39,20 +39,20 @@
   font:400 14px/21px var(--ui-body-font);color:var(--ui-on-rail);margin:0;gap:6px;
 }
 #root .circle-dialog .expert-session .expert-room strong {font-size:16px;color:var(--ui-paper);}
-.expert-room p svg {margin-right:5px;}
+.expert-room p>svg {margin-right:5px;}
+#root .circle-dialog .expert-room button.session-intro-toggle {
+  display:inline-flex;align-items:center;gap:3px;padding:0 0 0 10px;margin-left:4px;
+  background:none;color:#d2e8ff;border:0;border-left:1px solid #ffffff52;border-radius:0;
+  font:500 13px/18px var(--ui-body-font);
+}
+#root .circle-dialog .expert-room button.session-intro-toggle:hover {color:white;text-decoration:underline;text-underline-offset:3px;}
+.session-intro-toggle svg {transform:rotate(90deg);}
+.session-intro-toggle[aria-expanded=true] svg {transform:rotate(-90deg);}
 @container session (width > 510px) {
   .expert-room h4 br {display:none;}
 }
 .session-next {margin:20px 0;font-size:15px;}
-#root .circle-dialog .community-sidebar .talk-intro {border:1px solid var(--ui-line);border-top:3px solid var(--ui-rail);margin-bottom:16px;background:var(--ui-input);}
-#root .circle-dialog .community-sidebar .talk-intro p {font-size:14px;line-height:1.75;}
-.community-sidebar .talk-chapter-heading {flex-direction:column;align-items:start;margin-bottom:8px;gap:8px;}
-.community-sidebar .talk-chapter+.talk-chapter {padding-top:16px;border-top:1px solid var(--ui-line);}
 #root .circle-dialog .expert-session>.talk-intro {border-top:0;border-bottom:1px solid var(--ui-line);padding:0;background:none;}
-@media(min-width:1180px) {
-  .expert-session[data-upcoming=false]>.talk-intro {display:none;}
-}
-
 /* Filters, order, and composing a question. */
 .wall-toolbar,.wall-toolbar h4,.wall-filters,.wall-actions {display:flex;align-items:center;gap:12px;}
 .wall-toolbar {margin:16px 0;flex-wrap:wrap;}
@@ -84,6 +84,7 @@
 
 /* A detail occupies a full row. Dense placement fills the rest of its question's row first. */
 .wall-paper {
+  --question-ink:#1f3048;--note-muted:#53657a;--answer-ink:#174f85;--answer-accent:#125ba7;
   display:grid;grid-auto-flow:row dense;grid-template-columns:repeat(3,minmax(0,1fr));
   gap:26px 20px;padding:26px 20px 22px;
   background:radial-gradient(circle,#8295a933 .85px,transparent 1px) 0 0 / 14px 14px,#f5f6f7;
@@ -112,19 +113,22 @@
 }
 .expert-question:nth-of-type(even)::after {transform:translateX(-50%) rotate(3deg);}
 .expert-question header,.expert-question footer,.note-pending,.note-feature {display:flex;gap:5px;align-items:center;}
-.expert-question header {justify-content:space-between;color:var(--ui-muted);font:500 13px/19px var(--ui-body-font);}
+.expert-question header {justify-content:space-between;color:var(--note-muted);font:500 13px/19px var(--ui-body-font);}
 .note-author {white-space:nowrap;text-overflow:ellipsis;overflow:hidden;}
 .note-feature {flex:none;color:#845a25;font-size:12px;}
 #root .circle-dialog .wall-paper .expert-question h5 {
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;
   overflow-wrap:anywhere;white-space:pre-wrap;margin:0;
-  color:var(--ui-rail);font:600 clamp(16px,1.8cqw,19px)/1.52 var(--ui-title-font);
+  color:var(--question-ink);font:600 clamp(16px,1.8cqw,19px)/1.52 var(--ui-title-font);
 }
 #root .circle-dialog .wall-paper .note-excerpt {
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
-  margin:0;overflow-wrap:anywhere;color:#506077;font:400 14px/1.55 var(--ui-body-font);
+  margin:0;padding-left:9px;border-left:2px solid #81a8d4;overflow-wrap:anywhere;color:var(--answer-ink);font:500 14px/1.55 var(--ui-body-font);
 }
-#root .circle-dialog .note-excerpt strong {color:var(--ui-action);font-weight:600;}
+#root .circle-dialog .wall-paper .answer-signature {font-weight:650;color:var(--answer-accent);}
+.answer-signature svg {vertical-align:-2px;margin:0 7px 0 3px;}
+#root .circle-dialog .wall-paper .expert-question :is(.note-like,.note-pending) {color:var(--note-muted);}
+#root .circle-dialog .wall-paper .expert-question[data-answered=true] .note-open {color:var(--answer-accent);font-weight:600;}
 .expert-question footer {justify-content:space-between;margin-top:auto;flex-wrap:wrap;}
 .note-pending {font:400 13px/20px var(--ui-body-font);color:var(--ui-muted);}
 .note-pending i {width:6px;height:6px;border:1px solid;border-radius:50%;}
@@ -133,7 +137,7 @@
 .note-open[aria-expanded=true] svg:last-child {transform:rotate(-90deg);}
 .note-open::after {position:absolute;content:"";inset:0;}
 #root .circle-dialog .wall-paper .note-like,#root .circle-dialog .wall-paper .note-feature-toggle {position:relative;z-index:1;opacity:1;padding-right:5px;}
-#root .circle-dialog .wall-paper .note-like[aria-pressed=true] {color:#a4474d;}
+#root .circle-dialog .wall-paper .expert-question .note-like[aria-pressed=true] {color:#a4474d;}
 .note-like[aria-pressed=true] svg {fill:currentColor;}
 #root .circle-dialog .wall-paper .expert-question button:hover:enabled {color:var(--ui-rail);text-decoration:underline;text-underline-offset:3px;}
 #root .circle-dialog .wall-paper .expert-question[data-open=true] {filter:drop-shadow(0 2px 1px #1d355029);}
@@ -145,12 +149,12 @@
 /* The unfolded answer stays beside the note collection, at reading width. */
 .note-detail {grid-column:1/-1;position:relative;min-width:0;overflow-wrap:anywhere;padding:20px 6%;background:var(--ui-paper);border-top:2px solid var(--ui-action);}
 #root .circle-dialog .wall-paper .note-close {position:absolute;top:10px;right:10px;justify-content:center;width:32px;}
-#root .circle-dialog .note-detail h5 {margin:0 28px 0 0;font:600 17px/1.65 var(--ui-title-font);white-space:pre-wrap;}
+#root .circle-dialog .note-detail h5 {color:var(--question-ink);margin:0 28px 0 0;font:600 17px/1.65 var(--ui-title-font);white-space:pre-wrap;}
 #root .circle-dialog .note-detail h5>span:first-child {display:block;margin-bottom:5px;font:400 13px/20px var(--ui-body-font);color:var(--ui-muted);}
 .note-detail blockquote {margin:16px 0 4px;padding-top:16px;border-top:1px dashed var(--ui-line);}
-#root .circle-dialog .note-detail blockquote strong {display:flex;align-items:center;gap:8px;font:600 16px/24px var(--ui-title-font);color:var(--ui-button);}
-#root .circle-dialog .note-detail blockquote small {font-size:13px;font-weight:400;}
-#root .circle-dialog .note-detail blockquote p {white-space:pre-wrap;margin:8px 0 0;font:400 16px/1.85 var(--ui-body-font);}
+#root .circle-dialog .note-detail blockquote strong {display:flex;align-items:center;gap:2px;font:600 16px/24px var(--ui-title-font);color:var(--ui-button);}
+#root .circle-dialog .note-detail blockquote small {font-size:13px;font-weight:500;color:var(--answer-ink);}
+#root .circle-dialog .note-detail blockquote p {color:var(--answer-ink);white-space:pre-wrap;margin:8px 0 0;font:400 16px/1.85 var(--ui-body-font);}
 #root .circle-dialog .note-detail .note-composer {margin:10px 0 0;}
 @container session (min-width:706px) {
   .wall-paper:has(>article:nth-of-type(2):last-of-type) {grid-template-columns:repeat(2,minmax(0,1fr));}
@@ -193,6 +197,7 @@
   #root .circle-dialog .wall-paper .expert-question {min-height:148px;padding:15px 16px 8px;}
   #root .circle-dialog .wall-toolbar h4 {font-size:17px;margin-right:0;}
   #root .circle-dialog .wall-toolbar button.expert-primary {font-size:13px;padding:5px 10px;min-height:32px;}
-  #root .circle-dialog .expert-session .talk-intro summary {padding:9px 0;font-size:14px;}
+  #root .circle-dialog .expert-session .expert-room p {max-width:75%;gap:4px;font-size:13px;}
+  #root .circle-dialog .expert-room button.session-intro-toggle {margin:0;padding-left:5px;}
   #root .circle-dialog .expert-session .talk-intro p {font-size:14px;}
 }
