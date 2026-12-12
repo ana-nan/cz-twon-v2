@@ -36,10 +36,15 @@ export function GameScene({ zoom, night, outfit, disabled, travel, message, birt
   const worldRuntime = useRef<WorldRuntimeInput>({night,player:movement.position,impulses:[]});
   worldRuntime.current.night = night;
   worldRuntime.current.player = movement.position;
-  const townLife = useNpcLife(disabled, birthdayVisible, movement.position);
   const scale = Math.max(size.width / WORLD.width, size.height / WORLD.height) * zoom;
   const cameraX = Math.max(size.width - WORLD.width * scale, Math.min(0, size.width / 2 - movement.position.x * scale));
   const cameraY = Math.max(size.height - WORLD.height * scale, Math.min(0, size.height / 2 - movement.position.y * scale));
+
+  const view = {
+    left:-cameraX/scale, right:(size.width-cameraX)/scale,
+    top:(60-cameraY)/scale, bottom:(size.height-cameraY)/scale,
+  };
+  const townLife = useNpcLife(disabled || guardianOpen, birthdayVisible, movement.position, view);
 
   useLayoutEffect(() => {
     const element = viewport.current!;
@@ -99,7 +104,7 @@ export function GameScene({ zoom, night, outfit, disabled, travel, message, birt
       }}>
         <WorldEnvironment night={night} runtime={worldRuntime} registeredCutouts layeredScene={originalScene}/>
         <OriginalSceneLayers night={night} scene={originalScene}/>
-        <KnowledgeGuardian nearby={guardianNearby} speaking={guardianOpen} disabled={disabled} onOpen={() => { setWheelOpen(false); setGuardianOpen(open => !open); }}/>
+        <KnowledgeGuardian bubble={townLife.guardianBubble} nearby={guardianNearby} speaking={guardianOpen} disabled={disabled} onOpen={() => { setWheelOpen(false); setGuardianOpen(open => !open); }}/>
         {scenePlaces.filter(place => place.id === 'heart').map(place => <Fragment key={place.id}>
           <button type="button" className="destination-hotspot" aria-label="进入活动岛" style={{ left: place.position.x, top: place.position.y, width: place.width, height: place.height }} onClick={() => onVisit(place)}><span className="destination-halo"/></button>
         </Fragment>)}
@@ -113,7 +118,7 @@ export function GameScene({ zoom, night, outfit, disabled, travel, message, birt
         {birthdayVisible && <div className="birthday-installation" role="img" aria-label="9·12 生日布置：大横幅、气球簇、蛋糕、礼物堆与生日祝福板"><img src={asset('seasonal/birthday-912-rich.png')} alt="" draggable={false}/></div>}
         {birthdayVisible && townLife.celebrating && <div className="birthday-confetti" aria-hidden="true">{Array.from({ length: 18 }, (_, index) => <i key={index} style={{ left: `${(index * 37) % 100}%`, animationDelay: `${index * .13}s`, background: ['#df97ab','#dfc87f','#91c9d1','#baacdb'][index % 4] }}/>)}</div>}
         {movement.target && <span className="walk-target" style={{ left: movement.target.x, top: movement.target.y }} />}
-        {townLife.characters.map(person => <Character key={person.name} {...person} onClick={() => townLife.greet(person.name)} />)}
+        {townLife.characters.map(person => <Character key={person.name} {...person} bubbleOffset={Math.max(view.left + 94 - person.position.x, Math.min(0,view.right - 94 - person.position.x))} onClick={() => townLife.greet(person.name)} />)}
         {wheelOpen && <div className="emote-wheel" style={{ left: anchorX, top: anchorY, zIndex: Math.round(movement.position.y) + 60 }} role="menu" aria-label="表情轮盘">{EMOTES.map((name, index) => { const angle = (-170 + index * 32) * Math.PI / 180; return <button key={name} role="menuitem" aria-label={`表情 ${EMOTE_LABELS[name]}`} style={{ left: Math.cos(angle) * 92, top: Math.sin(angle) * 92, animationDelay: `${index * 45}ms` }} onClick={() => pickEmote(name)}><EmoteGlyph name={name}/></button>; })}</div>}
         {emote && <span key={emote.sequence} className="emote-pop" style={{ left: anchorX, top: anchorY - 82, zIndex: Math.round(movement.position.y) + 61 }}><EmoteGlyph name={emote.glyph}/></span>}
         <Character name="我" player outfit={outfit} position={movement.position} walking={movement.moving} left={movement.left} bubble={message} onClick={() => setWheelOpen(value => !value)} />

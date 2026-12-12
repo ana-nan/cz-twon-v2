@@ -47,10 +47,10 @@ export const saveCustomDragon = (dataUrl: string) => {
   customDragonCache = dataUrl;
   try { localStorage.setItem(customDragonKey, dataUrl); } catch { /* stay in memory only */ }
 };
-export const neighbors: { name: string; outfit: Outfit; position: Point; greeting: string }[] = [
-  { name: '小蓝子', outfit: 'mushroom', position: { x: 662, y: 679 }, greeting: '要来参加今晚的活动岛散步吗？' },
-  { name: '阿柚', outfit: 'explorer', position: { x: 952, y: 754 }, greeting: '刚在创智圈读到一个有趣的小故事～' },
-  { name: '程序龙', outfit: 'campus', position: { x: 1040, y: 680 }, greeting: '公告栏贴了新的创客活动，一起去吧！' },
+export const neighbors: { name: string; outfit: Outfit; position: Point; movement: 'stay' | 'social' | 'roam'; greeting: string }[] = [
+  { name: '小蓝子', movement: 'social', outfit: 'mushroom', position: { x: 662, y: 679 }, greeting: '要来参加今晚的活动岛散步吗？' },
+  { name: '阿柚', movement: 'roam', outfit: 'explorer', position: { x: 952, y: 754 }, greeting: '刚在创智圈读到一个有趣的小故事～' },
+  { name: '程序龙', movement: 'stay', outfit: 'campus', position: { x: 1040, y: 680 }, greeting: '公告栏贴了新的创客活动，一起去吧！' },
 ];
 export type Reply = { textRuns?: TextRun[]; sticker?: StickerId; createdAt?: number; fromMe?: boolean; avatar?: Outfit; customAvatar?: string; anonymousIdentity?: AnonymousIdentity; id: string; text: string; author: string };
 export type NoticeType = 'signal' | 'poster';

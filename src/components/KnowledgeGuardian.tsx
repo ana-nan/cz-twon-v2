@@ -3,13 +3,14 @@ import { asset } from '../data/town';
 import { guardianPlacement } from '../world/guardian';
 import './knowledge-guardian.css';
 
-type Props = { nearby: boolean; speaking: boolean; disabled: boolean; onOpen: () => void };
+type Props = { bubble?: string; nearby: boolean; speaking: boolean; disabled: boolean; onOpen: () => void };
 
-export const KnowledgeGuardian = memo(function KnowledgeGuardian({ nearby, speaking, disabled, onOpen }: Props) {
+export const KnowledgeGuardian = memo(function KnowledgeGuardian({ bubble, nearby, speaking, disabled, onOpen }: Props) {
   const { anchor, size, image, eyes, tail, core } = guardianPlacement;
   return <button type="button" className={`knowledge-guardian ${nearby ? 'is-nearby' : ''}`}
     style={{ left: anchor.x, top: anchor.y, width: size, height: size, zIndex: anchor.y }}
     aria-label="和创智小龙说句话" aria-expanded={speaking} aria-controls={speaking ? 'guardian-speech' : undefined} disabled={disabled} onClick={onOpen}>
+    {bubble && !speaking && !disabled && <span className="speech-bubble">{bubble}</span>}
     <span className="guardian-art" aria-hidden="true">
       <img src={asset(image)} alt="" draggable={false}/>
       <svg className="guardian-face" viewBox="0 0 1000 1000" focusable="false">
