@@ -1,3 +1,4 @@
+import { PlazaLog } from './PlazaLog';
 import { useEffect, useRef, useState } from 'react';
 import type { popularDiscussions } from '../data/discussions';
 import { asset, type Post } from '../data/town';
@@ -26,7 +27,6 @@ type Props = {
 const endTime = new Intl.DateTimeFormat('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Shanghai'});
 
 export function CommunitySidebar({ talks, activities, open, onClose, query, onQuery, isExpert, isActivity, isPond, hot, onPost, onExpert, onTopic, onActivity }: Props) {
-  const [kind,setKind]=useState('全部');
   const [index,setIndex]=useState(0);
   const [expanded,setExpanded]=useState(false);
   const sessions = talks.map(t => ({
@@ -44,10 +44,9 @@ export function CommunitySidebar({ talks, activities, open, onClose, query, onQu
     visit:()=>onActivity(p),
   }));
   const all=[...sessions,...events];
-  const current=kind==='全部'?all:all.filter(item=>item.type===kind);
-  const count = current.length;
+  const count = all.length;
   const page = Math.max(0, Math.min(index, count - 1));
-  const slide = current[page];
+  const slide = all[page];
   const touch = useRef<{x:number; y:number} | null>(null);
   function turn(step:number) {
     if (count > 1) setIndex((page + step + count) % count);
@@ -84,16 +83,13 @@ export function CommunitySidebar({ talks, activities, open, onClose, query, onQu
           <header><h4><i/>正在进行 <small>{all.length}</small></h4>
             {(count>1 || expanded) && <button onClick={()=>setExpanded(!expanded)} aria-expanded={expanded}>{expanded?'收起':'查看全部'}<Icon name="chevron" size={14}/></button>}
           </header>
-          <div className="discover-tabs" role="group" aria-label="活动类型">
-            {['全部','大咖面对面','活动岛'].map(label=><button key={label} aria-label={"筛选活动 · "+label} aria-pressed={kind===label} onClick={()=>{setKind(label);setIndex(0);setExpanded(false);}}>{label}</button>)}
-          </div>
           {expanded || !slide ?
             <div className="discover-rows" aria-live="polite">
-              {current.map(item=><button key={item.type+item.id} title={item.title} onClick={()=>visit(item.visit)}>
+              {all.map(item=><button key={item.type+item.id} title={item.title} onClick={()=>visit(item.visit)}>
                 <span className="discover-icon"><Icon name={item.type==='活动岛'?'heart':'mic'} size={17}/></span>
                 <span><strong>{item.title}</strong><small>{[item.status,item.meta,item.timing].filter(Boolean).join(' · ')}</small></span>
               </button>)}
-              {!count && <p>{kind==='大咖面对面'?'暂无进行中的问答':'暂无进行中的活动'}</p>}
+              {!count && <p>暂无进行中的活动</p>}
             </div>
           : <div className="live-carousel"
               onKeyDown={e=>{
@@ -146,6 +142,7 @@ export function CommunitySidebar({ talks, activities, open, onClose, query, onQu
             </div>
           </div>
         </section>
+        <PlazaLog/>
       </div>
     </aside>
   </>;

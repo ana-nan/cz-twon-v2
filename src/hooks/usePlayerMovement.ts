@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Point } from '../data/town';
 
-import { nearestWalkable, isWalkable, walkingRoute } from './walkableWorld';
-export const constrainToPlaza = nearestWalkable;
+import { classicNavigation } from './walkableWorld';
+export const constrainToPlaza = classicNavigation.nearestWalkable;
 
-export function usePlayerMovement(disabled: boolean, interact: () => void, wave: () => void) {
+export function usePlayerMovement(disabled: boolean, interact: () => void, wave: () => void, navigation = classicNavigation) {
+  const { walkingRoute, isWalkable } = navigation;
   const [motion, setMotion] = useState({ position: { x: 800, y: 716 }, moving: false, left: false });
   const [target, setTarget] = useState<Point | null>(null);
   const current = useRef(motion.position);
@@ -12,6 +13,18 @@ export function usePlayerMovement(disabled: boolean, interact: () => void, wave:
   const keys = useRef(new Set<string>());
   const callbacks = useRef({ disabled, interact, wave });
   callbacks.current = { disabled, interact, wave };
+
+  useEffect(() => {
+    const position = navigation.nearestWalkable(current.current);
+    if (position !== current.current) {
+      current.current = position;
+      setMotion(previous => ({ ...previous, position, moving:false }));
+    }
+    if (route.current.length) {
+      route.current = navigation.walkingRoute(position, route.current[route.current.length - 1]);
+      setTarget(route.current.at(-1) ?? null);
+    }
+  }, [navigation]);
 
   const walkTo = useCallback((point: Point) => {
     route.current = walkingRoute(current.current,point);

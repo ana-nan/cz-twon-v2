@@ -3,7 +3,7 @@ import { neighbors, type Point } from '../data/town';
 import { SCENE_CHARACTER_HEIGHT } from '../data/characterScale';
 import { plazaThoughts } from '../data/plazaThoughts';
 import { guardianPlacement } from '../world/guardian';
-import { constrainToPlaza } from './usePlayerMovement';
+import { birthdayNavigation, classicNavigation } from './walkableWorld';
 
 type Gesture = 'idle' | 'wave' | 'celebrate' | 'look';
 type Walker = typeof neighbors[number] & { walking: boolean; left: boolean; bubble?: string; gesture: Gesture };
@@ -38,13 +38,6 @@ function routeTo(position: Point, goal: number): Point[] {
   const path: number[] = [goal];
   while (path[0] !== start && previous[path[0]] >= 0) path.unshift(previous[path[0]]);
   return path.map(index => ({ ...points[index] }));
-}
-function avoidParty(point: Point, active: boolean): Point {
-  const next = constrainToPlaza(point);
-  if (!active) return next;
-  const dx = (next.x - 800) / 212; const dy = (next.y - 651) / 57; const radius = Math.hypot(dx,dy);
-  if (radius >= 1) return next;
-  return constrainToPlaza({ x: 800 + (radius ? dx/radius : 0)*212, y: 651 + (radius ? dy/radius : 1)*57 });
 }
 const makeAgents = (): Agent[] => neighbors.map((person,index) => ({ person: { ...person, position: { ...person.position }, walking: false, left: false, gesture: 'idle' }, route: [], nextMove: .4 + index*1.1, speed: 45 + index*7, bubbleUntil: 0, linger: 3 }));
 
@@ -170,7 +163,7 @@ export function useNpcLife(paused: boolean, birthdayVisible: boolean, player: Po
               let next = { x: agent.person.position.x+dx*amount, y: agent.person.position.y+dy*amount };
               const others = [...agents.current.filter(other => other !== agent).map(other => other.person.position),options.current.player];
               others.forEach(other => { const gap = distance(next,other); if (gap > 0 && gap < 42) { const push = (42-gap)*dt*2; next = { x: next.x+(next.x-other.x)/gap*push, y: next.y+(next.y-other.y)/gap*push }; } });
-              next = avoidParty(next,options.current.birthdayVisible);
+              next = (options.current.birthdayVisible ? birthdayNavigation : classicNavigation).nearestWalkable(next);
               moving = distance(next,agent.person.position) > .02;
               if (Math.abs(dx) > .1) agent.person.left = dx < 0;
               agent.person.position = next;

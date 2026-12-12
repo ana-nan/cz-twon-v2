@@ -173,7 +173,7 @@
   padding:0 0 20px;
   overflow:auto;
   overscroll-behavior:contain;
-  scrollbar-width:thin;
+  scrollbar-width:none;
   scrollbar-color:var(--ui-rim) transparent;
   color:var(--ui-ink);
   background:var(--ui-paper);

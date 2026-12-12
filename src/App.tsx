@@ -19,7 +19,7 @@ import { usePosts } from './hooks/usePosts';
 import { usePostLink } from './hooks/usePostLink';
 import { useUnread } from './hooks/useUnread';
 import { useWishes } from './hooks/useWishes';
-import { usePlazaBroadcast } from './hooks/usePlazaBroadcast';
+import { PlazaHistory, usePlazaBroadcast } from './hooks/usePlazaBroadcast';
 import { ActivityIsland } from './components/ActivityIsland';
 import { DailyBriefing, type CirclePosition } from './components/DailyBriefing';
 import { DragonPainter } from './components/DragonPainter';
@@ -168,14 +168,14 @@ export default function App() {
     else setDialog(null);
   };
 
-  return <div className={`town-app immersive-app style-classic ${night ? 'is-night' : 'is-day'}`} data-surface={surface}>
+  return <PlazaHistory.Provider value={broadcast.messages}><div className={`town-app immersive-app style-classic ${night ? 'is-night' : 'is-day'}`} data-surface={surface}>
     <header className="app-header" inert={surface === 'community'} style={circleTheme as CSSProperties}>
       <a className="brand" href="#" onClick={event => { event.preventDefault(); closeDialog(); }}><img className="brand-logo" src={asset('ui/chuangzhi-town-logo.png')} alt="创智小镇"/></a>
       <div className="header-tools"><button className="scene-settings-button honor-entry" aria-label="荣誉墙" title="荣誉墙" onClick={()=>setDialog({type:'honors'})}><Icon name="medal" size={22}/></button><button className="scene-settings-button" aria-label="场景设置" title="场景设置" onClick={() => setDialog({ type: 'settings' })}><Icon name="settings" size={22}/></button><button className="header-map-button" aria-label="小镇地图" onClick={() => setDialog({ type: 'map' })}><Icon name="map" size={22}/><span>小镇地图</span></button><button className="icon-button help-button" aria-label="操作说明" onClick={() => setDialog({ type: 'help' })}><Icon name="help" size={20}/></button></div>
     </header>
 
     <main className="game-world" inert={surface === 'community'} aria-hidden={surface === 'community'}>
-      <GameScene zoom={zoom} night={night} outfit={outfit} disabled={surface === 'community' || !!dialog} travel={travel} selected={selected} message={message} birthdayVisible={birthdayVisible} onVisit={visit} onInteract={visit} onBroadcast={event => broadcast.publish({...event, author:event.author === '我' ? publicIdentity.identity.name : event.author})}/>
+      <GameScene zoom={zoom} night={night} outfit={outfit} disabled={surface === 'community' || !!dialog} travel={travel} selected={selected} message={message} birthdayVisible={birthdayVisible} onVisit={visit} onInteract={visit} onBroadcast={event => broadcast.publish({...event, author:event.author === '我' ? publicIdentity.identity.name : event.author}, event.author !== '我')}/>
     </main>
     <PlayerDock outfit={outfit} onWardrobe={() => setDialog({ type: 'wardrobe' })} onMessage={speak}/>
     {surface === 'town' && !dialog && <TownCommunityCorner onEnter={() => openCommunity('home')}/>}
@@ -208,5 +208,5 @@ export default function App() {
     {(storageError || saved.storageError || localPond.storageError) && <div className="post-storage-warning" role="alert">浏览器存储空间不足，新内容仅在本次打开期间保留。请减少上传图片大小。</div>}
     <HonorCelebration honor={honors.celebration} onDismiss={honors.dismissCelebration} surface={surface + ':' + (dialog?.type ?? 'page')}/>
     <div className={`toast ${toast ? 'show' : ''}`} role="status">{toast && <><Icon name="sparkle" size={17}/>{toast}</>}</div>
-  </div>;
+  </div></PlazaHistory.Provider>;
 }

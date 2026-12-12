@@ -67,5 +67,12 @@ function walkingRoute(start:Point, requested:Point):Point[] {
  return {isWalkable,nearestWalkable,walkingRoute};
 }
 // The basin sits along the front edge of the activity island.
-export const classicNavigation=createNavigation(ellipses,corridors,[guardianPlacement.footprint,{x:446,y:330,rx:80,ry:20}]);
+const permanentObstacles = [guardianPlacement.footprint,{x:446,y:330,rx:80,ry:20}];
+export const classicNavigation=createNavigation(ellipses,corridors,permanentObstacles);
+export const birthdayNavigation=createNavigation(ellipses,corridors,[
+ ...permanentObstacles,
+ {x:800,y:566,rx:176,ry:32},
+ {x:492,y:570,rx:18,ry:12},
+ {x:1108,y:570,rx:18,ry:12},
+]);
 export const {isWalkable,nearestWalkable,walkingRoute}=classicNavigation;

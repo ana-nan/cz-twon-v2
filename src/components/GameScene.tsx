@@ -14,7 +14,9 @@ import './scene-residents.css';
 import { WishingPoolScene } from './WishingPoolScene';
 import { useNpcLife } from '../hooks/useNpcLife';
 import type { PlazaBroadcastInput } from '../hooks/usePlazaBroadcast';
+import { birthdayNavigation, classicNavigation } from '../hooks/walkableWorld';
 import { usePlayerMovement } from '../hooks/usePlayerMovement';
+import { BirthdayScene } from './BirthdayScene';
 import { Character } from './Character';
 import { EmoteGlyph, type EmoteName } from './EmoteGlyph';
 
@@ -32,7 +34,7 @@ export function GameScene({ zoom, night, outfit, disabled, travel, message, birt
   const [emote, setEmote] = useState<{ glyph: EmoteName; sequence: number } | null>(null);
   const emoteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastNpcBubbles = useRef(new Map<string, string>());
-  const movement = usePlayerMovement(disabled || guardianOpen, () => { if (nearest) onInteract(nearest); }, () => setWheelOpen(value => !value));
+  const movement = usePlayerMovement(disabled || guardianOpen, () => { if (nearest) onInteract(nearest); }, () => setWheelOpen(value => !value), birthdayVisible ? birthdayNavigation : classicNavigation);
   const worldRuntime = useRef<WorldRuntimeInput>({night,player:movement.position,impulses:[]});
   worldRuntime.current.night = night;
   worldRuntime.current.player = movement.position;
@@ -59,14 +61,14 @@ export function GameScene({ zoom, night, outfit, disabled, travel, message, birt
   useEffect(() => () => { if (emoteTimer.current) clearTimeout(emoteTimer.current); }, []);
   useEffect(() => {
     // NPC positions update every frame; only a new speech bubble is an event.
-    for (const person of townLife.characters) {
+    for (const person of [...townLife.characters, {name:'创智小龙',bubble:townLife.guardianBubble}]) {
       const bubble = person.bubble?.trim() ?? '';
       if (bubble && bubble !== lastNpcBubbles.current.get(person.name)) {
         onBroadcast?.({ author: person.name, kind: 'message', text: bubble });
       }
       lastNpcBubbles.current.set(person.name, bubble);
     }
-  }, [townLife.characters, onBroadcast]);
+  }, [townLife.characters, townLife.guardianBubble, onBroadcast]);
   useEffect(() => {
     const distance = (place: Place) => {
       const point = place.approach;
@@ -115,8 +117,8 @@ export function GameScene({ zoom, night, outfit, disabled, travel, message, birt
           {[{id:'player',x:146,y:657,label:'晴天小龙',anonymous:false},{id:'mushroom',x:250,y:647,label:'蘑菇小龙',anonymous:false},{id:'player',x:345,y:673,label:'匿名龙',anonymous:true}].map(person=><button key={person.label} className={'circle-resident '+(person.anonymous?'anonymous-resident':'')} style={{left:person.x,top:person.y,zIndex:person.y,width:SCENE_CHARACTER_HEIGHT * SCENE_CHARACTER_WIDTH_RATIO,height:SCENE_CHARACTER_HEIGHT}} aria-label={person.label+'：加入创智圈讨论'} onClick={()=>onVisit(getPlace(person.anonymous?'voice':'notice'))}><span className="resident-body"><img src={asset('characters/'+person.id+'.png')} alt="" draggable={false}/></span></button>)}
         </div>
         <WishingPoolScene onVisit={onVisit}/>
-        {birthdayVisible && <div className="birthday-installation" role="img" aria-label="9·12 生日布置：大横幅、气球簇、蛋糕、礼物堆与生日祝福板"><img src={asset('seasonal/birthday-912-rich.png')} alt="" draggable={false}/></div>}
-        {birthdayVisible && townLife.celebrating && <div className="birthday-confetti" aria-hidden="true">{Array.from({ length: 18 }, (_, index) => <i key={index} style={{ left: `${(index * 37) % 100}%`, animationDelay: `${index * .13}s`, background: ['#df97ab','#dfc87f','#91c9d1','#baacdb'][index % 4] }}/>)}</div>}
+        {birthdayVisible && <BirthdayScene celebrating={townLife.celebrating}/>}
+
         {movement.target && <span className="walk-target" style={{ left: movement.target.x, top: movement.target.y }} />}
         {townLife.characters.map(person => <Character key={person.name} {...person} bubbleOffset={Math.max(view.left + 94 - person.position.x, Math.min(0,view.right - 94 - person.position.x))} onClick={() => townLife.greet(person.name)} />)}
         {wheelOpen && <div className="emote-wheel" style={{ left: anchorX, top: anchorY, zIndex: Math.round(movement.position.y) + 60 }} role="menu" aria-label="表情轮盘">{EMOTES.map((name, index) => { const angle = (-170 + index * 32) * Math.PI / 180; return <button key={name} role="menuitem" aria-label={`表情 ${EMOTE_LABELS[name]}`} style={{ left: Math.cos(angle) * 92, top: Math.sin(angle) * 92, animationDelay: `${index * 45}ms` }} onClick={() => pickEmote(name)}><EmoteGlyph name={name}/></button>; })}</div>}

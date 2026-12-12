@@ -1,3 +1,4 @@
+import { PlazaLog } from './PlazaLog';
 import { useState, type CSSProperties } from 'react';
 import { circleTheme } from '../data/circleTheme';
 import { outfits, type Outfit } from '../data/town';
@@ -16,6 +17,7 @@ export function PlayerDock({ outfit, onWardrobe, onMessage }: Props) {
         <span className="portrait-switch-label" aria-hidden="true">换装</span>
       </button>
     </div>
+    <PlazaLog town/>
     <form className="chat-input" onSubmit={event => { event.preventDefault(); if (message.trim()) { onMessage(message.trim()); setMessage(''); } }}><Icon name="chat" size={18}/><input value={message} maxLength={60} onChange={event => setMessage(event.target.value)} placeholder="和广场上的小伙伴说句话…" aria-label="广场聊天"/><button disabled={!message.trim()} aria-label="发送广场消息"><Icon name="send" size={19}/></button></form>
   </div>;
 }

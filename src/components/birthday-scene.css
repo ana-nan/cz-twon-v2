@@ -1,0 +1,19 @@
+.birthday-installation {
+  position:absolute;left:800px;top:590px;z-index:580;transform:translate(-50%,-100%);
+  width:720px;height:240px;pointer-events:none;
+}
+.birthday-installation svg {position:absolute;inset:0;filter:drop-shadow(1px 3px 2px #55312142);}
+.birthday-installation img {position:absolute;left:204px;bottom:10px;width:312px;height:208px;}
+.birthday-lamp {fill:#fff3ab;stroke:#db8e30;stroke-width:1.5;}
+.is-night .birthday-lamp {fill:#fff9c9;stroke:#ffc362;filter:drop-shadow(0 0 4px #ffac3d) drop-shadow(0 0 8px #ff9625);}
+.birthday-candlelight {
+  position:absolute;inset:22% 41% 43%;background:radial-gradient(ellipse,#ffde8299,transparent 68%);
+  mix-blend-mode:screen;opacity:.35;
+}
+.is-night .birthday-candlelight {opacity:.95;}
+@media (prefers-reduced-motion:no-preference) {
+  .is-night .birthday-lamp {animation:birthday-glimmer 2.8s ease-in-out infinite alternate;}
+  .is-night g:nth-child(4n)>.birthday-lamp {animation-delay:-2s;}
+  .is-night .birthday-candlelight {animation:birthday-glimmer .78s ease-in-out infinite alternate;}
+  @keyframes birthday-glimmer {from {opacity:.72} to {opacity:1}}
+}
