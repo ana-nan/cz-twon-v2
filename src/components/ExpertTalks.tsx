@@ -22,24 +22,27 @@ function TalkIntro({talk,now,open}:{talk:ExpertTalk;now:number;open?:()=>void}) 
   const [reading,setReading] = useState(false);
   useLayoutEffect(()=>{
     if (!root.current || !onShelf || reading) return;
-    const fields = Array.from(root.current.querySelectorAll<HTMLElement>('.talk-copy,.talk-guest'));
-    const measure = ()=>setLong(talk.title.length>32 || fields.some(el=>el.scrollHeight>el.clientHeight+1 || el.scrollWidth>el.clientWidth+1));
+    const fields = Array.from(root.current.querySelectorAll<HTMLElement>('.talk-copy,.talk-guest,.talk-subject'));
+    const measure = ()=>setLong(fields.some(el=>el.scrollHeight>el.clientHeight+1 || el.scrollWidth>el.clientWidth+1));
     measure();
     const observer = new ResizeObserver(measure);
     fields.forEach(field=>observer.observe(field));
     return ()=>observer.disconnect();
   },[reading,onShelf,talk.guestBio,talk.summary,talk.title,talk.guest,talk.affiliation]);
   const sections = <div className="talk-chapters">
-    <div className="talk-chapter">
+    <div className="talk-chapter talk-speaker">
       <div className="talk-chapter-heading">
-        <h4><Icon name="people" size={17}/>嘉宾介绍</h4>
-        <p className="talk-guest"><strong>{talk.guest}</strong> · {talk.affiliation}</p>
+        <h4><Icon name="people" size={16}/>本期嘉宾</h4>
+        <p className="talk-guest"><strong>{talk.guest}</strong>{talk.affiliation}</p>
       </div>
       {(talk.guestBio || onShelf) && <p className="talk-copy">{talk.guestBio || '暂无嘉宾介绍'}</p>}
     </div>
     <div className="talk-chapter">
-      <div className="talk-chapter-heading"><h4><Icon name="book" size={17}/>内容介绍</h4></div>
-      <p className="talk-copy">{talk.summary || talk.title}</p>
+      <div className="talk-chapter-heading">
+        <h4><Icon name="book" size={16}/>本场话题</h4>
+        <p className="talk-subject">{talk.title}</p>
+      </div>
+      <p className="talk-copy">{talk.summary || '暂无活动简介'}</p>
     </div>
   </div>;
   return <section className="talk-intro" ref={root} aria-label="场次介绍" data-reading={open ? reading : undefined}>
@@ -58,7 +61,6 @@ function TalkIntro({talk,now,open}:{talk:ExpertTalk;now:number;open?:()=>void}) 
         <button type="button" className="talk-open" onClick={open}>{talkAction(phase)}<Icon name="arrow" size={16}/></button>
       </header>
       <div className="talk-reading" tabIndex={reading ? 0 : undefined}>
-        <h3>{talk.title}</h3>
         {sections}
       </div>
     </> : sections}

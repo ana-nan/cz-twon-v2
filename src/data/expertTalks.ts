@@ -33,13 +33,21 @@ export function seedTalks(now:number, saved?:ExpertTalk[]):ExpertTalk[] {
   const archive = earlierEditions(anchor.start);
   const schedule = scheduledEditions(start);
   const builtins = new Map([...originals,...archive,...schedule].map(t => [t.id, t]));
+  const demoOnly = talks.every(t=>builtins.has(t.id));
   const restored = talks.map(t => {
     const demo = builtins.get(t.id);
-    return demo ? {guestBio:demo.guestBio, summary:demo.summary, ...t} : t;
+    if (!demo) return t;
+    const restoredTalk = {guestBio:demo.guestBio, summary:demo.summary, ...t};
+    // Refresh only the two demo slots. Never renew a previous guest credential.
+    if (demoOnly && schedule.some(slot=>slot.id===t.id) &&
+        phaseOf(t,now)!==phaseOf(demo,now)) {
+      return {...restoredTalk,start:demo.start,end:demo.end,invitation:undefined};
+    }
+    return restoredTalk;
   });
   const missing = (t:ExpertTalk) => !talks.some(old => old.id===t.id);
   // Add current examples only to a demo board, never to a host's programme.
-  const examples = talks.every(t=>builtins.has(t.id)) ? schedule.filter(missing) : [];
+  const examples = demoOnly ? schedule.filter(missing) : [];
   return [...examples, ...restored, ...archive.filter(missing)];
 }
 

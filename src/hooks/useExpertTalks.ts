@@ -45,7 +45,9 @@ export function useExpertTalks() {
     } catch(e) {
       if(current!==version.current) return;
       if(e instanceof Error && 'static' in e) {
-        setStaticView(true);setBoard(old=>old??{host:false,guestTalk:null,now:Date.now(),talks:seedTalks(Date.now())});
+        const now=Date.now();
+        setStaticView(true);
+        setBoard(old=>({host:false,guestTalk:null,now,talks:seedTalks(now,old?.talks)}));
       } else if(e instanceof Error && 'status' in e && e.status===401) {
         remember('');setBoard(null);setError(e.message); void refresh();
       } else setError('暂时无法连接问答专区，正在重试。');

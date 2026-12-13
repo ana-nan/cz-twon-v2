@@ -34,13 +34,13 @@ export function CommunitySidebar({ talks, activities, open, onClose, query, onQu
     status:'问答中', timing:endTime.format(t.end)+' 结束',
     meta:[t.guest,t.affiliation].filter(Boolean).join(' · '),
     bio:t.guestBio, summary:t.summary,
-    byline:t.guestBio?.startsWith(t.guest) ? t.guestBio : [t.guest,t.affiliation,t.guestBio].filter(Boolean).join(' · '),
+    guest:t.guest, role:t.affiliation,
     visit:()=>onExpert(t.id),
   }));
   const events = activities.map(p => ({
     id:p.id, art:'landmarks/heart-gazebo.png', title:p.title, type:'活动岛',
     status:'可报名', timing:p.meeting?.when,
-    meta:p.author+' 发起', byline:p.author+' 发起', bio:undefined, summary:p.body || p.meeting?.where,
+    meta:p.author+' 发起', bio:undefined, summary:p.body || p.meeting?.where,
     visit:()=>onActivity(p),
   }));
   const all=[...sessions,...events];
@@ -118,8 +118,11 @@ export function CommunitySidebar({ talks, activities, open, onClose, query, onQu
                 <img src={asset(slide.art)} alt="" draggable={false}/>
                 <span key={slide.type+slide.id}>
                   <small><Icon name={slide.type==='活动岛'?'heart':'mic'} size={15}/>{slide.type} · {slide.status}{slide.timing && <time>{slide.timing}</time>}</small>
+                  {'guest' in slide && <small className="live-speaker">
+                    <span>嘉宾</span><b>{slide.guest}</b><span>{slide.role}</span>
+                  </small>}
                   <strong>{slide.title}</strong>
-                  <small className="live-person">{slide.byline}</small>
+                  {!('guest' in slide) && <small className="live-person">{slide.meta}</small>}
                   {slide.summary && <span className="live-summary">{slide.summary}</span>}
                 </span>
               </button>

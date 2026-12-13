@@ -47,6 +47,15 @@
   width:66%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
   overflow:hidden;overflow-wrap:anywhere;font:400 12px/17px var(--ui-body-font);color:#40536d;
 }
+#root .circle-dialog .live-banner .live-speaker {
+  gap:7px;padding-block:2px 5px;margin-bottom:3px;border-bottom:1px solid #40577630;
+}
+.live-speaker span:first-child {
+  flex:none;padding:0 5px;border-radius:3px;background:#405776;color:white;font-size:11px;
+}
+.live-speaker b {max-width:45%;font-size:14px;color:#213754;}
+.live-speaker b,.live-speaker span:last-child {overflow:hidden;text-overflow:ellipsis;}
+.live-banner:has(.live-speaker) img {height:39%;}
 .live-carousel footer {font-variant-numeric:tabular-nums;}
 @media (prefers-reduced-motion:no-preference) {
   .live-banner>span {animation:live-reveal .18s ease-out;}

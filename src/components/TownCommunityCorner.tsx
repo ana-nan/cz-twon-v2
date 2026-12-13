@@ -44,7 +44,7 @@ export function TownCommunityCorner({ onEnter }: Props) {
   };
 
   return <button type="button" className={`town-community-corner${dragging ? ' is-dragging' : ''}`}
-    aria-label="掀开社区"
+    aria-label="校园新鲜事"
     style={{ '--peel-progress': progress, touchAction: 'none' } as CSSProperties}
     onPointerDown={event => {
       if (event.button !== 0 || !event.isPrimary || entered.current) return;

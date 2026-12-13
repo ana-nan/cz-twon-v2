@@ -408,13 +408,24 @@
   font-variant-numeric:tabular-nums;
 }
 .talk-intro time svg {flex:none;width:16px;height:16px;}
-#root .circle-dialog .talk-intro h3 {
-  margin:20px 0 0;
-  font:700 clamp(21px,3.1cqw,29px)/1.45 "Songti SC","STSong","Noto Serif CJK SC",serif;
-  color:var(--edition);
-  letter-spacing:.01em;
+.talk-chapters {display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:16px 0;}
+.talk-chapter {min-width:0;padding-inline:12px;}
+.talk-speaker {
+  padding-block:8px;
+  background:#eaf0f6;
+  border-radius:6px;
 }
-.talk-chapters {display:grid;gap:22px;padding:18px 0;}
+#root .circle-dialog .talk-speaker .talk-copy {color:#40546c;}
+#root .circle-dialog .talk-intro .talk-subject {
+  min-width:0;
+  font:650 16px/24px var(--ui-title-font);
+  color:var(--ui-ink);
+}
+.talk-chapter-heading h4::after {content:"";height:13px;border-right:1px solid var(--hairline);}
+@container (max-width:420px) {
+  .talk-chapter {padding-inline:8px;}
+  #root .circle-dialog .talk-intro .talk-subject {font-size:14px;}
+}
 .talk-chapter-heading {flex-wrap:wrap;margin:0 0 6px;gap:4px 12px;}
 #root .circle-dialog .talk-chapter h4 {
   display:flex;
@@ -432,12 +443,12 @@
   white-space:pre-wrap;
 }
 #root .circle-dialog .talk-intro .talk-guest {min-width:0;color:var(--ui-muted);font:400 14px/22px var(--ui-body-font);}
-#root .circle-dialog .talk-guest strong {color:var(--ui-ink);font-weight:600;}
-.talk-intro[data-reading=false] h3 {display:none;}
+#root .circle-dialog .talk-guest strong {color:var(--ui-ink);font-size:17px;font-weight:700;margin-right:9px;}
+
 .talk-intro[data-reading=false] .talk-chapters {gap:10px;padding:10px 0 0;}
 .talk-intro[data-reading=false] .talk-chapter-heading {flex-wrap:nowrap;}
 .talk-intro[data-reading=false] .talk-chapter h4 {flex:none;}
-#root .circle-dialog .talk-intro[data-reading=false] .talk-guest {white-space:nowrap;text-overflow:ellipsis;overflow:hidden;}
+#root .circle-dialog .talk-intro[data-reading=false] :is(.talk-guest,.talk-subject) {white-space:nowrap;text-overflow:ellipsis;overflow:hidden;}
 #root .circle-dialog .talk-intro[data-reading=false] .talk-copy {
   display:-webkit-box;
   -webkit-box-orient:vertical;

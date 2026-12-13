@@ -20,8 +20,6 @@ export function expertTalks(loadTalks, archive, directory = resolve('.town-data'
     renameSync(tmp,file);
   }
   function install(server) {
-    // Unsaved examples keep the same time slot between polls, even across an hour boundary.
-    const demoStart = Date.now();
     server.middlewares.use(async (req,res,next) => {
       if (!req.url?.split('?')[0].endsWith('/api/expert-talks')) return next();
       const send = (status,data) => { res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}); res.end(JSON.stringify(data)); };
@@ -43,8 +41,9 @@ export function expertTalks(loadTalks, archive, directory = resolve('.town-data'
         if (!existsSync(keyFile)) writeFileSync(keyFile,newCode()+'\n',{mode:0o600,flag:'wx'});
         const now=Date.now();
         const saved=existsSync(file) ? JSON.parse(readFileSync(file,'utf8')) : undefined;
-        const talks=loadTalks(demoStart,saved);
-        if (!saved) write(talks);
+        const talks=loadTalks(now,saved);
+        // Persist added and rescheduled slots once, keeping times stable between polls.
+        if (!saved || talks.length!==saved.length || talks.some((t,i)=>t.start!==saved[i].start || t.end!==saved[i].end)) write(talks);
         const token=req.headers.authorization?.replace(/^Bearer /,'') || '';
         const host=token!=='' && digest(token)===digest(readFileSync(keyFile,'utf8').trim());
         const guest=token && talks.find(t=>now<t.end && t.invitation===digest(token));

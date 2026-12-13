@@ -1,7 +1,6 @@
 import type { ExpertTalk } from './expertTalks';
 
-// Set these dates once when a demo board is opened. All sessions use the
-// same time-based status and question rules as a host-created event.
+// A demo board keeps one live example and one upcoming example.
 export function scheduledEditions(start:number): ExpertTalk[] {
   const hour = 3600000;
   return [

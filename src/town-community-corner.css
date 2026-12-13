@@ -41,11 +41,11 @@
   transform-origin:left bottom;filter:drop-shadow(0 1px 2px #79390eaa);
 }
 #root .community-corner-copy {
-  position:absolute;left:6.5%;bottom:6%;width:41%;display:flex;gap:7%;align-items:flex-end;
+  position:absolute;left:4%;bottom:4%;width:62%;display:flex;gap:3%;align-items:flex-end;
   transform:rotate(-4deg);transform-origin:left bottom;
 }
-#root .community-corner-copy img {width:71%;height:auto;transform:translateY(5%);}
-#root .community-corner-hint {width:22%;height:auto;}
+#root .community-corner-copy img {width:84%;height:auto;transform:translateY(5%);}
+#root .community-corner-hint {width:13%;height:auto;}
 #root .town-community-corner.is-dragging {cursor:grabbing;}
 #root .town-community-corner.is-dragging :is(.community-corner-surface,.community-corner-dragon,.community-corner-hint,.community-corner-rays) {
   animation-play-state:paused;transition:none;
@@ -85,7 +85,7 @@
 @media(max-width:700px) {
   #root .town-community-corner {--corner-size:144px;height:146px;}
   #root .community-corner-dragon {left:4%;top:4%;width:70%;rotate:21deg;}
-  #root .community-corner-copy {left:7%;width:47%;bottom:7%;}
+  #root .community-corner-copy {left:3%;width:72%;bottom:3%;}
   #root .immersive-app .player-dock {width:min(320px,calc(100% - 170px));}
 }
 @media(max-width:490px) {
