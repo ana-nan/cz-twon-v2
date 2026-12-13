@@ -54,3 +54,21 @@
 #root .circle-dialog .role-row button[aria-pressed=true]::after {content:'✓';margin-left:auto;font-size:17px;}
 #root .circle-dialog .role-list input {flex:1;min-width:0;padding:8px;font-size:14px;}
 #root .circle-dialog .role-list form button {background:var(--ui-button);color:white;}
+
+#root .circle-dialog .role-list .admin-shortcuts {display:flex;gap:6px;margin:6px 0;}
+#root .circle-dialog .admin-shortcuts button {flex:1;background:var(--ui-selected);}
+#root .circle-dialog .role-list .mute-list {padding:8px;font-size:13px;color:var(--ui-action);}
+.mute-list summary {cursor:pointer;}
+.mute-list .role-row {justify-content:space-between;margin-top:8px;}
+#root .circle-dialog .mute-list small {display:block;}
+#root .circle-dialog .role-list .role-row small {display:block;}
+#root .circle-dialog .rename-rule {font:400 12px/1.6 var(--ui-body-font);color:var(--ui-muted);margin:8px 0;}
+#root .circle-dialog .manage-content {padding:2px 6px;border:0;border-radius:4px;background:var(--ui-selected);color:var(--ui-action);font:500 12px/18px var(--ui-body-font);white-space:nowrap;cursor:pointer;}
+#root .circle-dialog .manage-content:hover {background:var(--ui-button);color:white;}
+#root .circle-dialog .moderation-panel {display:grid;gap:12px;padding:16px 4px;font:400 15px/1.6 var(--ui-body-font);color:var(--ui-ink);}
+#root .circle-dialog .moderation-panel p {margin:0;overflow-wrap:anywhere;max-height:8em;overflow:auto;}
+.moderation-panel>div {display:flex;gap:12px;align-items:center;justify-content:space-between;}
+#root .circle-dialog .moderation-panel :is(select,button) {padding:8px 12px;border:1px solid var(--ui-line);background:var(--ui-selected);color:var(--ui-action);border-radius:5px;font:500 14px/20px var(--ui-body-font);cursor:pointer;}
+#root .circle-dialog .moderation-panel .danger {background:#fff4f0;color:#a53225;border-color:#edcdc7;}
+#root .circle-dialog .feed-reply .manage-content {margin-left:8px;}
+#root .circle-dialog .role-list {max-width:calc(100vw - 32px);}

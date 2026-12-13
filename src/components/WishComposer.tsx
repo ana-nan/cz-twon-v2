@@ -32,7 +32,7 @@ export function WishComposer({ onSubmit }: { onSubmit: (title: string, detail: s
       {anonymous && <span className="wish-identity-edit"><AnonymousAvatar identity={identity}/><strong>{identity.name}</strong><button type="button" onClick={() => setIdentityOpen(!identityOpen)} aria-expanded={identityOpen}>编辑分身⌄</button></span>}
     </div>
     {anonymous && identityOpen && <AnonymousIdentityPicker identity={identity} onSave={save} onClose={() => setIdentityOpen(false)}/>}
-    {identityError && <p role="status">匿名身份仅在本次打开期间保留。</p>}
+    {identityError && <p role="status">匿名身份保存失败。</p>}
     <div className="wish-compose-actions">
       <span className="wish-char-count">{detail.length}<small>/500</small></span>
       <button className="wish-submit" type="submit" disabled={!canWish}>许进池子里 ✦</button>

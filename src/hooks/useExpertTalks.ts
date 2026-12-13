@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { seedTalks, type TalkBoard } from '../data/expertTalks';
 
+import { isLocalTalk, readLocalTalks, updateLocalTalks } from '../data/localTalks';
+
 const endpoint = import.meta.env.BASE_URL + 'api/expert-talks';
 const storageKey = 'town-expert-session';
 type Result = TalkBoard & { invitation?:string };
@@ -15,7 +17,8 @@ async function request(token:string, action?:Record<string,unknown>):Promise<Res
   return data;
 }
 
-export function useExpertTalks() {
+export function useExpertTalks(localAdmin=false) {
+  const [localTalks,setLocalTalks]=useState(readLocalTalks);
   const token = useRef('');
   const version = useRef(0);
   const pending = useRef(false);
@@ -62,6 +65,15 @@ export function useExpertTalks() {
   },[refresh]);
   async function execute(action?:Record<string,unknown>, credential?:string) {
     if(pending.current) return;
+    if(action && (action.type==='createLocal'||action.type==='removeLocal'||isLocalTalk(String(action.talk)))) {
+      if(!board)return;
+      try {
+        const rows=updateLocalTalks(action,localAdmin,now);
+        setLocalTalks(rows);
+        setError('');
+        return {...board,talks:[...rows,...board.talks]} as Result;
+      } catch(e) {setError(e instanceof Error?e.message:'本机场次保存失败。');return;}
+    }
     pending.current=true;setBusy(true);setError('');
     const current=++version.current;
     try {
@@ -74,5 +86,5 @@ export function useExpertTalks() {
       if(current===version.current) setError(e instanceof Error?e.message:'操作未完成，请重试。');
     } finally {pending.current=false;setBusy(false);}
   }
-  return {board,now,busy,staticView,error,execute};
+  return {board:board && {...board,talks:[...localTalks,...board.talks]},localAdmin,now,busy,error,execute,staticView};
 }

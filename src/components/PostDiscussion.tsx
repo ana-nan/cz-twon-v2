@@ -1,3 +1,5 @@
+import { useContext } from 'react';
+import { ManageContent, Moderation } from './Moderation';
 import { useState } from 'react';
 import { PostTextEditor } from './PostTextEditor';
 import { DragonSticker } from './MessageExpressions';
@@ -26,6 +28,7 @@ export function PostDiscussion({ post, bookmarked, onBookmark, onReply, onPin, o
       <div className="discussion-author">
         <span className="discussion-identity">{post.category === 'voice' ? <AnonymousAvatar identity={post.anonymousIdentity}/> : <img src={post.customAvatar ?? asset('characters/' + post.avatar + '.png')} alt=""/>}</span>
         <strong>{post.author}</strong><span>{post.time}</span>
+        <ManageContent post={post}/>
         {onBookmark && <button className="discussion-save" aria-pressed={bookmarked} onClick={onBookmark}><Icon name="bookmark" size={16}/>{bookmarked ? '已收藏' : '收藏'}</button>}
       </div>
       {post.meeting && <p className="island-meeting"><Icon name="pin" size={16}/> {post.meeting.when} · {post.meeting.where}</p>}
@@ -37,6 +40,7 @@ export function PostDiscussion({ post, bookmarked, onBookmark, onReply, onPin, o
             {comment.anonymousIdentity ? <AnonymousAvatar identity={comment.anonymousIdentity}/> : comment.avatar && <span className="identity-avatar public-avatar"><img src={comment.customAvatar ?? asset('characters/' + comment.avatar + '.png')} alt=""/></span>}
             <strong>{comment.author}</strong>
             {comment === pinned && <small className="pin-label">精选置顶</small>}
+            <ManageContent post={post} reply={comment}/>
             {onPin && <button className="pin-action" aria-pressed={comment === pinned} onClick={() => onPin(comment.id)}>{comment === pinned ? '取消置顶' : '精选置顶'}</button>}
           </div>
           {comment.text && <p><MessageText body={comment.text} textRuns={comment.textRuns}/></p>}
@@ -52,6 +56,8 @@ export function PostDiscussion({ post, bookmarked, onBookmark, onReply, onPin, o
 
 export function PostReplyForm({onReply,inline=false}:Pick<Props,'onReply'> & {inline?:boolean}) {
   const [draft,setDraft] = useState<MessageDraft>(emptyMessage);
+  const blocked=useContext(Moderation)?.blocked;
+  if(blocked)return <p role="status">{blocked}</p>;
   const canReply = Boolean(draft.body.trim());
   return <form className={inline ? 'feed-compose' : 'discussion-compose'} onSubmit={event=>{
       event.preventDefault();

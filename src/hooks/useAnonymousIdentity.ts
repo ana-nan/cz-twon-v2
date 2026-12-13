@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react';
 import { readAnonymousIdentity, normalizeIdentity, type AnonymousIdentity } from '../data/anonymousIdentity';
 const eventName='town-anonymous-identity-changed';
+const key='town-anonymous-identity-v1';
+const week=7*24*60*60*1000;
+export function nextRename() {
+  try {
+    const until=Number(JSON.parse(localStorage.getItem(key) || '{}').renamedAt)+week;
+    return until>Date.now()?until:0;
+  } catch { return 0; }
+}
 export function useAnonymousIdentity() {
   const [identity,setIdentity]=useState(readAnonymousIdentity);
   const [error,setError]=useState(false);
@@ -10,6 +18,18 @@ export function useAnonymousIdentity() {
     window.addEventListener(eventName,local);window.addEventListener('storage',external);
     return ()=>{window.removeEventListener(eventName,local);window.removeEventListener('storage',external);};
   },[]);
-  function save(value:AnonymousIdentity){const next=normalizeIdentity(value);setIdentity(next);try{localStorage.setItem('town-anonymous-identity-v1',JSON.stringify(next));setError(false);}catch{setError(true);}window.dispatchEvent(new CustomEvent(eventName,{detail:next}));}
+  function save(value:AnonymousIdentity) {
+    const next=normalizeIdentity(value);
+    const changed=next.name!==readAnonymousIdentity().name;
+    const until=nextRename();
+    if (changed && until) return false;
+    const renamedAt=changed?Date.now():until?until-week:undefined;
+    try {
+      localStorage.setItem(key,JSON.stringify({...next,renamedAt}));
+      setError(false);
+    } catch { setError(true);return false; }
+    window.dispatchEvent(new CustomEvent(eventName,{detail:next}));
+    return true;
+  }
   return {identity,save,error};
 }

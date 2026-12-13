@@ -6,7 +6,8 @@ import { Icon } from './Icon';
 import { AnonymousAvatar, AnonymousIdentityPicker } from './AnonymousIdentityPicker';
 import './community-admin.css';
 
-export type LocalRole = 'resident'|'anonymous'|'editor'|'moderator';
+import { admins, permissions, type LocalRole } from '../data/communityRoles';
+import { MuteList } from './Moderation';
 export type IdentityProps = {
   profile:AnonymousIdentity;
   onSave:(value:AnonymousIdentity)=>void;
@@ -14,9 +15,10 @@ export type IdentityProps = {
   setRole:(role:LocalRole)=>void;
   manageBanners:()=>void;
 };
-const titles={resident:'居民',anonymous:'悄悄龙',editor:'首页运营管理员',moderator:'评论管理员',host:'场次主持人',guest:'大咖嘉宾'};
-export function IdentityMenu({profile,onSave,role,setRole,talks,visitTalk,manageBanners}:IdentityProps & {
-  talks:ReturnType<typeof useExpertTalks>;visitTalk:(id:string)=>void;
+const titles={resident:'居民',anonymous:'悄悄龙',host:'场次主持人',guest:'大咖嘉宾',
+  editor:admins.editor.title,moderator:admins.moderator.title,admin:admins.admin.title};
+export function IdentityMenu({profile,onSave,role,setRole,talks,visitTalk,manageBanners,createActivity}:IdentityProps & {
+  talks:ReturnType<typeof useExpertTalks>;visitTalk:(id:string)=>void;createActivity:()=>void;
 }) {
   const anonymous=useAnonymousIdentity();
   const [view,setView]=useState<'closed'|'list'|'resident'|'anonymous'|'verify'>('closed');
@@ -60,32 +62,36 @@ export function IdentityMenu({profile,onSave,role,setRole,talks,visitTalk,manage
         return <div className="role-row" key={id}>
           <button disabled={talks.busy} aria-pressed={active===id} onClick={()=>choose(id)}>
             <AnonymousAvatar identity={account}/><span><strong>{titles[id]}身份</strong>
-            <small>{account.name} · {id==='anonymous'?'匿名':'公开'}</small></span>
+            <small>{account.name} · {id==='anonymous'?'匿名发言':'校园公开身份'}</small></span>
           </button>
           <button aria-label={'编辑'+titles[id]+'身份'} onClick={()=>setView(id)}>编辑</button>
         </div>;
       })}
-      <h5>管理员身份 <small>本地演示</small></h5>
-      {(['editor','moderator'] as const).map(id=><div className="role-row" key={id}>
+      <h5>管理员身份 <small>本机演示</small></h5>
+      {(Object.keys(admins) as (keyof typeof admins)[]).map(id=><div className="role-row" key={id}>
         <button disabled={talks.busy} aria-pressed={active===id} onClick={()=>choose(id)}>
-          <Icon name={id==='editor'?'poster':'chat'} size={18}/><span><strong>{titles[id]}</strong>
-          <small>{id==='editor'?'管理首页轮播与展示时间':'置顶和取消置顶评论'}</small></span>
+          <Icon name={admins[id].icon} size={18}/><span><strong>{titles[id]}</strong>
+          <small>{admins[id].description}</small></span>
         </button>
-        {id==='editor'&&active===id&&<button onClick={()=>{close();manageBanners();}}>管理</button>}
       </div>)}
+      {permissions(role).banners&&<div className="admin-shortcuts">
+        <button onClick={()=>{close();manageBanners();}}>管理轮播</button>
+        <button onClick={()=>{close();createActivity();}}>发起活动</button>
+      </div>}
+      <MuteList/>
       <h5>大咖面对面</h5>
       {guest || active==='host' ? <div className="role-row">
         <button aria-pressed="true" onClick={()=>{close();visitTalk(guest?.id??'');}}>
           <Icon name="mic" size={18}/><span><strong>{label}</strong><small>{guest?.title??'进入场次管理'}</small></span>
         </button>
       </div> : view==='list' ? <div className="role-row">
-        <button onClick={()=>setView('verify')}><Icon name="mic" size={18}/><span><strong>大咖嘉宾 / 场次主持人</strong><small>使用场次邀请码或主持人凭证</small></span><Icon name="chevron" size={16}/></button>
+        <button onClick={()=>setView('verify')}><Icon name="mic" size={18}/><span><strong>申领嘉宾身份 / 开设场次</strong><small>输入嘉宾邀请码或主持人凭证</small></span><Icon name="chevron" size={16}/></button>
       </div> : <form onSubmit={e=>{e.preventDefault();void verify();}}>
         <input autoFocus type="password" autoComplete="off" aria-label="邀请码或主持人凭证" placeholder="邀请码或主持人凭证" value={code} onChange={e=>setCode(e.target.value)}/>
         <button disabled={!code.trim()||talks.busy}>验证</button>
       </form>}
       {view==='verify'&&talks.error&&<p role="alert">{talks.error}</p>}
     </div>}
-    {(view==='resident'||view==='anonymous')&&<AnonymousIdentityPicker key={view} title={titles[view]+'身份'} identity={view==='resident'?profile:anonymous.identity} onSave={view==='resident'?onSave:anonymous.save} onClose={()=>setView('list')}/>}
+    {(view==='resident'||view==='anonymous')&&<AnonymousIdentityPicker key={view} anonymous={view==='anonymous'} title={titles[view]+'身份'} identity={view==='resident'?profile:anonymous.identity} onSave={view==='resident'?onSave:anonymous.save} onClose={()=>setView('list')}/>}
   </div>;
 }

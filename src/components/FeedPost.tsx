@@ -1,3 +1,4 @@
+import { ManageContent } from './Moderation';
 import { feedTopics } from '../data/discussions';
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react';
 import { boardOf, editorialBoards, featuredIds } from '../data/editorial';
@@ -165,6 +166,7 @@ export function FeedPost({post,unread,saved,onBookmark,onVote,onBoard,target,onL
         {target?.shared && <span className="feed-shared"><Icon name="share" size={14}/>分享的动态</span>}
         {featured && <span className="feed-pick"><Icon name="sparkle" size={13}/>精选</span>}
         {post.time!=='推荐阅读' && !(target?.shared && post.time==='来自转发') && <time>{post.time}</time>}
+        <ManageContent post={post}/>
       </header>
       <button className="feed-category" type="button" onClick={()=>onBoard(board.id)}>
         <Icon name={board.icon} size={14}/>{board.name}<Icon name="chevron" size={11}/>
@@ -197,6 +199,7 @@ export function FeedPost({post,unread,saved,onBookmark,onVote,onBoard,target,onL
               {comment===pinned && <small>精选</small>}
               <MessageText body={comment.text} textRuns={comment.textRuns}/>
               {comment.sticker && <DragonSticker id={comment.sticker}/>}
+              <ManageContent post={post} reply={comment}/>
               {onPin && <button type="button" className="feed-pin" aria-pressed={comment===pinned} onClick={()=>onPin(post.id,comment.id)}>
                 {comment===pinned?'取消置顶':'精选置顶'}
               </button>}

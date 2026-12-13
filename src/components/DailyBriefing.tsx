@@ -19,7 +19,7 @@ const ExpertTalks = lazy(() => import('./ExpertTalks').then(module=>({default:mo
 
 export type CirclePosition = {board:string; feedQuery:string; expertQuery:string; offset:number; activityMine?:boolean; activityQuery?:string; wishQuery?:string};
 
-export function DailyBriefing({ postLink, onRead, onLike, onPin, onReply, identity, position, saved, publicName, banners, onBanner, posts, unread, onPost, onDismiss, onMarkAll, initialBoard = 'home', onCompose, onBoard, onVote, wishes, onLaunchWish }: FeedActions & { postLink:ReturnType<typeof usePostLink>; identity:IdentityProps; position:RefObject<CirclePosition | null>; saved: ReturnType<typeof useBookmarks>; publicName:string; banners: Banner[]; onBanner: (banner: Banner) => void; onVote: (id: string, option: number) => void; initialBoard?: string; onCompose: () => void; onBoard: (board: string) => void; posts: Post[]; unread: Post[]; onPost: (post: Post) => void; onDismiss: () => void; onMarkAll: () => void; wishes: ReturnType<typeof useWishes>; onLaunchWish: (id: string) => void; }) {
+export function DailyBriefing({ postLink, onRead, onLike, onPin, onReply, identity, position, saved, publicName, banners, onBanner, posts, unread, onPost, onDismiss, onMarkAll, initialBoard = 'home', onCompose, onBoard, onVote, wishes, onLaunchWish }: FeedActions & { postLink:ReturnType<typeof usePostLink>; identity:IdentityProps; position:RefObject<CirclePosition | null>; saved: ReturnType<typeof useBookmarks>; publicName:string; banners: Banner[]; onBanner: (banner: Banner) => void; onVote: (id: string, option: number) => void; initialBoard?: string; onCompose: (activity?:boolean) => void; onBoard: (board: string) => void; posts: Post[]; unread: Post[]; onPost: (post: Post) => void; onDismiss: () => void; onMarkAll: () => void; wishes: ReturnType<typeof useWishes>; onLaunchWish: (id: string) => void; }) {
   const [board, updateBoard] = useState(initialBoard);
   const [resume] = useState(() => position.current?.board === initialBoard ? position.current : null);
   const [target,setTarget] = useState<{id:string;comments:boolean;shared?:boolean}>();
@@ -32,7 +32,7 @@ export function DailyBriefing({ postLink, onRead, onLike, onPin, onReply, identi
   const setBoard = (value: string) => { setSelectedTalk(''); if (/^[#＃]/.test(feedQuery)) setFeedQuery(''); postLink.clear(); setTarget(undefined); updateBoard(value); onBoard(value); };
   const [feedQuery, setFeedQuery] = useState(resume?.feedQuery ?? '');
   const [talkToolbar,setTalkToolbar] = useState<HTMLDivElement|null>(null);
-  const talks = useExpertTalks();
+  const talks = useExpertTalks(identity.role==='admin');
   const [selectedTalk,setSelectedTalk]=useState('');
   function visitTalk(id:string) {
     setBoard('expert');
@@ -121,7 +121,7 @@ export function DailyBriefing({ postLink, onRead, onLike, onPin, onReply, identi
     </nav>
     </div>
     <div className="community-navigation-footer">
-      <IdentityMenu {...identity} talks={talks} visitTalk={visitTalk}/>
+      <IdentityMenu createActivity={()=>{rememberPosition();onCompose(true);}} {...identity} talks={talks} visitTalk={visitTalk}/>
       <time className="circle-date">{date}</time>
     </div>
     </div>

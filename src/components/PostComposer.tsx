@@ -48,7 +48,7 @@ export function PostComposer({anonymousMode=false,initialCategory='notice',publi
 
   <div className="x-compose-author">{category==='voice'?<AnonymousAvatar identity={identity}/>:<span className="identity-avatar public-avatar"><img src={publicAvatar} alt=""/></span>}<div><strong>{category==='voice'?identity.name:publicName}</strong><span>{category==='voice'?'匿名分身':isActivity?'发布到活动岛':'发布到创智圈'}</span></div>{category==='voice'&&<button type="button" className="x-identity-switch" onClick={()=>setIdentityOpen(!identityOpen)} aria-expanded={identityOpen}>编辑分身⌄</button>}</div>
   {category==='voice'&&identityOpen&&<AnonymousIdentityPicker identity={identity} onSave={save} onClose={()=>setIdentityOpen(false)}/>}
-  {identityError&&<p role="status">匿名身份仅在本次打开期间保留。</p>}
+  {identityError&&<p role="status">匿名身份保存失败。</p>}
   {isActivity && <div className="island-compose-fields">
     <label>活动名称<input autoFocus required maxLength={60} value={draft.activityName ?? ''} onChange={e=>update({activityName:e.target.value})} placeholder="比如，湖畔旧书交换会"/></label>
     <label>集合时间<input required maxLength={80} value={draft.when ?? ''} onChange={e=>update({when:e.target.value})} placeholder="周六下午两点"/></label>

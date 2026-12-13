@@ -1,4 +1,5 @@
-import { useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { Moderation } from './Moderation';
+import { useContext, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import type { ExpertTalk, TalkQuestion } from '../data/expertTalks';
 import { emptyMessage, trimmedRuns, type MessageDraft } from '../data/postText';
 import type { useExpertTalks } from '../hooks/useExpertTalks';
@@ -129,7 +130,8 @@ export function QuestionWall({talk,questions,name,onClearSearch,live,staticView,
   const [opened,setOpened] = useState('');
   const [popular,setPopular] = useState(false);
   const [filter,setFilter] = useState<Filter>('all');
-  const canAsk = live && !staticView && !guest;
+  const blocked=useContext(Moderation)?.blocked;
+  const canAsk = !blocked && live && !staticView && !guest;
   const canFilter = live || host;
   const singleArchive = !canFilter && questions.length===1;
   const active = canFilter ? filter : 'all';
@@ -172,6 +174,7 @@ export function QuestionWall({talk,questions,name,onClearSearch,live,staticView,
         </button>}
       </div>
     </header>
+    {blocked && live && <p role="status">{blocked}</p>}
     {canAsk && writing && <form className="expert-form expert-ask note-composer" onSubmit={ask}>
       <strong>向{talk.guest}提问</strong>
       <PostTextEditor compact autoFocus label="提问内容" {...draft} maxLength={300} disabled={busy} onChange={setDraft} placeholder="写下你想请教的问题…"/>
@@ -180,7 +183,7 @@ export function QuestionWall({talk,questions,name,onClearSearch,live,staticView,
     <div className="wall-paper">
       {visible.map(q=><QuestionNote key={q.id} talk={talk} question={q}
         fullAnswer={singleArchive} expanded={opened===q.id && !singleArchive}
-        toggle={()=>setOpened(opened===q.id?'':q.id)} canVote={live && !staticView} canReply={live && guest}
+        toggle={()=>setOpened(opened===q.id?'':q.id)} canVote={live && !staticView} canReply={!blocked && live && guest}
         canFeature={canManage && (host || (live && guest))} busy={busy} execute={execute}/>)}
       {!visible.length && <p className="wall-empty" role="status">
         {onClearSearch?<>没有匹配的问答。<button type="button" onClick={onClearSearch}>清空搜索</button></>:active==='pending'?'目前没有待回复的问题。':active==='answered'?'嘉宾还没有回复。':

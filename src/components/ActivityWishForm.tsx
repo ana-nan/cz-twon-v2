@@ -1,7 +1,8 @@
+import { Moderation } from './Moderation';
 import { PostTextEditor } from './PostTextEditor';
 import { MessageText } from './PostText';
 import { emptyMessage, trimmedRuns, type MessageDraft } from '../data/postText';
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useContext, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { FormEvent, CSSProperties } from 'react';
 import { initialWishes, type Wish } from '../data/wishes';
 import type { useWishes } from '../hooks/useWishes';
@@ -103,6 +104,7 @@ export function ActivityWishForm({ local, name, onIsland, onLaunch, embedded = f
   const wish = allBoats.find(item => item.id === selected);
   const isPrivate = !!wish && hasShared && !pond.shared.some(item => item.id === selected);
   const localAction = pond.mode === 'local' || isPrivate;
+  const muted=useContext(Moderation)?.blocked;
   const blocked = pond.busy || pond.mode === 'loading' || pond.mode === 'offline';
   useLayoutEffect(() => {
     if (view !== 'water') {
@@ -118,7 +120,7 @@ export function ActivityWishForm({ local, name, onIsland, onLaunch, embedded = f
   }
   async function launch(event: FormEvent) {
     event.preventDefault();
-    if (!title.trim() || blocked) return;
+    if (!title.trim() || !!muted || blocked) return;
     const textRuns=trimmedRuns(detail.textRuns,detail.body);
     let id: string = launchId;
     if (pond.mode === 'local') id = local.addWish(title.trim(), detail.body.trim(), 'misc', 'anytime', undefined, textRuns);
@@ -128,7 +130,7 @@ export function ActivityWishForm({ local, name, onIsland, onLaunch, embedded = f
   }
   async function respond(event: FormEvent) {
     event.preventDefault();
-    if (!wish || !reply.body.trim() || blocked) return;
+    if (!wish || !reply.body.trim() || !!muted || blocked) return;
     const textRuns=trimmedRuns(reply.textRuns,reply.body);
     if (localAction) local.commentWish(wish.id, reply.body.trim(),textRuns);
     else if (!await pond.act({type:'reply', id:wish.id, text:reply.body.trim(), textRuns, replyId})) { setError('留言还没送到，请重试。'); return; }
@@ -141,7 +143,7 @@ export function ActivityWishForm({ local, name, onIsland, onLaunch, embedded = f
     setError('');
   }
   async function sharePrivate() {
-    if (!wish || !isPrivate || blocked) return;
+    if (!wish || !isPrivate || muted || blocked) return;
     if (await pond.act({type:'launch', id:wish.id, title:wish.title, detail:wish.detail,textRuns:wish.textRuns})) {
       setNotice('这艘纸船已经漂入公共池面。'); setError('');
     } else setError('这艘船还在本机，请重试。');
@@ -190,20 +192,20 @@ export function ActivityWishForm({ local, name, onIsland, onLaunch, embedded = f
       <h3 ref={letterTitle} tabIndex={-1}>折一艘心愿船</h3>
       <label>想在活动岛做什么？<input className="pond-write-title" required maxLength={60} value={title} onChange={e=>setTitle(e.target.value)} placeholder="想约大家一起看一场露天电影"/></label>
       <div className="pond-detail-field"><strong>写在船里的话</strong> <small>选填</small><PostTextEditor label="写在船里的话" {...detail} maxLength={500} disabled={pond.busy} onChange={setDetail} placeholder="想怎么玩，有什么好点子……"/></div>
-      <div className="pond-sign"><small>{pond.mode === 'local' ? '这艘船将保存在当前浏览器' : '放出后，来池边的人都能读到并留言'}</small><button className="pond-ink" disabled={!title.trim() || blocked}>放入水中</button></div>
+      <div className="pond-sign"><small>{pond.mode === 'local' ? '这艘船将保存在当前浏览器' : '放出后，来池边的人都能读到并留言'}</small><button className="pond-ink" disabled={!title.trim() || !!muted || blocked}>放入水中</button></div>
     </form> : wish && <><article className="pond-letter-body pond-reading">
       <h3 ref={letterTitle} tabIndex={-1}>{wish.title}</h3>{wish.detail && <p className="pond-message"><MessageText body={wish.detail} textRuns={wish.textRuns}/></p>}
-      {isPrivate && <div className="pond-legacy"><span>这艘旧纸船只在本机可见。可以将心愿正文放到公共池面。</span><button className="pond-ink" disabled={blocked} onClick={sharePrivate}>公开心愿</button></div>}
+      {isPrivate && <div className="pond-legacy"><span>这艘旧纸船只在本机可见。可以将心愿正文放到公共池面。</span><button className="pond-ink" disabled={!!muted||blocked} onClick={sharePrivate}>公开心愿</button></div>}
       {wish.fulfillment && <p className="pond-fulfilled">心愿已实现 · {wish.fulfillment.activity}</p>}
       <button className="pond-support" aria-pressed={!!wish.plusByMe} disabled={blocked || wish.status==='fulfilled'} onClick={support}><Icon name="heart" size={16}/>{wish.plusByMe ? '已同愿' : '我也想参加'} <span className="support-count">{wish.plusOnes}</span></button>
       <h4>船上的留言{wish.comments.length > 0 && <span> · {wish.comments.length}</span>}</h4>
       {wish.comments.map(comment=><p className="pond-comment" key={comment.id}><strong>{comment.author}</strong><MessageText body={comment.text} textRuns={comment.textRuns}/></p>)}
     </article>
-      <form className="pond-reply" onSubmit={respond}><PostTextEditor compact submitOnEnter label="给这艘船留言" {...reply} disabled={pond.busy} maxLength={400} onChange={setReply} placeholder="给这艘船系一句话…"/><button className="pond-ink" disabled={!reply.body.trim() || blocked}>留言</button></form>
+      <form className="pond-reply" onSubmit={respond}><PostTextEditor compact submitOnEnter label="给这艘船留言" {...reply} disabled={pond.busy} maxLength={400} onChange={setReply} placeholder="给这艘船系一句话…"/><button className="pond-ink" disabled={!reply.body.trim() || !!muted || blocked}>留言</button></form>
     </>}
     </div>
     </div>}
-    {(notice || error || pond.mode === 'offline' || (pond.mode === 'local' && view === 'water')) && <p className="pond-notice" role="status">{error || notice || (pond.mode === 'offline' ? '暂时连不上池畔，正在重新连接…' : '本机体验 · 纸船和留言保存在这个浏览器。')}</p>}
+    {(muted || notice || error || pond.mode === 'offline' || (pond.mode === 'local' && view === 'water')) && <p className="pond-notice" role="status">{muted || error || notice || (pond.mode === 'offline' ? '暂时连不上池畔，正在重新连接…' : '本机体验 · 纸船和留言保存在这个浏览器。')}</p>}
     </div>
     <footer className="pond-dock" inert={view !== 'water'}>
       <div className="pond-dock-copy">
