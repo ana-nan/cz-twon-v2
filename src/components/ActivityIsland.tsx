@@ -4,6 +4,7 @@ import { asset, type Post } from '../data/town';
 import { useActivities } from '../hooks/useActivities';
 import { Moderation } from './Moderation';
 import { Icon } from './Icon';
+import { FeishuActivityAction } from './FeishuActivityAction';
 import './island-panels.css';
 import './activities.css';
 
@@ -13,7 +14,6 @@ const Templates = lazy(()=>import('./ActivityReports').then(m=>({default:m.Activ
 type Props = {
   posts:Post[];
   onPost:(post:Post)=>void;
-  onCompose:()=>void;
   onWish:()=>void;
   embedded?:boolean;
   query?:string;
@@ -22,7 +22,7 @@ type Props = {
   onAll?:()=>void;
 };
 
-export function ActivityIsland({posts,onPost,onCompose,onWish,embedded=false,query='',view='heart',onReset,onAll}:Props) {
+export function ActivityIsland({posts,onPost,onWish,embedded=false,query='',view='heart',onReset,onAll}:Props) {
   const [localMine,setLocalMine]=useState(false);
   const [kinds,setKinds]=useState<string[]>([]);
   const [phase,setPhase]=useState('');
@@ -63,7 +63,7 @@ export function ActivityIsland({posts,onPost,onCompose,onWish,embedded=false,que
           <button aria-pressed={!mine} onClick={()=>setLocalMine(false)}>全部活动</button>
           <button aria-pressed={mine} onClick={()=>setLocalMine(true)}>我参加的</button>
         </div>
-        <button className="island-action" onClick={onCompose}><Icon name="plus" size={15}/>发起活动</button>
+        <FeishuActivityAction action="发起活动" className="island-action"/>
       </div>}
       {admin && <nav className="event-admin-tabs" aria-label="活动管理">
         {['审核管理','数据看板','卡片模板'].map(tab=><button key={tab} aria-pressed={panel===tab} onClick={()=>setPanel(tab)}>
@@ -95,9 +95,11 @@ export function ActivityIsland({posts,onPost,onCompose,onWish,embedded=false,que
           const record=records.find(r=>r.postId===post.id && r.person===person);
           const signup=record?.waiting?'候补中':record?.checkedAt?'已签到':record?'已报名':info.signup;
           const label=admin||created?review:signup;
-          const action=admin&&review==='待审核'?'去审核':created||admin?review==='已通过'?'查看管理':'查看申报':record?'查看详情':info.signup==='可报名'?'立即报名':info.signup==='可候补'?'加入候补':'查看详情';
+          const action=admin&&review==='待审核'?'去审核':created||admin?review==='已通过'?'查看管理':'查看申报':'查看详情';
+          const signupAction=admin || created || record ? undefined
+            : info.signup==='可报名' ? '报名' : info.signup==='可候补' ? '加入候补' : undefined;
           return <li key={post.id}>
-            <button className="event-card" onClick={()=>onPost(post)} aria-label={post.title+'，'+label+'，'+action}>
+            <div className="event-card">
               <span className="event-cover">
                 <picture>
                   {post.meeting?.review && post.images?.[1] && <source media="(max-width:600px)" srcSet={post.images[1]}/>}
@@ -112,20 +114,25 @@ export function ActivityIsland({posts,onPost,onCompose,onWish,embedded=false,que
                   {review==='已通过' && (info.phase==='进行中' || (admin||created) && info.phase==='已结束') && <span>{info.phase}</span>}
                   {review==='已通过' && info.remaining!==undefined && info.signup==='可报名' && <span>剩余 {info.remaining} 席</span>}
                 </span>
-                <strong title={post.title}>{post.title}</strong>
+                <button className="event-open" type="button" onClick={()=>onPost(post)}
+                  aria-label={post.title+'，'+label+'，'+action}>
+                  <strong title={post.title}>{post.title}</strong>
+                </button>
                 <span className="event-attribute"><Icon name="calendar" size={16}/>{info.when}</span>
                 <span className="event-attribute"><Icon name="pin" size={16}/><span>{info.where}</span></span>
               </span>
               <span className="event-bottom">
                 <img alt="" src={post.customAvatar ?? asset('characters/'+post.avatar+'.png')}/>
-                <span>{post.author}</span><b>{action}<Icon name="arrow" size={16}/></b>
+                <span>{post.author}</span>
+                {signupAction ? <FeishuActivityAction action={signupAction} className="event-signup"/>
+                  : <b>{action}<Icon name="arrow" size={16}/></b>}
               </span>
-            </button>
+            </div>
           </li>;
         })}</ul>
         {!shown.length&&<div className="event-empty"><Icon name="calendar" size={26}/>
           <strong>{filtering?'没有符合条件的活动':mine?'还没有参加活动':created?'还没有发起活动':'暂无活动'}</strong>
-          {filtering?<button onClick={reset}>清空筛选</button>:created?<button onClick={onCompose}>发起第一场活动</button>
+          {filtering?<button onClick={reset}>清空筛选</button>:created?<FeishuActivityAction action="发起活动" className="island-action"/>
             :mine?<button onClick={()=>{setLocalMine(false);onAll?.();}}>看看全部活动</button>:null}
         </div>}
         {saveError&&<p role="alert">浏览器存储不可用，本次变更仅在当前窗口保留。</p>}

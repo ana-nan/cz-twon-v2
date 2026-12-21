@@ -39,7 +39,7 @@ import { TownPageCorner } from './components/TownPageCorner';
 import { TownCommunityCorner } from './components/TownCommunityCorner';
 import { PlaceExperience } from './components/PlaceExperience';
 
-import { ActivitiesProvider } from './hooks/useActivities';
+import { ActivitiesProvider, type FeishuAction } from './hooks/useActivities';
 import { ownsActivity, publishedActivity } from './data/activity';
 
 const ActivityComposer = lazy(()=>import('./components/ActivityComposer').then(m=>({default:m.ActivityComposer})));
@@ -184,6 +184,14 @@ export default function App() {
     if (post) openPost(post, true);
     else notify('这条内容暂时无法打开。');
   };
+  const previewFeishu = (action:FeishuAction) => {
+    if (guest) return;
+    if (action==='发起活动' && (mod.blocked || !mod.access.activity)) {
+      notify(mod.blocked || '请先在「我的身份」中切换为居民。');
+      return;
+    }
+    notify('将前往飞书'+action+'（仅演示）');
+  };
   const closeDialog = () => {
     if (dialog?.type==='post' && postLink.post?.category==='heart' && postLink.post.id===dialog.id) postLink.clear();
     if ((dialog?.type === 'post' && postFromBriefing) || (dialog?.type === 'compose' && dialog.fromBriefing)) setDialog(null);
@@ -192,7 +200,9 @@ export default function App() {
     else setDialog(null);
   };
 
-  return <ActivitiesProvider person={person} realName={resident.realName} removed={removed} onCheckedIn={()=>openCommunity('joined')}>
+  const islandDialog=activePost?.category==='heart' || (dialog?.type==='place' && dialog.place.id==='heart');
+  const toastMessage=<div className={`toast ${toast ? 'show' : ''}`} role="status">{toast && <><Icon name="sparkle" size={17}/>{toast}</>}</div>;
+  return <ActivitiesProvider person={person} previewFeishu={previewFeishu} removed={removed} onCheckedIn={()=>openCommunity('joined')}>
     <Moderation.Provider value={{...mod,setCuration,remove:(post,comment)=>{
     if(!removePost(post.id,comment?.id))return;
     if(!comment){
@@ -216,7 +226,10 @@ export default function App() {
     {dialog?.type === 'honors' && <Modal wide title="荣誉墙" onClose={closeDialog}><HonorWall progress={honors.progress} saveError={honors.saveError}/></Modal>}
     {surface === 'community' && <main className="town-dialog circle-dialog daily-drawer community-page" style={circleTheme as CSSProperties} aria-labelledby="community-title"><div className="dialog-heading"><h2 id="community-title">小镇社区</h2><TownPageCorner night={night} onEnter={enterTown}/></div><div className="daily-sheet-body"><DailyBriefing key={communitySession} identity={{setInvited,access:mod.access,role, setRole, profile:resident, onSave:publicIdentity.save, onSaveAvatar:publicIdentity.saveAvatar, manageBanners}} position={circlePosition} saved={saved} publicName={profile.name} banners={banners.active} onBanner={openBanner} onVote={vote}
       postLink={postLink} onRead={read} onReply={reply} onLike={toggleLike}
-      initialBoard={dailyBoard} onCompose={activity => { setSelected(getPlace(activity || dailyBoard === 'heart' || dailyBoard === 'wish' ? 'heart' : dailyBoard === 'voice' ? 'voice' : 'notice')); setDialog({ type: 'compose', fromBriefing:true }); }} onBoard={board => { setDailyBoard(board); if (board === 'heart' || board === 'wish') honors.record('island'); }} posts={posts} unread={unread} onPost={post => openPost(post, true)} onDismiss={enterTown} onMarkAll={() => markRead(posts)} wishes={localPond} onLaunchWish={id => honors.record('wish', id)}/></div></main>}
+      initialBoard={dailyBoard} onCompose={() => {
+        setSelected(getPlace(dailyBoard === 'voice' ? 'voice' : 'notice'));
+        setDialog({ type: 'compose', fromBriefing:true });
+      }} onBoard={board => { setDailyBoard(board); if (board === 'heart' || board === 'wish') honors.record('island'); }} posts={posts} unread={unread} onPost={post => openPost(post, true)} onDismiss={enterTown} onMarkAll={() => markRead(posts)} wishes={localPond} onLaunchWish={id => honors.record('wish', id)}/></div></main>}
     {dialog?.type === 'board' && <Modal circle wide title="小镇消息墙" kicker="LITTLE NOTES, BIG CONNECTIONS" onClose={closeDialog}><BulletinBoard posts={posts} onPost={openPost} onCompose={() => setDialog({ type: 'compose' })}/></Modal>}
     {dialog?.type === 'compose' && <Modal circle wide={selected?.id==='heart'} title={selected?.id === 'heart' ? (dialog.editId?'修改申报':'发起活动') : '发布动态'} onClose={closeDialog}>{guest&&selected?.id!=='notice'? <p>当前身份无法在此板块发布。</p> : mod.blocked || (selected?.id==='heart'&&!mod.access.activity) ? <p role="status">{mod.blocked||'发起活动需要公开身份，请在「我的身份」中切换为居民。'}</p> :
       selected?.id==='heart' ? <Suspense fallback={<p>加载申报表…</p>}>
@@ -240,11 +253,13 @@ export default function App() {
           }}
           onReply={(text,runs)=>reply(activePost.id,text,runs)}
           onVote={option=>vote(activePost.id,option)}/>
+        {toastMessage}
       </Suspense> : <PostDiscussion key={activePost.id} bookmarked={saved.bookmarks.includes(activePost.id)} onBookmark={activePost.category === 'notice' || activePost.category === 'voice' ? () => saved.toggle(activePost.id) : undefined} onVote={option=>vote(activePost.id,option)} post={activePost} onReply={(text, textRuns) => reply(activePost.id,text,textRuns)}/>}
     </Modal>}
     {!guest && dialog?.type === 'place' && (dialog.place.id === 'heart'
       ? <Modal circle wide title="活动岛" kicker="广场 · 活动集会" onClose={closeDialog}>
-          <ActivityIsland posts={posts} onPost={post => openPost(post, false, true)} onCompose={() => { setSelected(getPlace('heart')); setDialog({ type: 'compose' }); }} onWish={() => openCommunity('wish')}/>
+          <ActivityIsland posts={posts} onPost={post => openPost(post, false, true)} onWish={() => openCommunity('wish')}/>
+          {toastMessage}
         </Modal>
       : <Modal circle title={dialog.place.name} kicker={dialog.place.subtitle} onClose={closeDialog}>
           <PlaceExperience place={dialog.place} posts={posts} onPost={openPost} onCompose={() => { setSelected(dialog.place); setDialog({ type: 'compose' }); }}/>
@@ -261,6 +276,6 @@ export default function App() {
     {dialog?.type === 'help' && <Modal title="在小镇里，慢慢逛" kicker="MAKE YOURSELF AT HOME" onClose={closeDialog}><div className="help-steps"><p><b>01</b><span><strong>走到想去的地方</strong>点击广场地面，或按 WASD / 方向键移动。</span></p><p><b>02</b><span><strong>推开一扇门</strong>点建筑查看动态，靠近后按 E 进入讨论。</span></p><p><b>03</b><span><strong>和小伙伴碰个面</strong>点击小龙，或按空格打开表情轮盘；底部可以聊天和换装。</span></p><p><b>04</b><span><strong>留下你的小故事</strong>到创智圈发帖、回复，分享今天的新鲜事。</span></p></div></Modal>}
     {(storageError || saved.storageError || localPond.storageError) && <div className="post-storage-warning" role="alert">浏览器存储空间不足，新内容仅在本次打开期间保留。请减少上传图片大小。</div>}
     <HonorCelebration honor={honors.celebration} onDismiss={honors.dismissCelebration} surface={surface + ':' + (dialog?.type ?? 'page')}/>
-    <div className={`toast ${toast ? 'show' : ''}`} role="status">{toast && <><Icon name="sparkle" size={17}/>{toast}</>}</div>
+    {!islandDialog && toastMessage}
   </div></PlazaHistory.Provider></Moderation.Provider></ActivitiesProvider>;
 }

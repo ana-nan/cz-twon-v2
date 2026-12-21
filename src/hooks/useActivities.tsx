@@ -15,7 +15,8 @@ type Action =
   | {type:'checkin'; code?:string}
   | {type:'feedback'; feedback:NonNullable<Registration['feedback']>};
 type Data = {records:Registration[]; moods:Partial<Record<Person,string>>};
-type Account = {person:Person;realName:string;onCheckedIn?:()=>void};
+export type FeishuAction = '发起活动'|'报名'|'加入候补'|'取消报名'|'退出候补';
+type Account = {person:Person;previewFeishu:(action:FeishuAction)=>void;onCheckedIn?:()=>void};
 type Activities = Account & {
   records:Registration[]; joined:string[]; now:number; saveError:boolean;
   mood:string; setMood:(value:string)=>void;
@@ -67,7 +68,7 @@ export function canCancel(post:Post, record:Registration, now:number) {
   return !record.verifiedAt && !record.checkedAt && (!first || now<first.start);
 }
 
-export function ActivitiesProvider({person,realName,onCheckedIn,children,removed=[]}: Account & {children:ReactNode;removed?:string[]}) {
+export function ActivitiesProvider({person,previewFeishu,onCheckedIn,children,removed=[]}: Account & {children:ReactNode;removed?:string[]}) {
   const [data,setData]=useState(read);
   const [saveError,setSaveError]=useState(false);
   const [now,setNow]=useState(Date.now);
@@ -159,7 +160,7 @@ export function ActivitiesProvider({person,realName,onCheckedIn,children,removed
   }
 
   const joined=data.records.filter(r=>r.person===person).map(r=>r.postId);
-  return <Context.Provider value={{person,realName,onCheckedIn,records:data.records,joined,now,saveError,
+  return <Context.Provider value={{person,previewFeishu,onCheckedIn,records:data.records,joined,now,saveError,
     mood:data.moods[person]??'',setMood,participate}}>{children}</Context.Provider>;
 }
 

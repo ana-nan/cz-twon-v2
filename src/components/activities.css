@@ -39,6 +39,13 @@
   box-shadow:0 2px 4px #28385506;transition:border-color .18s,box-shadow .18s;
 }
 #root .circle-dialog .event-card:hover {border-color:var(--ui-rim);box-shadow:0 4px 14px #293e5b14;}
+#root .circle-dialog .event-card :is(.event-open,.event-signup) {
+  background:none;border:0;box-shadow:none;padding:0;margin:0;text-align:left;
+}
+/* The title opens details across the card. The Feishu action is a separate tab stop. */
+#root .circle-dialog .event-card .event-open {position:static;}
+#root .circle-dialog .event-open::after {content:"";position:absolute;inset:0;border-radius:9px;}
+#root .circle-dialog .event-open:focus-visible::after {box-shadow:inset 0 0 0 2px var(--ui-button);}
 #root .circle-dialog .event-cover {position:relative;display:block;overflow:hidden;background:#e7edf2;width:100%;aspect-ratio:2.25;}
 #root .circle-dialog .event-cover img {width:100%;height:100%;display:block;object-fit:cover;}
 #root .circle-dialog .event-cover img.is-birthday {background:linear-gradient(160deg,#f5e7d6,#ddc7b4);object-position:50% 57%;object-fit:contain;}
@@ -69,10 +76,13 @@
   padding:11px 0;color:var(--ui-muted);font:400 13px/20px var(--ui-body-font);
 }
 #root .circle-dialog .event-bottom img {width:24px;height:24px;flex:none;border-radius:50%;background:var(--ui-surface);object-fit:cover;object-position:top;}
-#root .circle-dialog .event-bottom b {margin-left:auto;display:inline-flex;align-items:center;gap:5px;font:600 14px/22px var(--ui-body-font);white-space:nowrap;color:var(--ui-action);}
-#root .circle-dialog .event-card:hover .event-bottom b {color:var(--ui-rail);text-decoration:underline;text-underline-offset:4px;}
+#root .circle-dialog .event-bottom :is(b,.event-signup) {margin-left:auto;display:inline-flex;align-items:center;gap:5px;font:600 14px/22px var(--ui-body-font);white-space:nowrap;color:var(--ui-action);}
+#root .circle-dialog .event-bottom .event-signup {position:relative;padding-block:6px;margin-block:-6px;}
+#root .circle-dialog .event-card:hover .event-bottom b,
+#root .circle-dialog .event-signup:hover {color:var(--ui-rail);text-decoration:underline;text-underline-offset:4px;}
 #root .circle-dialog .event-empty {display:grid;justify-items:center;gap:14px;padding:64px 12px;color:var(--ui-muted);}
 #root .circle-dialog .event-empty button {color:var(--ui-action);font-size:14px;text-decoration:underline;text-underline-offset:5px;background:none;border:none;}
+#root .circle-dialog .event-directory .island-toolbar {flex-wrap:wrap;}
 @container events (max-width:860px) {
   #root .circle-dialog .event-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
 }

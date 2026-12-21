@@ -3,6 +3,7 @@ import type {ActivityQuestion,Post} from '../data/town';
 import {activityInfo, publishedActivity, slotLabel} from '../data/activity';
 import {beijingInputValue} from '../data/townTime';
 import {canCancel, checkinWindow, useActivities} from '../hooks/useActivities';
+import {FeishuActivityAction} from './FeishuActivityAction';
 import './activity-participation.css';
 
 const dateTime=(time:number)=>beijingInputValue(time).replace('T',' ');
@@ -51,8 +52,8 @@ function scannedCode(id:string) {
 }
 
 export function ActivityParticipation({post}:{post:Post}) {
-  const {person,realName,records,now,saveError,participate,mood,setMood,onCheckedIn}=useActivities();
-  const [form,setForm]=useState<'join'|'cancel'|'code'|'feedback'>();
+  const {person,records,now,saveError,participate,mood,setMood,onCheckedIn}=useActivities();
+  const [form,setForm]=useState<'code'|'feedback'>();
   const [error,setError]=useState('');
   const [success,setSuccess]=useState(false);
   const returnToMine=useEffectEvent(()=>onCheckedIn?.());
@@ -75,13 +76,13 @@ export function ActivityParticipation({post}:{post:Post}) {
   const scan=qr?scannedCode(post.id):undefined;
   const waitPosition=mine?.waiting ? records.filter(r=>r.postId===post.id && r.waiting)
     .sort((a,b)=>a.createdAt-b.createdAt).indexOf(mine)+1:0;
-  const questions=(form==='feedback'?meeting?.feedbackQuestions:meeting?.questions)??[];
+  const questions=meeting?.feedbackQuestions??[];
   const ratingQuestion=questions.find(q=>q.type==='rating'&&q.required);
   const textQuestion=questions.find(q=>q.type==='text');
   const cancelLabel=mine?.waiting?'退出候补':'取消报名';
   const status=mine?.waiting?'候补中':mine?.checkedAt?'已签到':mine?'已报名':info.signup;
   function changeForm(next?:typeof form) {setForm(next);setError('');}
-  function submit(event:FormEvent<HTMLFormElement>) {
+  function submitFeedback(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data=new FormData(event.currentTarget);
     const get=(key:string)=>String(data.get(key)??'').trim();
@@ -91,18 +92,10 @@ export function ActivityParticipation({post}:{post:Post}) {
       if (q.required && !answer) {setError('请完成「'+q.label+'」。');return;}
       answers[q.id]=answer;
     }
-    let result:string;
-    if (form==='join') {
-      const name=get('name'), number=get('number'), phone=get('phone');
-      if (!name||!number) {setError('请填写姓名和学号或工号。');return;}
-      if (!/^1[3-9]\d{9}$/.test(phone)) {setError('请输入 11 位手机号码。');return;}
-      result=participate(post,{type:'join',name,number,phone,answers,waiting:queued});
-    } else {
-      const rating=Number(ratingQuestion?answers[ratingQuestion.id]:get('rating'));
-      const text=textQuestion?answers[textQuestion.id]:get('feedback');
-      if (!text&&!textQuestion) {setError('请填写反馈意见。');return;}
-      result=participate(post,{type:'feedback',feedback:{rating,text,answers}});
-    }
+    const rating=Number(ratingQuestion?answers[ratingQuestion.id]:get('rating'));
+    const text=textQuestion?answers[textQuestion.id]:get('feedback');
+    if (!text&&!textQuestion) {setError('请填写反馈意见。');return;}
+    const result=participate(post,{type:'feedback',feedback:{rating,text,answers}});
     if (result) setError(result);
     else changeForm();
   }
@@ -112,44 +105,29 @@ export function ActivityParticipation({post}:{post:Post}) {
     changeForm();
     setSuccess(true);
   }
-  const signing=!mine && open && form==='join';
   const feedback=mine?.checkedAt && !mine.waiting && ended && meeting?.feedback && !mine.feedback;
   return <section className="activity-participation" aria-label="参加活动">
     <div className="participation-row">
       <b role="status" data-active={!!mine&&!mine.waiting}>{status}</b>
       {mine?.waiting ? <span>候补第 {waitPosition} 位</span> :
         info.remaining!==undefined && !ended && <span>剩余 {info.remaining} 席</span>}
-      {!mine&&open&&!signing&&<button className="participation-primary" onClick={()=>changeForm('join')}>{queued?'加入候补':'立即报名'}</button>}
-      {mine&&canCancel(post,mine,now)&&form!=='cancel'&&<button onClick={()=>changeForm('cancel')}>{cancelLabel}</button>}
+      {!mine&&open&&<FeishuActivityAction action={queued?'加入候补':'报名'} className="participation-primary"/>}
+      {mine&&canCancel(post,mine,now)&&<FeishuActivityAction action={cancelLabel}/>}
       {feedback&&form!=='feedback'&&<button className="participation-primary" onClick={()=>changeForm('feedback')}>填写反馈</button>}
     </div>
-    {mine?.waiting&&<p>有空位时会按报名顺序自动递补。</p>}
-    {form==='cancel'&&mine&&<div className="participation-row">
-      <span>确定{cancelLabel}吗？</span>
-      <button onClick={()=>changeForm()}>返回</button>
-      <button className="participation-danger" onClick={()=>{
-        const message=participate(post,{type:'cancel'});
-        if (message) setError(message); else changeForm();
-      }}>确认{cancelLabel}</button>
-    </div>}
-    {(signing || (feedback&&form==='feedback'))&&<form key={form} onSubmit={submit} autoComplete="off">
-      <h4>{signing?(queued?'候补信息':'报名信息'):'活动反馈'}</h4>
+    {mine?.waiting&&<p>候补顺序和递补结果以飞书为准。</p>}
+    {feedback&&form==='feedback'&&<form onSubmit={submitFeedback} autoComplete="off">
+      <h4>活动反馈</h4>
       <p>演示数据仅保存在本机浏览器，请使用测试信息。</p>
-      {signing?<div className="participation-fields">
-        <label>姓名<input name="name" defaultValue={realName} required maxLength={30}/></label>
-        <label>学号或工号<input name="number" required maxLength={30}/></label>
-        <label>手机号<input name="phone" type="tel" required maxLength={11}/></label>
-      </div>:<>
-        {!ratingQuestion&&<fieldset><legend>活动评分</legend>
-          <div className="participation-options">{[1,2,3,4,5].map(score=>
-            <label key={score}><input type="radio" name="rating" value={score} required/>{score} 分</label>)}</div>
-        </fieldset>}
-        {!textQuestion&&<label>反馈意见<textarea name="feedback" placeholder="分享这次体验或改进建议" rows={3} required maxLength={500}/></label>}
-      </>}
+      {!ratingQuestion&&<fieldset><legend>活动评分</legend>
+        <div className="participation-options">{[1,2,3,4,5].map(score=>
+          <label key={score}><input type="radio" name="rating" value={score} required/>{score} 分</label>)}</div>
+      </fieldset>}
+      {!textQuestion&&<label>反馈意见<textarea name="feedback" placeholder="分享这次体验或改进建议" rows={3} required maxLength={500}/></label>}
       <Questions items={questions}/>
       <div className="participation-row">
         <button type="button" onClick={()=>changeForm()}>取消</button>
-        <button className="participation-primary">{signing?(queued?'确认候补':'确认报名'):'提交反馈'}</button>
+        <button className="participation-primary">提交反馈</button>
       </div>
     </form>}
     {mine&&!mine.waiting&&<>

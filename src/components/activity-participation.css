@@ -9,17 +9,17 @@
 #root .circle-dialog .activity-participation .participation-options {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #root .circle-dialog .activity-participation .participation-row b {color:#3f546d}
 #root .circle-dialog .activity-participation .participation-row b[data-active=true] {color:#236451}
-#root .circle-dialog .activity-participation .participation-row span {font-size:13px;color:#566477}
-#root .circle-dialog .activity-participation .participation-row button:first-of-type {margin-left:auto}
+#root .circle-dialog .activity-participation .participation-row>span {font-size:13px;color:#566477}
+#root .circle-dialog .activity-participation .participation-row>button:first-of-type {margin-left:auto;max-width:100%}
+#root .circle-dialog .activity-participation .participation-row>button {display:inline-flex;align-items:center;gap:6px;}
 #root .circle-dialog .activity-participation button {
   border:1px solid #c6d2df;background:white;color:#364761;border-radius:6px;
   padding:7px 14px;cursor:pointer;font:500 14px/20px var(--ui-body-font);
 }
 #root .circle-dialog .activity-participation button:is(.participation-primary,[aria-pressed=true]) {color:white;background:#364761;border-color:#364761}
-#root .circle-dialog .activity-participation button.participation-danger {color:#a73526;border-color:#dbb8ae}
-#root .circle-dialog .activity-participation button:hover {box-shadow:0 0 0 2px #8192a64a}
+#root .circle-dialog .activity-participation button:disabled {opacity:.55;cursor:not-allowed}
+#root .circle-dialog .activity-participation button:hover:enabled {box-shadow:0 0 0 2px #8192a64a}
 #root .circle-dialog .activity-participation form {min-width:0;border-top:1px solid #d5dfe9;padding-top:12px;display:grid;gap:12px}
-#root .circle-dialog .activity-participation .participation-fields {display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr))}
 #root .circle-dialog .activity-participation :is(label,legend) {color:#303e53;font:500 14px/20px var(--ui-body-font)}
 #root .circle-dialog .activity-participation label {display:grid;gap:6px;min-width:0}
 #root .circle-dialog .activity-participation .participation-options label {display:inline-flex;gap:4px;align-items:center;cursor:pointer}

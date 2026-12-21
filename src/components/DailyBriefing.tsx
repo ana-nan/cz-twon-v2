@@ -11,6 +11,7 @@ import { guestBoards, visibleBoard } from '../data/communityRoles';
 import { Icon } from './Icon';
 import { publishedActivity } from '../data/activity';
 import { ActivityIsland } from './ActivityIsland';
+import { FeishuActivityAction } from './FeishuActivityAction';
 import { ActivityWishForm } from './ActivityWishForm';
 import type { useWishes } from '../hooks/useWishes';
 import { CommunitySidebar } from './CommunitySidebar';
@@ -21,7 +22,7 @@ const ExpertTalks = lazy(() => import('./ExpertTalks').then(module=>({default:mo
 
 export type CirclePosition = {board:string; feedQuery:string; expertQuery:string; offset:number; activityQuery?:string; wishQuery?:string};
 
-export function DailyBriefing({ postLink, onRead, onLike, onReply, identity, position, saved, publicName, banners, onBanner, posts, unread, onPost, onDismiss, onMarkAll, initialBoard = 'home', onCompose, onBoard, onVote, wishes, onLaunchWish }: FeedActions & { postLink:ReturnType<typeof usePostLink>; identity:IdentityProps; position:RefObject<CirclePosition | null>; saved: ReturnType<typeof useBookmarks>; publicName:string; banners: Banner[]; onBanner: (banner: Banner) => void; onVote: (id: string, option: number) => void; initialBoard?: string; onCompose: (activity?:boolean) => void; onBoard: (board: string) => void; posts: Post[]; unread: Post[]; onPost: (post: Post) => void; onDismiss: () => void; onMarkAll: () => void; wishes: ReturnType<typeof useWishes>; onLaunchWish: (id: string) => void; }) {
+export function DailyBriefing({ postLink, onRead, onLike, onReply, identity, position, saved, publicName, banners, onBanner, posts, unread, onPost, onDismiss, onMarkAll, initialBoard = 'home', onCompose, onBoard, onVote, wishes, onLaunchWish }: FeedActions & { postLink:ReturnType<typeof usePostLink>; identity:IdentityProps; position:RefObject<CirclePosition | null>; saved: ReturnType<typeof useBookmarks>; publicName:string; banners: Banner[]; onBanner: (banner: Banner) => void; onVote: (id: string, option: number) => void; initialBoard?: string; onCompose: () => void; onBoard: (board: string) => void; posts: Post[]; unread: Post[]; onPost: (post: Post) => void; onDismiss: () => void; onMarkAll: () => void; wishes: ReturnType<typeof useWishes>; onLaunchWish: (id: string) => void; }) {
   const guest=identity.access.guest;
   const [requestedBoard, updateBoard] = useState(initialBoard);
   const board = visibleBoard(requestedBoard==='activity-admin' && !identity.access.manageActivities ? 'heart' : requestedBoard,guest);
@@ -115,7 +116,7 @@ export function DailyBriefing({ postLink, onRead, onLike, onReply, identity, pos
   const fresh = new Set(unread.map(post => post.id));
   const date = new Intl.DateTimeFormat('zh-CN', { month:'long',day:'numeric',weekday:'long',timeZone:'Asia/Shanghai' }).format(new Date());
   const boardTitle = isPond ? '活动许愿池' : isExpert ? '大咖面对面' : isActivity ? activityTitles[board] : board === 'home' ? '今日推荐' : board === 'saved' ? '我的收藏' : editorialBoards.find(item => item.id === board)?.name;
-  function compose() { rememberPosition(); onCompose(isActivity); }
+  function compose() { rememberPosition(); onCompose(); }
   function wish() { setBoard('wish'); }
   return <div className="daily-briefing editorial-paper community-layout" data-guest={guest}>
     <div className="community-navigation">
@@ -160,7 +161,9 @@ export function DailyBriefing({ postLink, onRead, onLike, onReply, identity, pos
         <div className="feed-heading-actions">
           {isExpert && <div ref={setTalkToolbar}/>}
           <button className="community-sidebar-toggle" aria-label="搜索与社区发现" aria-controls="community-sidebar" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(true)}><Icon name="search" size={18}/></button>
-          {!isPond && !isExpert && board!=='activity-admin' && <button onClick={compose} title={isActivity ? '发起活动' : '发布创智圈动态'}><Icon name="plus" size={16}/>{isActivity ? '发起活动' : '发动态'}</button>}
+          {!isPond && !isExpert && board!=='activity-admin' && (isActivity
+            ? <FeishuActivityAction action="发起活动" className="island-action"/>
+            : <button onClick={compose} title="发布创智圈动态"><Icon name="plus" size={16}/>发动态</button>)}
         </div>
       </header>
       <section ref={feed} className={'editorial-feed' + (isPond ? ' community-pond-feed' : '')} tabIndex={0} aria-label={boardTitle}>
@@ -168,7 +171,7 @@ export function DailyBriefing({ postLink, onRead, onLike, onReply, identity, pos
         <ExpertTalks toolbar={talkToolbar} state={talks} selected={selectedTalk} select={setSelectedTalk} onNavigate={()=>{ setSidebarOpen(false); feed.current?.scrollTo({top:0}); }}
           onClearSearch={()=>setExpertQuery('')} name={publicName} words={words}/>
       </Suspense> : <>
-    {isActivity && <ActivityIsland key={board} embedded query={query} view={board} onReset={()=>setQuery('')} onAll={()=>setBoard('heart')} posts={posts} onPost={readPost} onCompose={compose} onWish={wish}/>}
+    {isActivity && <ActivityIsland key={board} embedded query={query} view={board} onReset={()=>setQuery('')} onAll={()=>setBoard('heart')} posts={posts} onPost={readPost} onWish={wish}/>}
     {storageError && <p role="status">浏览器存储不可用，收藏仅在本次打开期间保留。</p>}
     {postLink.message && <div className="feed-link-message" role="status">
       <Icon name="share" size={17}/>{postLink.message}
