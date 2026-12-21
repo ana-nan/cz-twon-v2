@@ -1,6 +1,19 @@
 import type { CSSProperties } from 'react';
 
 const paths = {
+  qr: <><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4m-7 0v-2m7-5h.01"/><path d="M6.5 6.5h.01m11 0h.01m-11 11h.01" strokeWidth="2.5"/></>,
+  pointer: <path d="m9 9 12 4-5 2 4 4-1.5 1.5-4-4-2 5ZM4 4l2 2M3 11h2m6-8v2M4 17l2-2m9-9 2-2"/>,
+  checklist: <path d="m3 6 1.5 1.5L7 4.8m3 1.4h11M3 12l1.5 1.5L7 10.8m3 1.4h11M3 18l1.5 1.5L7 16.8m3 1.4h11"/>,
+  preview: <><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></>,
+  upload: <path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>,
+  form: <><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1" fill="white"/><path d="M9 11h6m-6 4h4"/></>,
+  calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/></>,
+  clock: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
+  check: <path d="m4 12 5 5L20 6"/>,
+  filter: <path d="M4 7h8m4 0h4M4 17h3m4 0h9M12 4v6M7 14v6"/>,
+  ticket: <path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4ZM15 5v2m0 4v2m0 4v2"/>,
+
+  trash: <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>,
   home: <><path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/></>,
   bookmark: <path d="M6 4h12v17l-6-4-6 4Z"/>,
   share: <path d="m14 4 8 7-8 7v-4c-5 0-8 1.5-11 6 0-7 3-11 11-12z"/>,

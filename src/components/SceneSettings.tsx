@@ -1,6 +1,29 @@
-type Props = {night: boolean; onNight: (value: boolean) => void; birthday: boolean; onBirthday: () => void; music: boolean; onMusic: () => void; zoom: number; onZoom: (value: number) => void };
-export function SceneSettings({ night, onNight, birthday, onBirthday, music, onMusic, zoom, onZoom }: Props) {
+import { editorialBoards, type EditorialBoard } from '../data/editorial';
+import { demoPeople, type Person } from '../data/communityRoles';
+type Props = {boards:EditorialBoard[]|null;setBoards:(value:EditorialBoard[]|null)=>void;person:Person;switchPerson:(value:Person)=>void;night: boolean; onNight: (value: boolean) => void; birthday: boolean; onBirthday: () => void; music: boolean; onMusic: () => void; zoom: number; onZoom: (value: number) => void };
+export function SceneSettings({ boards,setBoards,person,switchPerson,night, onNight, birthday, onBirthday, music, onMusic, zoom, onZoom }: Props) {
   return <div className="scene-preferences">
+    {import.meta.env.DEV && <fieldset className="person-picker">
+      <legend>演示身份</legend>
+      <div>{(Object.keys(demoPeople) as Person[]).map(key=>
+        <button key={key} type="button" aria-pressed={person===key} onClick={()=>switchPerson(key)}>{demoPeople[key][0]}</button>
+      )}</div>
+      <small>{demoPeople[person][1]}。仅在本标签页模拟。</small>
+    </fieldset>}
+    {import.meta.env.DEV && person==='manager' && <fieldset className="demo-scope">
+      <legend>管理范围</legend>
+      <div className="scope-selector">
+        <button type="button" aria-pressed={boards===null} onClick={()=>setBoards(null)}>全站管理</button>
+        <button type="button" aria-pressed={boards!==null} onClick={()=>setBoards(boards??['learning'])}>按板块管理</button>
+      </div>
+      {boards!==null && <>
+        <div className="scope-options">{editorialBoards.map(({id,name})=>
+          <button key={id} type="button" aria-pressed={boards.includes(id)}
+            onClick={()=>setBoards(boards.includes(id)?boards.filter(b=>b!==id):[...boards,id])}>{name}</button>)}
+        </div>
+        <small>{boards.length?'仅能管理所选板块的帖子和评论。':'未选择板块，暂无管理权限。'}</small>
+      </>}
+    </fieldset>}
     <div className="lighting-options" aria-label="选择昼夜"><button className={!night ? 'chosen' : ''} aria-pressed={!night} onClick={() => onNight(false)}><span>☀</span><strong>晴日漫游</strong><small>阳光、微风与湖面</small></button><button className={night ? 'chosen' : ''} aria-pressed={night} onClick={() => onNight(true)}><span>☾</span><strong>星夜小聚</strong><small>星光与湖岸暖灯</small></button></div>
     <div className="preference-row"><div><strong>节日布置</strong><small>9·12 生日横幅与蛋糕</small></div><button className="preference-switch" role="switch" aria-label="节日布置" aria-checked={birthday} onClick={onBirthday}><i/></button></div>
     <div className="preference-row"><div><strong>小镇音乐</strong><small>散步时的轻柔背景音乐</small></div><button className="preference-switch" role="switch" aria-label="小镇音乐" aria-checked={music} onClick={onMusic}><i/></button></div>

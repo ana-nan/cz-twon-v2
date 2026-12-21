@@ -23,7 +23,9 @@ export function updateLocalTalks(action:Record<string,unknown>,admin:boolean,now
       return text;
     };
     rows.unshift({id:'demo-'+crypto.randomUUID(),title:value('title'),guest:value('guest'),affiliation:value('affiliation'),
-      guestBio:value('guestBio'),summary:value('summary'),questions:[],start,end});
+      guestBio:value('guestBio'),summary:value('summary'),questions:[],start,end,
+      cover:typeof action.cover==='string'?action.cover:undefined,
+      guestAvatar:typeof action.guestAvatar==='string'?action.guestAvatar:undefined});
   } else {
     const talk=rows.find(t=>t.id===action.talk);
     if(!talk)throw new Error('未找到本机场次。');
@@ -45,6 +47,7 @@ export function updateLocalTalks(action:Record<string,unknown>,admin:boolean,now
       else throw new Error('当前身份无法执行此操作。');
     }
   }
-  localStorage.setItem(key,JSON.stringify(rows));
+  try { localStorage.setItem(key,JSON.stringify(rows)); }
+  catch { throw new Error('场次保存失败，请检查浏览器存储空间。'); }
   return rows;
 }

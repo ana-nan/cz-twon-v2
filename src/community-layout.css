@@ -282,7 +282,6 @@
 #root .circle-dialog .community-activities .island-empty button {border:0;background:transparent;color:var(--ui-action);font:500 14px/24px var(--ui-body-font);}
 #root .circle-dialog .community-layout .activity-wish-link {display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;margin:16px 0 0;padding:16px;border:0;border-radius:2px;background:var(--ui-surface);color:var(--ui-action);font:500 14px/20px var(--ui-body-font);}
 #root .circle-dialog .community-layout .activity-wish-link:hover {background:var(--ui-selected);}
-#root .circle-dialog .community-activity-notices {margin:24px 0 0;padding:16px 0 0;border-top:1px solid var(--ui-line);color:var(--ui-muted);font:600 14px/20px var(--ui-body-font);letter-spacing:0;}
 #root .circle-dialog .community-layout .expert-board {min-width:0;}
 #root .circle-dialog .community-sidebar-toggle,
 #root .circle-dialog .community-sidebar-close,
@@ -332,6 +331,9 @@
     border-top:1px solid #ffffff26;overflow-x:auto;overflow-y:hidden;
   }
   #root .circle-dialog .community-layout .editorial-nav>button {width:auto;min-height:34px;padding:6px 10px;font-size:13px;}
+  #root .circle-dialog .community-layout[data-guest=true] .editorial-nav:not(.community-talk-nav)>button {
+    flex:1 1 auto;justify-content:center;gap:5px;padding-inline:4px;
+  }
   #root .circle-dialog .community-layout:has(.community-talk-nav button[aria-pressed=true]) .home-banner {display:none;}
   #root .circle-dialog .community-layout>.circle-workspace {display:flex;flex:1;min-height:0;padding:16px 16px 0;}
   #root .circle-dialog .community-layout .banner-poster {height:112px;}
@@ -350,6 +352,7 @@
   #root .circle-dialog .community-activities .island-event-copy>span {font-size:15px;line-height:26px;}
 }
 @media(max-width:440px) {
+  #root .circle-dialog .community-layout[data-guest=true] .editorial-nav:not(.community-talk-nav)>button svg {display:none;}
   #root .circle-dialog .community-layout .feed-heading-actions {gap:4px;}
   #root .circle-dialog .community-layout .feed-heading-actions>button {padding-inline:8px;}
   #root .circle-dialog .community-layout .circle-section-title {gap:6px;}

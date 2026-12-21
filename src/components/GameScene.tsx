@@ -7,7 +7,7 @@ import { SceneWordmark } from './SceneWordmark';
 import { KnowledgeGuardian } from './KnowledgeGuardian';
 import { GuardianSpeech } from './GuardianSpeech';
 import { guardianPlacement as guardian } from '../world/guardian';
-import { type CSSProperties, Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { WORLD, asset, scenePlaces, getPlace, type Outfit, type Place } from '../data/town';
 import { SCENE_CHARACTER_HEIGHT, SCENE_CHARACTER_WIDTH_RATIO } from '../data/characterScale';
 import './scene-residents.css';
@@ -20,21 +20,21 @@ import { BirthdayScene } from './BirthdayScene';
 import { Character } from './Character';
 import { EmoteGlyph, type EmoteName } from './EmoteGlyph';
 
-type Props = { zoom: number; night: boolean; outfit: Outfit; disabled: boolean; travel: { place: Place; sequence: number } | null; selected: Place | null; message: string; birthdayVisible: boolean; onVisit: (place: Place) => void; onInteract: (place: Place) => void; onBroadcast?: (event: PlazaBroadcastInput) => void };
+type Props = { guest?: boolean; zoom: number; night: boolean; outfit: Outfit; disabled: boolean; travel: { place: Place; sequence: number } | null; selected: Place | null; message: string; birthdayVisible: boolean; onVisit: (place: Place) => void; onInteract: (place: Place) => void; onBroadcast?: (event: PlazaBroadcastInput) => void };
 const EMOTES: EmoteName[] = ['happy', 'love', 'wow', 'angry', 'tear', 'shy'];
 const EMOTE_LABELS: Record<EmoteName, string> = { happy: '开心', love: '喜欢', wow: '惊讶', angry: '生气', tear: '难过', shy: '害羞' };
-export function GameScene({ zoom, night, outfit, disabled, travel, message, birthdayVisible, onVisit, onInteract, onBroadcast }: Props) {
+export function GameScene({ guest = false, zoom, night, outfit, disabled, travel, message, birthdayVisible, onVisit, onInteract, onBroadcast }: Props) {
   const originalScene = useOriginalSceneAssets();
   const viewport = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: WORLD.width, height: WORLD.height });
-  const [nearest, setNearest] = useState<Place | null>(null);
+  const island = getPlace('heart');
   const [wheelOpen, setWheelOpen] = useState(false);
   const [guardianOpen, setGuardianOpen] = useState(false);
   const [emote, setEmote] = useState<{ glyph: EmoteName; sequence: number } | null>(null);
   const emoteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastNpcBubbles = useRef(new Map<string, string>());
-  const movement = usePlayerMovement(disabled || guardianOpen, () => { if (nearest) onInteract(nearest); }, () => setWheelOpen(value => !value), birthdayVisible ? birthdayNavigation : classicNavigation);
+  const movement = usePlayerMovement(disabled || guardianOpen, interactNearby, () => setWheelOpen(value => !value), birthdayVisible ? birthdayNavigation : classicNavigation);
   const worldRuntime = useRef<WorldRuntimeInput>({night,player:movement.position,impulses:[]});
   worldRuntime.current.night = night;
   worldRuntime.current.player = movement.position;
@@ -69,14 +69,12 @@ export function GameScene({ zoom, night, outfit, disabled, travel, message, birt
       lastNpcBubbles.current.set(person.name, bubble);
     }
   }, [townLife.characters, townLife.guardianBubble, onBroadcast]);
-  useEffect(() => {
-    const distance = (place: Place) => {
-      const point = place.approach;
-      return Math.hypot(point.x - movement.position.x, point.y - movement.position.y);
-    };
-    const close = [...scenePlaces].sort((a, b) => distance(a) - distance(b))[0];
-    setNearest(distance(close) < 110 ? close : null);
-  }, [movement.position]);
+  function interactNearby() {
+    const { x, y } = movement.position;
+    const distance = (place: Place) => Math.hypot(place.approach.x - x, place.approach.y - y);
+    const nearest = scenePlaces.filter(place => !guest || place.id === 'notice').sort((a, b) => distance(a) - distance(b))[0];
+    if (nearest && distance(nearest) < 110) onInteract(nearest);
+  }
   const pickEmote = (glyph: EmoteName) => {
     setWheelOpen(false);
     setEmote(current => ({ glyph, sequence: (current?.sequence ?? 0) + 1 }));
@@ -107,16 +105,16 @@ export function GameScene({ zoom, night, outfit, disabled, travel, message, birt
         <WorldEnvironment night={night} runtime={worldRuntime} registeredCutouts layeredScene={originalScene}/>
         <OriginalSceneLayers night={night} scene={originalScene}/>
         <KnowledgeGuardian bubble={townLife.guardianBubble} nearby={guardianNearby} speaking={guardianOpen} disabled={disabled} onOpen={() => { setWheelOpen(false); setGuardianOpen(open => !open); }}/>
-        {scenePlaces.filter(place => place.id === 'heart').map(place => <Fragment key={place.id}>
-          <button type="button" className="destination-hotspot" aria-label="进入活动岛" style={{ left: place.position.x, top: place.position.y, width: place.width, height: place.height }} onClick={() => onVisit(place)}><span className="destination-halo"/></button>
-        </Fragment>)}
+        {!guest && <>
+          <button type="button" className="destination-hotspot" aria-label="进入活动岛" style={{ left: island.position.x, top: island.position.y, width: island.width, height: island.height }} onClick={() => onVisit(island)}><span className="destination-halo"/></button>
+          <button className="venue-ui-card island-ui-card" aria-label="活动岛" onClick={()=>onVisit(island)}><SceneWordmark text="活动岛"/></button>
+          <WishingPoolScene onVisit={onVisit}/>
+        </>}
         <button className="destination-hotspot" aria-label="创智圈：打开创智圈" title="看看小镇的新动态" style={{left:235,top:730,width:330,height:160}} onClick={()=>onVisit(getPlace('notice'))}><span className="destination-halo"/></button>
-        <button className="venue-ui-card island-ui-card" aria-label="活动岛" onClick={()=>onVisit(getPlace('heart'))}><SceneWordmark text="活动岛"/></button>
         <CircleNoticeboard onOpen={()=>onVisit(getPlace('notice'))}/>
         <div className="circle-residents" aria-label="围坐交流的小龙">
-          {[{id:'player',x:146,y:657,label:'晴天小龙',anonymous:false},{id:'mushroom',x:250,y:647,label:'蘑菇小龙',anonymous:false},{id:'player',x:345,y:673,label:'匿名龙',anonymous:true}].map(person=><button key={person.label} className={'circle-resident '+(person.anonymous?'anonymous-resident':'')} style={{left:person.x,top:person.y,zIndex:person.y,width:SCENE_CHARACTER_HEIGHT * SCENE_CHARACTER_WIDTH_RATIO,height:SCENE_CHARACTER_HEIGHT}} aria-label={person.label+'：加入创智圈讨论'} onClick={()=>onVisit(getPlace(person.anonymous?'voice':'notice'))}><span className="resident-body"><img src={asset('characters/'+person.id+'.png')} alt="" draggable={false}/></span></button>)}
+          {[{id:'player',x:146,y:657,label:'晴天小龙',anonymous:false},{id:'mushroom',x:250,y:647,label:'蘑菇小龙',anonymous:false},{id:'player',x:345,y:673,label:'匿名龙',anonymous:true}].filter(person=>!guest||!person.anonymous).map(person=><button key={person.label} className={'circle-resident '+(person.anonymous?'anonymous-resident':'')} style={{left:person.x,top:person.y,zIndex:person.y,width:SCENE_CHARACTER_HEIGHT * SCENE_CHARACTER_WIDTH_RATIO,height:SCENE_CHARACTER_HEIGHT}} aria-label={person.label+'：加入创智圈讨论'} onClick={()=>onVisit(getPlace(person.anonymous?'voice':'notice'))}><span className="resident-body"><img src={asset('characters/'+person.id+'.png')} alt="" draggable={false}/></span></button>)}
         </div>
-        <WishingPoolScene onVisit={onVisit}/>
         {birthdayVisible && <BirthdayScene celebrating={townLife.celebrating}/>}
 
         {movement.target && <span className="walk-target" style={{ left: movement.target.x, top: movement.target.y }} />}

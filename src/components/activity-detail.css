@@ -1,0 +1,90 @@
+#root .town-dialog.circle-dialog:has(>.event-detail) {
+  --event-inset:clamp(16px,4vw,32px);
+  width:min(800px,calc(100vw - 24px)); max-height:92dvh; overflow:auto;
+  padding:0; overscroll-behavior:contain; scrollbar-width:thin; border-radius:14px;
+}
+#root .circle-dialog:has(>.event-detail)>.dialog-heading {
+  position:relative; margin:0; background:var(--ui-paper); padding:22px var(--event-inset) 0;
+  border:0; overflow-wrap:anywhere;
+}
+#root .circle-dialog:has(>.event-detail)>.dialog-heading .small-eyebrow {
+  font:500 13px/20px var(--ui-body-font);letter-spacing:0;color:var(--ui-action);
+}
+#root .circle-dialog:has(>.event-detail)>.dialog-heading h2 {font-size:22px;margin-top:4px;}
+#root .circle-dialog .event-detail {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:20px; padding:18px var(--event-inset) 26px;
+  color:var(--ui-ink);overflow-wrap:anywhere;
+}
+#root .circle-dialog .event-detail :is(h3,p,dl,dd) {margin:0;}
+#root .circle-dialog .event-detail h3 {font:600 17px/26px var(--ui-title-font);}
+#root .circle-dialog .event-detail summary {color:var(--ui-action);cursor:pointer;}
+#root .circle-dialog .event-overview {
+  display:grid; grid-template-columns:41% minmax(0,1fr); align-items:center; gap:24px;
+}
+#root .circle-dialog .event-overview img {
+  width:100%;aspect-ratio:16/9; display:block; border-radius:8px; object-fit:cover;background:#eff2f7;
+}
+#root .circle-dialog .event-overview>div {display:grid;gap:9px;}
+#root .circle-dialog .event-overview strong {color:var(--ui-action);}
+#root .circle-dialog .event-overview strong span {
+  display:inline-block;margin-left:8px; padding:2px 8px; font-size:13px;
+  color:var(--ui-action);background:var(--ui-selected);border-radius:4px;
+}
+#root .circle-dialog .event-overview p {display:flex;align-items:center;gap:8px;line-height:22px;}
+#root .circle-dialog .event-overview p svg {flex:none;color:var(--ui-muted);}
+#root .circle-dialog .event-overview .identity-avatar {width:26px;height:26px;}
+#root .circle-dialog .event-description>p {white-space:pre-wrap;font-size:15px;line-height:1.85;margin:8px 0 16px;}
+#root .circle-dialog .event-description dl {
+  display:grid; grid-template-columns:6em minmax(0,1fr);gap:8px;line-height:22px;
+}
+#root .circle-dialog .event-description dt {color:var(--ui-muted);}
+#root .circle-dialog .event-description dd {white-space:pre-line;}
+#root .circle-dialog :is(.event-tools,.event-review) {
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--ui-line);
+}
+#root .circle-dialog .event-detail :is(.event-share,.event-review) button {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;
+  padding:7px 12px;font:500 14px/20px var(--ui-body-font); color:var(--ui-action);
+  background:var(--ui-surface);border:0;border-radius:5px;cursor:pointer;box-shadow:none;
+}
+#root .circle-dialog .event-detail :is(.event-share,.event-review) button:not(:disabled):hover {background:var(--ui-selected);}
+#root .circle-dialog .event-detail :is(.event-share,.event-review) button:is(.event-primary,[aria-expanded=true]) {
+  background:var(--ui-button);color:white;
+}
+#root .circle-dialog .event-detail .event-primary:not(:disabled):hover {background:var(--ui-rail);}
+#root .circle-dialog .event-review {justify-content:flex-end;}
+#root .circle-dialog .event-review p {flex:1 0 100%;}
+#root .circle-dialog .event-detail :is(.event-review,.event-admin-tabs) button.event-delete {
+  display:inline-flex;align-items:center;gap:5px;cursor:pointer;
+  color:#a33632;background:transparent;margin-left:auto;
+}
+#root .circle-dialog .event-detail .event-review button.event-delete {margin:0 auto 0 0;}
+#root .circle-dialog .event-detail :is(.event-review,.event-admin-tabs) button.event-delete:hover {background:#fceeed;}
+#root .circle-dialog .event-detail :is(.event-share,.event-review) :is(textarea,select) {
+  border:1px solid var(--ui-line);background:#fff;color:var(--ui-ink);padding:8px;border-radius:5px;
+  max-width:100%;font:400 14px/22px var(--ui-body-font);
+}
+#root .circle-dialog .event-detail :is(.event-share,.event-review) textarea {width:100%;resize:vertical;}
+#root .circle-dialog .event-detail :is(.event-print,.event-copy) {
+  display:grid;align-items:center;padding:16px;margin-top:12px;gap:14px;justify-items:start;
+  border:1px solid var(--ui-line);border-radius:8px;
+}
+#root .circle-dialog .event-print {grid-template-columns:minmax(140px,210px) minmax(0,1fr);}
+#root .circle-dialog .event-detail canvas {display:block;width:100%;max-width:240px;}
+#root .circle-dialog .event-application>*+* {margin-top:10px;}
+#root .circle-dialog :is(.event-code,.event-application) {padding:14px;background:var(--ui-surface);border-radius:6px;}
+#root .circle-dialog .event-code canvas {margin:12px auto;}
+#root .circle-dialog .event-print>div {display:grid;gap:16px;justify-items:start;}
+#root .circle-dialog .event-share label {display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
+#root .circle-dialog .event-swatches {display:flex;flex-wrap:wrap;gap:8px;}
+#root .circle-dialog .event-detail .event-share .event-swatches button {border-radius:50%;min-height:24px;width:24px;}
+#root .circle-dialog .event-swatches [aria-pressed=true] {outline:1px solid var(--ui-button);outline-offset:2px;}
+#root .circle-dialog .event-detail .event-discussion {display:grid;gap:12px;}
+#root .circle-dialog .event-discussion :is(.discussion-replies,.discussion-compose) {margin:0;padding:0;}
+#root .circle-dialog .event-discussion .comment {padding:12px 0;}
+#root .circle-dialog .event-discussion .comment p {margin-top:5px;}
+@media(max-width:600px) {
+  #root .circle-dialog .event-detail :is(.event-overview,.event-print) {grid-template-columns:minmax(0,1fr);gap:14px;}
+  #root .circle-dialog .event-overview picture img {aspect-ratio:4/3;max-height:35dvh;object-fit:contain;}
+  #root .circle-dialog .event-detail .event-share button {font-size:13px;padding-inline:9px;}
+}

@@ -1,0 +1,42 @@
+/* The identity menu shows content scope separately from management shortcuts. */
+#root .circle-dialog .role-list .staff-tools>summary {
+  gap:6px;padding:10px 8px 5px;font-size:14px;font-weight:600;color:var(--ui-ink);list-style:none;
+}
+#root .circle-dialog .staff-tools summary::-webkit-details-marker {display:none}
+#root .circle-dialog .staff-tools>summary small {margin-left:auto;}
+#root .circle-dialog .staff-tools>summary svg {color:var(--ui-muted)}
+#root .circle-dialog .staff-tools .staff-scopes {
+  margin:6px 0 2px;padding:0 10px;border-radius:8px;background:#f1f4f7;
+}
+#root .circle-dialog .staff-scopes>div {padding:9px 0}
+#root .circle-dialog .staff-scopes>div+div {border-top:1px solid var(--ui-line)}
+#root .circle-dialog .staff-scopes dt {font:600 13px/20px var(--ui-body-font);color:var(--ui-rail)}
+#root .circle-dialog .staff-scopes dd {margin:2px 0 0;font:400 12px/18px var(--ui-body-font);color:var(--ui-muted)}
+#root .circle-dialog .staff-actions {
+  display:grid;grid-template-columns:1fr 1fr;gap:2px 6px;margin-top:6px;
+}
+#root .circle-dialog .staff-actions>:is(div,details,form) {grid-column:1/-1}
+#root .circle-dialog .staff-actions>button,
+#root .circle-dialog .staff-talk>button:first-child {
+  display:flex;align-items:center;gap:8px;padding:8px;border-radius:6px;font-size:13px;
+}
+#root .circle-dialog .staff-actions .staff-talk {display:flex;align-items:center;justify-content:space-between}
+#root .circle-dialog .staff-talk>button:first-child {flex:auto}
+#root .circle-dialog .staff-talk>button+button {font-size:12px;color:var(--ui-muted)}
+#root .circle-dialog .staff-actions form {flex-wrap:wrap;padding:0 4px 6px}
+#root .circle-dialog .staff-actions input {font-size:13px;border:1px solid var(--ui-line);border-radius:5px}
+#root .circle-dialog .staff-actions form p {flex-basis:100%;margin:4px;color:#a53225;font-size:12px}
+#root .circle-dialog .staff-actions .mute-list {border-top:1px solid var(--ui-line);padding:8px 8px 3px}
+#root .circle-dialog .staff-actions .mute-list summary {display:flex;align-items:center;justify-content:space-between;list-style:none}
+#root .circle-dialog .staff-actions .mute-list summary::after {
+  content:'';width:5px;height:5px;margin-right:5px;border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(45deg)
+}
+#root .circle-dialog .staff-actions .mute-list[open] summary::after {transform:rotate(135deg)}
+#root .circle-dialog .staff-actions .mute-list p {color:var(--ui-muted);margin:8px 0 0;font-size:12px}
+#root .circle-dialog .staff-actions .mute-list .role-row span {overflow-wrap:anywhere}
+#root .circle-dialog .staff-actions .mute-list .role-row button {flex:none}
+#root .circle-dialog .staff-tools[open]>summary small span:first-child,
+#root .circle-dialog .staff-tools:not([open])>summary small span+span {display:none}
+@media (max-width:740px) {
+  #root .circle-dialog .community-navigation-footer .identity-controls .identity-menu-trigger svg {display:block}
+}

@@ -1,6 +1,5 @@
 import { createPortal } from 'react-dom';
 import { beijingTime, beijingInputValue } from '../data/townTime';
-import { asset } from '../data/town';
 import { QuestionWall } from './QuestionWall';
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { talkIntroLimit } from '../data/talkLimits.mjs';
@@ -9,6 +8,7 @@ import { archiveQuestions, phaseOf, type ExpertTalk } from '../data/expertTalks'
 import { useExpertTalks } from '../hooks/useExpertTalks';
 import { isLocalTalk } from '../data/localTalks';
 import { Icon } from './Icon';
+import { TalkImageFields, type TalkImages } from './TalkImages';
 import './expert-talks.css';
 
 const date = new Intl.DateTimeFormat('zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Shanghai'});
@@ -80,6 +80,8 @@ export function ExpertTalks({name, words, toolbar, onNavigate, onClearSearch, st
   const [panel,setPanel]=useState<'none'|'manage'>('none');
 
   const [invitation,setInvitation]=useState('');
+  const [images,setImages]=useState<TalkImages>({});
+  const [processing,setProcessing]=useState(false);
   const [draft,setDraft]=useState(()=>({title:'',guest:'',affiliation:'',guestBio:'',summary:'',start:beijingInputValue(Date.now()),end:beijingInputValue(Date.now()+2*3600000)}));
   const host = canManage && Boolean(board?.host);
   const [previewGuest,setPreviewGuest]=useState(false);
@@ -103,8 +105,9 @@ export function ExpertTalks({name, words, toolbar, onNavigate, onClearSearch, st
   function open(id:string) {setPreviewGuest(false);setIntroId('');onNavigate();if (id) choose(id);select(id);setPanel('none');}
   async function create(e:FormEvent) {
     e.preventDefault();
-    if (!scheduler) return;
-    const data=await execute({...draft,type:host?'create':'createLocal',start:beijingTime(draft.start),end:beijingTime(draft.end)});
+    if (!scheduler || processing || busy) return;
+    const data=await execute({...draft,...images,type:host?'create':'createLocal',start:beijingTime(draft.start),end:beijingTime(draft.end)});
+    if(data) setImages({});
     if(data && !host) {
       setDraft({...draft,title:'',guest:'',affiliation:'',guestBio:'',summary:''});
       open(data.talks[0].id);
@@ -129,10 +132,11 @@ export function ExpertTalks({name, words, toolbar, onNavigate, onClearSearch, st
         {!host&&<small>仅本浏览器可见。正式发布请在「我的身份」验证主持人凭证。</small>}
         <label>话题名称<input required maxLength={80} value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})}/></label>
         <div className="expert-pair"><label>来访嘉宾<input required maxLength={30} value={draft.guest} onChange={e=>setDraft({...draft,guest:e.target.value})}/></label><label>单位或研究方向<input required maxLength={80} value={draft.affiliation} onChange={e=>setDraft({...draft,affiliation:e.target.value})}/></label></div>
+        <TalkImageFields images={images} disabled={processing||busy} onChange={setImages} onPending={setProcessing}/>
         <label><span>嘉宾介绍<small aria-hidden="true">{draft.guestBio.length} / {talkIntroLimit}</small></span><textarea aria-label="嘉宾介绍" required maxLength={talkIntroLimit} rows={5} value={draft.guestBio} onChange={e=>setDraft({...draft,guestBio:e.target.value})} placeholder="介绍嘉宾的经历和擅长的领域"/></label>
         <label><span>内容介绍<small aria-hidden="true">{draft.summary.length} / {talkIntroLimit}</small></span><textarea aria-label="内容介绍" required maxLength={talkIntroLimit} rows={5} value={draft.summary} onChange={e=>setDraft({...draft,summary:e.target.value})} placeholder="这次交流会聊到哪些问题？"/></label>
         <div className="expert-pair"><label>开始时间（北京）<input type="datetime-local" required value={draft.start} onChange={e=>setDraft({...draft,start:e.target.value})}/></label><label>结束时间（北京）<input type="datetime-local" required value={draft.end} onChange={e=>setDraft({...draft,end:e.target.value})}/></label></div>
-        <button className="expert-primary" disabled={busy||!board}>{host?'创建场次并签发嘉宾邀请码':'创建本机场次'}</button></form>
+        <button className="expert-primary" disabled={processing||busy||!board}>{host?'创建场次并签发嘉宾邀请码':'创建本机场次'}</button></form>
       {invitation && <div className="expert-invite" role="status"><strong>本场嘉宾邀请码</strong><pre>{invitation}</pre><small>将邀请码交给本场嘉宾，到结束时间自动失效。</small></div>}
       {localAdmin&&board?.talks.filter(t=>isLocalTalk(t.id)).map(t=><div key={t.id} className="expert-manage-row">
         <strong>{t.title}</strong><button onClick={()=>{if(window.confirm('删除本机场次及相关问答？'))void execute({type:'removeLocal',talk:t.id});}}>删除本机场次</button>
@@ -144,14 +148,14 @@ export function ExpertTalks({name, words, toolbar, onNavigate, onClearSearch, st
       {words.length > 0 && !searchableTalks.length && <p className="expert-muted" role="status">没有找到匹配的场次或问答。</p>}
     </> : talk && <div className="expert-session" key={talk.id} data-upcoming={upcoming}>
       <header className="expert-room">
-        <img src={asset(coverFor(talk,volume).art)} alt=""/>
+        <img src={coverFor(talk,volume).art} alt=""/>
         <div className="session-meta">
           <TalkStatus className="expert-phase" phase={phaseOf(talk,now)}/>
           <span>VOL. {String(volume).padStart(2,'0')}</span>
           <time title={timing(talk)} dateTime={new Date(talk.start).toISOString()}>{timeRange(talk)}</time>
         </div>
         <h4>{printTitle(talk)}</h4>
-        <p><strong>{talk.guest}</strong><svg role="img" aria-label="认证嘉宾" viewBox="0 0 20 20" width="16" height="16">
+        <p>{talk.guestAvatar && <img className="talk-portrait" src={talk.guestAvatar} alt=""/>}<strong>{talk.guest}</strong><svg role="img" aria-label="认证嘉宾" viewBox="0 0 20 20" width="16" height="16">
           <circle cx="10" cy="10" r="9" fill="currentColor"/><path d="m5.5 10 3 3 6-6" fill="none" stroke="var(--ui-rail)" strokeWidth="2"/>
         </svg>{talk.affiliation}
           {!upcoming && <button type="button" className="session-intro-toggle" aria-expanded={showIntro}

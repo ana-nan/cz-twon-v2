@@ -1,11 +1,11 @@
-import { ManageContent } from './Moderation';
+import { AuthorAvatar, ContentBadges, ManageContent, Moderation } from './Moderation';
 import { feedTopics } from '../data/discussions';
-import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react';
-import { boardOf, editorialBoards, featuredIds } from '../data/editorial';
-import { publishSharedPost } from '../data/postSharing';
-import { asset, type Post } from '../data/town';
+import { useContext, useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react';
+import { boardOf, editorialBoards } from '../data/editorial';
+import { PostShare } from './PostShare';
+import type { Post } from '../data/town';
 import type { TextRun } from '../data/postText';
-import { AnonymousAvatar, AnonymousIdentityPanel } from './AnonymousIdentityPicker';
+import { AnonymousIdentityPanel } from './AnonymousIdentityPicker';
 import { Icon } from './Icon';
 import { DragonSticker } from './MessageExpressions';
 import { PostReplyForm } from './PostDiscussion';
@@ -18,7 +18,6 @@ export type FeedActions = {
   onRead: (post:Post) => void;
   onLike: (id:string) => void;
   onReply: (id:string, text:string, runs?:TextRun[]) => void;
-  onPin?: (postId:string,replyId:string) => void;
 };
 
 type Props = FeedActions & {
@@ -30,49 +29,6 @@ type Props = FeedActions & {
   onBoard:(board:string)=>void;
   target?:{comments:boolean;shared?:boolean};
 };
-
-const shareMessages = {
-  idle:'', manual:'', publishing:'正在生成链接…', copied:'链接已复制', error:'转发失败，请稍后重试',
-};
-
-function PostShare({post}:{post:Post}) {
-  const [status,setStatus] = useState<keyof typeof shareMessages>('idle');
-  const link = new URL('?' + new URLSearchParams({post:post.id}), window.location.href).href;
-  useEffect(() => {
-    if (status !== 'copied' && status !== 'error') return;
-    const timer = window.setTimeout(() => setStatus('idle'), 2600);
-    return () => clearTimeout(timer);
-  }, [status]);
-
-  async function copyLink() {
-    setStatus('publishing');
-    // Seed posts and links received from others already have a public ID.
-    if (post.owned) {
-      try { await publishSharedPost(post); }
-      catch { setStatus('error'); return; }
-    }
-    try {
-      await navigator.clipboard.writeText(link);
-      setStatus('copied');
-    } catch {
-      setStatus('manual');
-    }
-  }
-
-  return <>
-    <span className="feed-share">
-      <button type="button" title="复制动态链接" disabled={status==='publishing'} onClick={copyLink}>
-        <Icon name="share" size={17}/>转发
-      </button>
-      <span role="status">{shareMessages[status]}</span>
-    </span>
-    {status==='manual' && <div className="feed-link-message">
-      <label>请手动复制链接<input readOnly autoFocus value={link}
-        onFocus={event=>event.currentTarget.select()} onClick={event=>event.currentTarget.select()}/></label>
-      <button type="button" aria-label="关闭链接" onClick={()=>setStatus('idle')}><Icon name="close" size={16}/></button>
-    </div>}
-  </>;
-}
 
 function FeedBody({post, target, onRead, unread}:Pick<Props,'post'|'target'|'onRead'|'unread'>) {
   const text = useRef<HTMLParagraphElement>(null);
@@ -129,7 +85,8 @@ function FeedBody({post, target, onRead, unread}:Pick<Props,'post'|'target'|'onR
   </>;
 }
 
-export function FeedPost({post,unread,saved,onBookmark,onVote,onBoard,target,onLike,onPin,onReply,onRead}:Props) {
+export function FeedPost({post,unread,saved,onBookmark,onVote,onBoard,target,onLike,onReply,onRead}:Props) {
+  const guest=useContext(Moderation)?.access.guest;
   const article = useRef<HTMLElement>(null);
   const editor = useRef<HTMLDivElement>(null);
   const commentsId = useId();
@@ -138,7 +95,6 @@ export function FeedPost({post,unread,saved,onBookmark,onVote,onBoard,target,onL
   const [zoom,setZoom] = useState(false);
   const board = editorialBoards.find(item=>item.id===boardOf(post))!;
   const topic = feedTopics[post.id];
-  const featured = featuredIds.includes(post.id);
   const pinned = post.comments.find(c=>c.id===post.pinnedReplyId);
   const comments = pinned ? [pinned,...post.comments.filter(c=>c!==pinned)] : post.comments;
 
@@ -156,15 +112,14 @@ export function FeedPost({post,unread,saved,onBookmark,onVote,onBoard,target,onL
   return <article className="feed-post" ref={article} tabIndex={-1} aria-label={post.title}
     onClickCapture={()=>{ if (unread) onRead(post); }}>
     <div className="feed-avatar">
-      {post.category==='voice' ? <AnonymousAvatar identity={post.anonymousIdentity}/> :
-        <span className="identity-avatar public-avatar"><img src={post.customAvatar??asset('characters/'+post.avatar+'.png')} alt=""/></span>}
+      <AuthorAvatar post={post}/>
       {unread && <i aria-label="未读"/>}
     </div>
     <div className="feed-content">
       <header className="feed-author">
         <strong>{post.author}</strong>
         {target?.shared && <span className="feed-shared"><Icon name="share" size={14}/>分享的动态</span>}
-        {featured && <span className="feed-pick"><Icon name="sparkle" size={13}/>精选</span>}
+        <ContentBadges post={post}/>
         {post.time!=='推荐阅读' && !(target?.shared && post.time==='来自转发') && <time>{post.time}</time>}
         <ManageContent post={post}/>
       </header>
@@ -186,30 +141,29 @@ export function FeedPost({post,unread,saved,onBookmark,onVote,onBoard,target,onL
           setWriting(!writing);
           if (!writing) setAll(true);
         }}><Icon name="chat" size={17}/>评论{comments.length>0 && ' '+comments.length}</button>
-        <button type="button" aria-pressed={saved} aria-label={(saved?'取消收藏：':'收藏：')+post.title} onClick={onBookmark}>
+        {!guest&&<button type="button" aria-pressed={saved} aria-label={(saved?'取消收藏：':'收藏：')+post.title} onClick={onBookmark}>
           <Icon name="bookmark" size={17}/>{saved?'已收藏':'收藏'}
-        </button>
+        </button>}
         <PostShare post={post}/>
       </div>
       <div id={commentsId}>
         {comments.length>0 && <div className="feed-replies">
           {(all ? comments : comments.slice(0,1)).map(comment=>
             <div className="feed-reply" key={comment.id}>
-              <strong>{comment.author}</strong>
-              {comment===pinned && <small>精选</small>}
+              <AuthorAvatar post={post} reply={comment}/><strong>{comment.author}</strong>
+              <ContentBadges post={post} reply={comment}/>
               <MessageText body={comment.text} textRuns={comment.textRuns}/>
               {comment.sticker && <DragonSticker id={comment.sticker}/>}
               <ManageContent post={post} reply={comment}/>
-              {onPin && <button type="button" className="feed-pin" aria-pressed={comment===pinned} onClick={()=>onPin(post.id,comment.id)}>
-                {comment===pinned?'取消置顶':'精选置顶'}
-              </button>}
             </div>)}
           {comments.length>1 && <button className="feed-toggle" type="button" aria-expanded={all}
             onClick={()=>setAll(!all)}>{all?'收起评论':'查看全部 '+comments.length+' 条评论'}</button>}
         </div>}
         {writing && <div ref={editor} className="feed-editor">
+          {guest&&post.category==='voice'?<small>当前身份无法参与此讨论。</small>:<>
           {post.category==='voice' && <AnonymousIdentityPanel compact/>}
           <PostReplyForm inline onReply={(text,runs)=>{onReply(post.id,text,runs);setAll(true);}}/>
+          </>}
         </div>}
       </div>
     </div>

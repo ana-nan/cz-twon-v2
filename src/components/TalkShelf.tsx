@@ -17,8 +17,11 @@ const covers = {
 };
 const editions = Object.values(covers).reverse();
 export function coverFor(talk:ExpertTalk, volume:number) {
-  if (Object.hasOwn(covers,talk.id)) return covers[talk.id as keyof typeof covers];
-  return {...editions[(volume-1)%editions.length], topic:talk.title};
+  if (talk.cover) return {topic:talk.title, art:talk.cover, crop:'50%'};
+  const theme = Object.hasOwn(covers,talk.id)
+    ? covers[talk.id as keyof typeof covers]
+    : {...editions[(volume-1)%editions.length], topic:talk.title};
+  return {...theme,art:asset(theme.art)};
 }
 
 // The same printed mark follows a session from the shelf to the Q&A.
@@ -72,7 +75,7 @@ function Cover({talk,front,volume,now,preview}:{talk:ExpertTalk;front:boolean;vo
   return <span className="talk-print" aria-hidden="true" style={{
     '--crop':theme.crop,
   } as CSSProperties}>
-    <img className={'talk-art'+(theme.art.endsWith('maker-dragon.webp')?' talk-prototype':theme.art.startsWith('editorial/')?' talk-landscape':'')} src={asset(theme.art)} alt="" draggable={false} loading={front?'eager':'lazy'}/>
+    <img className={'talk-art'+(theme.art.endsWith('maker-dragon.webp')?' talk-prototype':talk.cover||theme.art.includes('/editorial/')?' talk-landscape':'')} src={theme.art} alt="" draggable={false} loading={front?'eager':'lazy'}/>
     {front ? <span className="talk-face">
       <span className="talk-mast">
         <svg viewBox="0 0 32 24" fill="currentColor">
@@ -82,7 +85,7 @@ function Cover({talk,front,volume,now,preview}:{talk:ExpertTalk;front:boolean;vo
         大咖面对面<i/>VOL. {pad(volume)}
       </span>
       <span className={'talk-title'+(talk.title.length>16?' long':'')}>{printTitle(talk)}</span>
-      <span className="talk-byline"><b>{talk.guest}</b><span>{talk.affiliation}</span></span>
+      <span className="talk-byline">{talk.guestAvatar && <img className="talk-portrait" src={talk.guestAvatar} alt=""/>}<b>{talk.guest}</b><span>{talk.affiliation}</span></span>
       <span className="talk-imprint">
         <span>{date.format(talk.start).replaceAll('/','.')} {!ended && clock.format(talk.start)}</span>
         <b>{preview ? '点击选中' : <>{talkAction(phase)} <Icon name="arrow"/></>}</b>

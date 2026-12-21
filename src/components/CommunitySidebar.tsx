@@ -1,3 +1,5 @@
+import { activityInfo } from '../data/activity';
+import { useActivities } from '../hooks/useActivities';
 import { PlazaLog } from './PlazaLog';
 import { useEffect, useRef, useState } from 'react';
 import type { popularDiscussions } from '../data/discussions';
@@ -8,6 +10,7 @@ import { coverFor } from './TalkShelf';
 import { Icon } from './Icon';
 
 type Props = {
+  guest:boolean;
   talks: ExpertTalk[];
   activities: Post[];
   open: boolean;
@@ -26,7 +29,7 @@ type Props = {
 
 const endTime = new Intl.DateTimeFormat('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Shanghai'});
 
-export function CommunitySidebar({ talks, activities, open, onClose, query, onQuery, isExpert, isActivity, isPond, hot, onPost, onExpert, onTopic, onActivity }: Props) {
+export function CommunitySidebar({ guest, talks, activities, open, onClose, query, onQuery, isExpert, isActivity, isPond, hot, onPost, onExpert, onTopic, onActivity }: Props) {
   const [index,setIndex]=useState(0);
   const [expanded,setExpanded]=useState(false);
   const sessions = talks.map(t => ({
@@ -37,12 +40,19 @@ export function CommunitySidebar({ talks, activities, open, onClose, query, onQu
     guest:t.guest, role:t.affiliation,
     visit:()=>onExpert(t.id),
   }));
-  const events = activities.map(p => ({
-    id:p.id, art:'landmarks/heart-gazebo.png', title:p.title, type:'活动岛',
-    status:'可报名', timing:p.meeting?.when,
-    meta:p.author+' 发起', bio:undefined, summary:p.body || p.meeting?.where,
-    visit:()=>onActivity(p),
-  }));
+  const {now,records,person}=useActivities();
+  const events = activities.flatMap(p => {
+    const info=activityInfo(p,now,records);
+    if (!['可报名','可候补'].includes(info.signup) && info.phase!=='进行中') return [];
+    const me=records.find(r=>r.postId===p.id && r.person===person);
+    return [{
+      id:p.id, art:asset('landmarks/heart-gazebo.png'), title:p.title, type:'活动岛',
+      status:me ? (me.waiting?'候补中':'已报名') : info.phase==='进行中'?'进行中':info.signup,
+      timing:info.start ? info.when.split('–')[0] : p.meeting?.when,
+      meta:p.author+' 发起', bio:undefined, summary:p.body || info.where,
+      visit:()=>onActivity(p),
+    }];
+  });
   const all=[...sessions,...events];
   const count = all.length;
   const page = Math.max(0, Math.min(index, count - 1));
@@ -89,7 +99,7 @@ export function CommunitySidebar({ talks, activities, open, onClose, query, onQu
                 <span className="discover-icon"><Icon name={item.type==='活动岛'?'heart':'mic'} size={17}/></span>
                 <span><strong>{item.title}</strong><small>{[item.status,item.meta,item.timing].filter(Boolean).join(' · ')}</small></span>
               </button>)}
-              {!count && <p>暂无进行中的活动</p>}
+              {!count && <p>{guest?'暂无进行中的问答':'暂无进行中的活动'}</p>}
             </div>
           : <div className="live-carousel"
               onKeyDown={e=>{
@@ -115,7 +125,7 @@ export function CommunitySidebar({ talks, activities, open, onClose, query, onQu
                 }
               }}>
               <button className="live-banner" title={[slide.title,slide.meta,slide.timing,slide.bio,slide.summary].filter(Boolean).join('\n')} aria-live="polite" onClick={()=>visit(slide.visit)}>
-                <img src={asset(slide.art)} alt="" draggable={false}/>
+                <img src={slide.art} alt="" draggable={false}/>
                 <span key={slide.type+slide.id}>
                   <small><Icon name={slide.type==='活动岛'?'heart':'mic'} size={15}/>{slide.type} · {slide.status}{slide.timing && <time>{slide.timing}</time>}</small>
                   {'guest' in slide && <small className="live-speaker">
@@ -133,6 +143,7 @@ export function CommunitySidebar({ talks, activities, open, onClose, query, onQu
               </footer>}
             </div>}
         </section>
+        {!guest&&<>
         <section className="discover trending" aria-label="正在热议">
           <header><h4><Icon name="chat" size={18}/>正在热议</h4></header>
           <div className="heat-content">
@@ -146,6 +157,7 @@ export function CommunitySidebar({ talks, activities, open, onClose, query, onQu
           </div>
         </section>
         <PlazaLog/>
+        </>}
       </div>
     </aside>
   </>;

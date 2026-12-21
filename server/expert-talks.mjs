@@ -1,4 +1,4 @@
-import { talkIntroLimit } from '../src/data/talkLimits.mjs';
+import { talkImageLimits, talkIntroLimit } from '../src/data/talkLimits.mjs';
 import { randomBytes, randomUUID, createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -11,6 +11,18 @@ function field(value, limit) {
   return value.trim();
 }
 
+// Keep image bytes out of the six-second board polling response.
+function decodeImage(value, limit) {
+  if (value == null) return;
+  const prefix = 'data:image/jpeg;base64,';
+  if (typeof value !== 'string' || value.length>limit || !value.startsWith(prefix))
+    reject(400,'请重新上传场次图片。');
+  const jpeg = Buffer.from(value.slice(prefix.length),'base64');
+  if (jpeg.length<12 || jpeg.readUIntBE(0,3)!==0xffd8ff || jpeg.readUInt16BE(jpeg.length-2)!==0xffd9)
+    reject(400,'场次图片格式无效。');
+  return jpeg;
+}
+
 export function expertTalks(loadTalks, archive, directory = resolve('.town-data'), readTextRuns) {
   const file = resolve(directory,'expert-talks.json');
   const keyFile = resolve(directory,'expert-host.key');
@@ -21,7 +33,17 @@ export function expertTalks(loadTalks, archive, directory = resolve('.town-data'
   }
   function install(server) {
     server.middlewares.use(async (req,res,next) => {
-      if (!req.url?.split('?')[0].endsWith('/api/expert-talks')) return next();
+      const path=req.url?.split('?')[0];
+      const image=path?.match(/\/api\/expert-talks\/([0-9a-f-]{36}-(?:cover|guestAvatar)\.jpg)$/);
+      if (req.method==='GET' && image) {
+        let data;
+        try { data=readFileSync(resolve(directory,image[1])); }
+        catch(e) { res.writeHead(e.code==='ENOENT'?404:500); res.end(); return; }
+        res.writeHead(200,{'Content-Type':'image/jpeg','X-Content-Type-Options':'nosniff','Cache-Control':'private, max-age=86400'});
+        res.end(data);
+        return;
+      }
+      if (!path?.endsWith('/api/expert-talks')) return next();
       const send = (status,data) => { res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}); res.end(JSON.stringify(data)); };
       try {
         let action;
@@ -30,7 +52,7 @@ export function expertTalks(loadTalks, archive, directory = resolve('.town-data'
           if (!req.headers['content-type']?.startsWith('application/json')) reject(415,'请求格式无效。');
           const chunks=[]; let bytes=0;
           for await (const chunk of req) {
-            bytes+=chunk.length; if (bytes>192*1024) reject(413,'内容太长了。');
+            bytes+=chunk.length; if (bytes>192*1024+talkImageLimits.cover+talkImageLimits.guestAvatar) reject(413,'内容太长了。');
             chunks.push(chunk);
           }
           try { action=JSON.parse(Buffer.concat(chunks).toString()); } catch { reject(400,'请求格式无效。'); }
@@ -59,13 +81,21 @@ export function expertTalks(loadTalks, archive, directory = resolve('.town-data'
             const {start,end}=action;
             if (!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||!Number.isFinite(new Date(start).getTime())||!Number.isFinite(new Date(end).getTime())||end<=start||end<=now) reject(400,'请设置有效的互动时段。');
             invitation=newCode();
-            talks.unshift({
+            const created={
               id:randomUUID(), title:field(action.title,80), guest:field(action.guest,30),
               affiliation:field(action.affiliation,80),
               guestBio:action.guestBio == null ? undefined : field(action.guestBio,talkIntroLimit),
               summary:action.summary == null ? undefined : field(action.summary,talkIntroLimit),
               start,end,invitation:digest(invitation),questions:[]
-            });
+            };
+            const media=Object.entries(talkImageLimits).map(([key,limit])=>[key,decodeImage(action[key],limit)]);
+            for (const [key,data] of media) {
+              if (!data) continue;
+              const filename=created.id+'-'+key+'.jpg';
+              writeFileSync(resolve(directory,filename),data,{mode:0o600,flag:'wx'});
+              created[key]='./api/expert-talks/'+filename;
+            }
+            talks.unshift(created);
           } else {
             if (!talk) reject(404,'找不到这场活动。');
             const question=talk.questions.find(q=>q.id===action.question);

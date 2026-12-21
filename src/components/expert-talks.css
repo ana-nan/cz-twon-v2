@@ -27,3 +27,31 @@
  .expert-head button {padding-left:0;font-size:12px;}
  .expert-pair {grid-template-columns:1fr;}.expert-form {padding:11px;}
 }
+
+.talk-image-fields {container-type:inline-size;}
+#root .circle-dialog .talk-image-fields input[hidden] {display:none;}
+#root .circle-dialog .talk-image-field {
+  display:flex;align-items:center;min-width:0;border-radius:7px;
+  background:var(--ui-paper);border:1px solid var(--ui-line);
+}
+#root .circle-dialog .talk-image-field:is(:hover,:focus-within) {border-color:var(--ui-action);}
+#root .circle-dialog .talk-image-field button {
+  padding:10px;display:flex;align-items:center;gap:12px;background:none;
+  text-align:left;border:none;color:var(--ui-action);font:500 13px/18px var(--ui-body-font);
+}
+#root .circle-dialog .talk-image-field .talk-image-pick {flex:1;min-width:0;}
+.talk-image-pick>svg {margin-left:auto;}
+#root .circle-dialog .talk-image-field strong {font:600 14px/20px var(--ui-body-font);color:var(--ui-ink);}
+#root .circle-dialog .talk-image-fields small {display:block;margin-top:5px;font:400 12px/17px var(--ui-body-font);color:var(--ui-muted);}
+#root .circle-dialog .talk-image-pick small {margin-top:2px;color:var(--ui-action);}
+#root .circle-dialog .talk-image-field .talk-image-remove:hover {text-decoration:underline;}
+.talk-image-preview {flex:none;display:grid;place-items:center;background:#e9eff7;border-radius:5px;width:78px;height:52px;overflow:hidden;}
+.talk-image-preview.guestAvatar {width:52px;border-radius:50%;}
+.talk-image-preview img {width:100%;height:100%;object-fit:cover;}
+@container (max-width:520px) {
+  .talk-image-fields .expert-pair {grid-template-columns:1fr;}
+}
+.talk-portrait {width:24px;height:24px;object-fit:cover;flex:none;border-radius:50%;vertical-align:middle;}
+.talk-byline:has(.talk-portrait) {align-items:center;gap:2cqw;}
+.talk-byline .talk-portrait {width:8cqw;height:8cqw;}
+.answer-signature .talk-portrait {width:20px;height:20px;margin-right:5px;vertical-align:-4px;}

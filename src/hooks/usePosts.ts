@@ -1,10 +1,13 @@
-import { permissions, type LocalRole } from '../data/communityRoles';
+import { localAccountId } from '../data/demoAccounts';
+import { guestBoards, guestCanRead, permissions, readGrants, type LocalRole } from '../data/communityRoles';
 import type { StickerId } from '../data/discussions';
 import { readTextRuns, type TextRun } from '../data/postText';
 import { normalizeIdentity, readAnonymousIdentity, type AnonymousIdentity } from '../data/anonymousIdentity';
 import { useCallback, useEffect, useState } from 'react';
-import { initialPosts, outfits, places, type Post, type ActivityMeeting, type PostCategoryId, type NoticeType, type Poll, type Outfit } from '../data/town';
+import { activitySamples, seedActivity, ownsActivity } from '../data/activity';
+import { initialPosts as basePosts, outfits, places, type Post, type PostCategoryId, type NoticeType, type Poll, type Outfit } from '../data/town';
 
+const initialPosts = [...basePosts, ...activitySamples];
 const key = 'chuangzhi-town-posts-v3';
 const removedKey='town-removed-posts-v1';
 function readRemoved():string[] {
@@ -15,7 +18,15 @@ function readRemoved():string[] {
 }
 const legacyCategories: Record<string, PostCategoryId> = { signal: 'notice', poster: 'notice', learning: 'bottle', culture: 'bottle', voice: 'voice', heart: 'heart', ideas: 'bottle' };
 function anonymize(post: Post): Post {
-  return post.category === 'voice' ? { ...post, anonymousIdentity: normalizeIdentity(post.anonymousIdentity ?? {name:post.anonymousName}), author: normalizeIdentity(post.anonymousIdentity ?? {name:post.anonymousName}).name, avatar: 'player', comments: post.comments.map(comment => ({ ...comment, author: comment.anonymousIdentity ? normalizeIdentity(comment.anonymousIdentity).name : '匿名回应', anonymousIdentity:comment.anonymousIdentity?normalizeIdentity(comment.anonymousIdentity):undefined })) } : post;
+  if (post.category !== 'voice') return post;
+  const anonymousIdentity = normalizeIdentity(post.anonymousIdentity ?? {name:post.anonymousName});
+  return {
+    ...post, anonymousIdentity, author:anonymousIdentity.name, avatar:'player', customAvatar:undefined,
+    comments:post.comments.map(comment=>{
+      const anonymous = comment.anonymousIdentity ? normalizeIdentity(comment.anonymousIdentity) : undefined;
+      return {...comment, author:anonymous?.name ?? '匿名回应', anonymousIdentity:anonymous, avatar:undefined, customAvatar:undefined};
+    }),
+  };
 }
 // Date the sample replies once, when this browser first imports the demo.
 const seedPosts = new Map(initialPosts.map(post => [post.id, post]));
@@ -23,13 +34,17 @@ function restorePost(post: Post): Post {
   const seed = seedPosts.get(post.id);
   const minutes = Number(seed?.time.match(/^(\d+) 分钟前$/)?.[1] ?? 60);
   const sampleTime = Date.now() - minutes * 60000;
+  const pinnedReplyId = post.pinnedReplyId ?? seed?.pinnedReplyId;
   return anonymize({
-    ...post,
+    ...seedActivity(post),
+    featured: post.featured ?? seed?.featured ?? false,
+    // Old snapshots had a single combined featured/pinned comment.
+    featuredReplyIds: post.featuredReplyIds ?? (pinnedReplyId ? [pinnedReplyId] : []),
     // Update the two original invitations without rewriting user-authored posts.
     body: seed && ['daily-heart', 'post-3'].includes(post.id) && post.body === seed.body.replace('活动岛', '心情驿站')
       ? seed.body : post.body,
     owned: post.owned ?? !seed,
-    pinnedReplyId: post.pinnedReplyId ?? seed?.pinnedReplyId,
+    pinnedReplyId,
     comments: post.comments.map(reply =>
       reply.createdAt == null && seed?.comments.some(item => item.id === reply.id)
         ? { ...reply, createdAt: sampleTime } : reply),
@@ -48,57 +63,102 @@ function readPosts(): Post[] {
   } catch { /* A fresh local demo also works when storage is unavailable. */ }
   return structuredClone(initialPosts).map(restorePost);
 }
-export function usePosts(profile: {name:string;avatar:Outfit;customAvatar?:string} = {name:'我',avatar:'player'},role:LocalRole='resident',blocked=false) {
-  const access=permissions(role);
+export function usePosts(profile: {name:string;avatar:Outfit;customAvatar?:string} = {name:'我',avatar:'player'},role:LocalRole='resident',blocked=false,access=permissions(role,readGrants())) {
   const [removed,setRemoved]=useState(readRemoved);
   const [storageError, setStorageError] = useState(false);
   const [posts, setPosts] = useState<Post[]>(()=>readPosts().filter(p=>!removed.includes(p.id)));
+  useEffect(()=>{
+    function syncRemoved(event:StorageEvent) {
+      if (event.key!==removedKey) return;
+      const ids=readRemoved();
+      if (!ids.some(id=>!removed.includes(id))) return;
+      const all=[...new Set([...removed,...ids])];
+      setRemoved(all);
+      setPosts(readPosts().filter(post=>!all.includes(post.id)));
+    }
+    window.addEventListener('storage',syncRemoved);
+    return ()=>window.removeEventListener('storage',syncRemoved);
+  },[removed]);
   useEffect(() => { setPosts(current => { const missing = initialPosts.filter(seed => !removed.includes(seed.id) && !current.some(post => post.id === seed.id)); return missing.length ? [...missing.map(restorePost), ...current] : current; }); }, [removed]);
-  useEffect(() => { try { localStorage.setItem(removedKey,JSON.stringify(removed)); localStorage.setItem(key, JSON.stringify(posts)); setStorageError(false); } catch { setStorageError(true); } }, [posts,removed]);
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(posts));
+      localStorage.setItem(removedKey,JSON.stringify(removed));
+      setStorageError(false);
+    } catch { setStorageError(true); }
+  }, [posts,removed]);
   const importSharedPost = useCallback((post: Post) => {
     if(removed.includes(post.id))return;
     setPosts(current => current.some(item => item.id === post.id)
       ? current : [anonymize({ ...post, owned: false }), ...current]);
   }, [removed]);
   function removePost(id:string,replyId?:string) {
-    if(!access.moderate)return;
+    const target=posts.find(post=>post.id===id);
+    if(!target || !access.content(target,replyId!==undefined).remove)return false;
     if(replyId===undefined){
       setRemoved(ids=>[...ids,id]);
       setPosts(current=>current.filter(post=>post.id!==id));
-      return;
+      return true;
     }
     setPosts(current=>current.map(post=>{
       if(post.id!==id)return post;
       const comments=post.comments.filter(c=>c.id!==replyId);
-      return {...post,comments,replies:comments.length,pinnedReplyId:post.pinnedReplyId===replyId?'':post.pinnedReplyId};
+      return {...post,comments,replies:comments.length,featuredReplyIds:post.featuredReplyIds?.filter(id=>id!==replyId),pinnedReplyId:post.pinnedReplyId===replyId?'':post.pinnedReplyId};
     }));
+    return true;
   }
-  const createPost = (title: string, body: string, category: PostCategoryId, noticeType?: NoticeType, images?: string[], poll?: Poll, anonymousName?: string, anonymousIdentity?: AnonymousIdentity, meeting?: ActivityMeeting, textRuns?: TextRun[]) => {
-    if(blocked || (role==='anonymous' && category!=='voice'))return;
-    const post: Post = anonymize({ owned: true, id: crypto.randomUUID(), title, body, textRuns, category, images, poll, meeting: category === 'heart' ? meeting : undefined, anonymousIdentity:category==='voice'?normalizeIdentity(anonymousIdentity??{name:anonymousName}):undefined, anonymousName: category === 'voice' ? anonymousName?.trim().slice(0,20) : undefined, noticeType: category === 'notice' ? noticeType ?? 'poster' : undefined, author: profile.name, avatar: category==='voice'?'player':profile.avatar, customAvatar:category==='voice'?undefined:profile.customAvatar, time: '刚刚', replies: 0, comments: [] });
+  const createPost = (title: string, body: string, category: PostCategoryId, noticeType?: NoticeType, images?: string[], poll?: Poll, anonymousName?: string, anonymousIdentity?: AnonymousIdentity, textRuns?: TextRun[], editorialBoard?:Post['editorialBoard']) => {
+    if(blocked || category==='heart' || (access.guest && (category!=='notice'||!editorialBoard||!guestBoards.includes(editorialBoard))) || (role==='anonymous' && category!=='voice'))return;
+    const post: Post = anonymize({ owned: true, authorId:localAccountId(access.person), id: crypto.randomUUID(), title, body, textRuns, category, images, poll, editorialBoard: category==='notice'?editorialBoard:undefined, anonymousIdentity:category==='voice'?normalizeIdentity(anonymousIdentity??{name:anonymousName}):undefined, anonymousName: category === 'voice' ? anonymousName?.trim().slice(0,20) : undefined, noticeType: category === 'notice' ? noticeType ?? 'poster' : undefined, author: profile.name, avatar: category==='voice'?'player':profile.avatar, customAvatar:category==='voice'?undefined:profile.customAvatar, time: '刚刚', replies: 0, comments: [] });
     setPosts(current => [post, ...current]);
   };
+  function submitActivity(draft: Post) {
+    if (blocked || !access.activity || removed.includes(draft.id) || draft.category !== 'heart' || !draft.meeting) return false;
+    const prior = posts.find(post => post.id === draft.id);
+    if (prior && (!ownsActivity(prior,access.person) || (prior.meeting?.review==='approved' && (prior.meeting.start ?? Infinity)<=Date.now()))) return false;
+    const next: Post = {...draft, author:profile.name, avatar:profile.avatar, customAvatar:profile.customAvatar,
+      owned:true, authorId:localAccountId(access.person), meeting:{...draft.meeting, owner:access.person, review:'pending', reason:undefined}};
+    setPosts(list=>prior ? list.map(p=>p.id===next.id ? next : p) : [next,...list]);
+    return true;
+  }
+  function reviewActivity(id:string, approve:boolean, reason='') {
+    if (!access.manageActivities || (!approve && !reason.trim())) return;
+    setPosts(list=>list.map(p=>p.category==='heart' && p.id===id && p.meeting?.review==='pending'
+      ? {...p, meeting:{...p.meeting, review:approve?'approved':'rejected', reason:approve?undefined:reason.trim()}} : p));
+  }
   const replyToPost = (id: string, text: string, sticker?: StickerId, textRuns?: TextRun[]) => {
     if (blocked || (!text.trim() && !sticker)) return;
-    const reply = { id: crypto.randomUUID(), createdAt: Date.now(), fromMe: true, text: text.trim(), textRuns, sticker };
+    const reply = { id: crypto.randomUUID(), createdAt: Date.now(), fromMe: true, authorId:localAccountId(access.person), text: text.trim(), textRuns, sticker };
     setPosts(current => current.map(post => {
-      if (post.id !== id) return post;
+      if (post.id !== id || (access.guest && !guestCanRead(post))) return post;
       const anonymousIdentity = post.category === 'voice' || role==='anonymous' ? readAnonymousIdentity() : undefined;
       const comments = [...post.comments, { ...reply, author: anonymousIdentity?.name ?? profile.name,
         avatar: anonymousIdentity ? undefined : profile.avatar, customAvatar: anonymousIdentity ? undefined : profile.customAvatar, anonymousIdentity }];
       return { ...post, comments, replies: comments.length };
     }));
   };
-  const pinReply = (id: string, replyId: string) => setPosts(current => current.map(post => {
-    if (post.id !== id || !access.moderate || !post.comments.some(reply => reply.id === replyId)) return post;
-    // Keep an explicit cleared value so restoring a seeded post does not re-pin it.
-    return { ...post, pinnedReplyId: post.pinnedReplyId === replyId ? '' : replyId };
-  }));
+  function setCuration(id:string, action:'feature'|'pin', on:boolean, replyId?:string) {
+    const now = Date.now();
+    setPosts(current => current.map(post => {
+      if (post.id !== id || !access.content(post,replyId!==undefined)[action]) return post;
+      if (replyId === undefined) {
+        return action === 'pin' ? {...post, pinnedAt: on ? now : undefined} : {...post, featured:on};
+      }
+      if (!post.comments.some(reply => reply.id === replyId)) return post;
+      const featuredReplyIds = post.featuredReplyIds ?? [];
+      if (action === 'pin') {
+        // An empty string keeps a cleared example comment unpinned on reload.
+        return {...post, featuredReplyIds, pinnedReplyId:on ? replyId : ''};
+      }
+      const remaining = featuredReplyIds.filter(item => item !== replyId);
+      return {...post, featuredReplyIds:on ? [...remaining,replyId] : remaining};
+    }));
+  }
   const voteOnPost = (id: string, option: number) => setPosts(current => current.map(post => {
     if (post.id !== id || !post.poll || post.poll.selected !== undefined || !Number.isInteger(option) || !post.poll.options[option]) return post;
     return {...post, poll: {...post.poll, selected: option, options: post.poll.options.map((item,index) => ({...item,votes:item.votes+(index===option?1:0)}))}};
   }));
   const toggleLike = (id:string) => setPosts(current => current.map(post =>
     post.id === id ? {...post,liked:!post.liked} : post));
-  return { posts, removed, removePost, importSharedPost, createPost, replyToPost, pinReply, voteOnPost, toggleLike, storageError };
+  return { submitActivity, reviewActivity, posts, removed, removePost, importSharedPost, createPost, replyToPost, setCuration, voteOnPost, toggleLike, storageError };
 }

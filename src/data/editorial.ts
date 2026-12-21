@@ -10,4 +10,6 @@ export const editorialBoards = [
 ] as const;
 export type EditorialBoard = typeof editorialBoards[number]['id'];
 export const boardOf = (post: Post): EditorialBoard => post.category === 'heart' ? 'heart' : post.category === 'voice' ? 'voice' : post.editorialBoard ?? (post.noticeType === 'signal' ? 'signal' : 'poster');
-export const featuredIds = ['daily-culture','daily-learning','post-4','daily-ideas'];
+export function compareFeedPosts(a:Post,b:Post) {
+  return (b.pinnedAt ?? 0) - (a.pinnedAt ?? 0) || Number(!!b.featured) - Number(!!a.featured);
+}

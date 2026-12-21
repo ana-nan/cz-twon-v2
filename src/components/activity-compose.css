@@ -1,0 +1,140 @@
+#root .town-dialog.circle-dialog:has(>.activity-composer) {
+  --ac-gutter:clamp(16px,4vw,32px);
+  width:min(720px,calc(100vw - 24px));max-height:92dvh;overflow:auto;overscroll-behavior:contain;
+  padding:0;scroll-padding-block:80px 120px;border-radius:16px;scrollbar-width:thin;
+}
+#root .town-dialog.circle-dialog:has(>.activity-composer)>.dialog-heading {
+  position:sticky;inset-block-start:0;z-index:4;background:var(--ui-paper);
+  padding:16px var(--ac-gutter);border-bottom:1px solid var(--ui-line);margin:0;
+}
+#root .town-dialog.circle-dialog:has(>.activity-composer)>.dialog-heading h2 {
+  margin:0;font:600 21px/30px var(--ui-title-font);color:var(--ui-ink);
+}
+#root .activity-composer {
+  font:400 14px/1.5 var(--ui-body-font);color:var(--ui-ink);background:var(--ui-paper);
+  --ac-border:#d7dde4;--ac-tint:#eff3f8;--ac-accent:#34496b;
+  text-align:left;overflow-wrap:anywhere;container-type:inline-size;
+}
+#root .activity-composer > :is(section,.ac-preview) {display:grid;gap:19px;grid-template-columns:minmax(0,1fr);padding:24px var(--ac-gutter);}
+#root .activity-composer > section+section {border-top:1px solid var(--ui-line);}
+#root .activity-composer h3 {display:flex;align-items:center;gap:10px;font:650 18px/26px var(--ui-title-font);color:inherit;margin:0;}
+#root .activity-composer h3 span {display:grid;place-items:center;width:32px;height:32px;border-radius:9px;color:var(--ac-accent);background:var(--ac-tint);}
+#root .activity-composer :is(strong:not(.ProseMirror *),label) {font:600 14px/21px var(--ui-body-font);color:inherit;}
+#root .activity-composer label {display:grid;gap:7px;min-width:0;}
+#root .activity-composer small {display:block;font:400 13px/19px var(--ui-body-font);color:var(--ui-muted);}
+#root .activity-composer :is(label,strong) em,#root .activity-composer [role=alert] {font-style:normal;color:#a73334;}
+#root .activity-composer :is(input:not([type=file],[type=range],[type=checkbox]),textarea,.ac-question select) {
+  margin:0;box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:42px;
+  border:1px solid var(--ac-border);border-radius:8px;background:#fff;color:inherit;
+  padding:9px 14px;font:400 14px/21px var(--ui-body-font);
+}
+#root .activity-composer textarea {resize:vertical;border-radius:12px;}
+#root .activity-composer input[type=datetime-local] {padding-inline:10px;font-variant-numeric:tabular-nums;}
+#root .activity-composer :is(input,textarea,select):focus-visible {border-color:var(--ui-action);outline-offset:0;outline-width:1px;}
+#root .activity-composer :is(input,textarea)::placeholder {color:#707b8b;opacity:1;}
+#root .activity-composer :is(.ac-dates,.ac-options,.ac-kinds,.ac-row,.ac-crop-tools,.ac-crops) {display:flex;gap:10px;align-items:center;}
+#root .activity-composer :is(.ac-dates,.ac-options,.ac-kinds,.ac-upload,.ac-crops,.post-text-editor) {margin:8px 0 0;}
+#root .activity-composer .ac-dates label {flex:1;}
+#root .activity-composer .ac-row {justify-content:space-between;flex-wrap:wrap;}
+#root .activity-composer .ac-kinds {flex-wrap:wrap;gap:7px;}
+#root .activity-composer :where(.ac-link,.ac-toggle,.ac-kinds button,.ac-options button,.ac-actions button,.ac-upload) {
+  display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;
+  background:none;color:var(--ui-action);border:0;border-radius:7px;cursor:pointer;box-shadow:none;
+  padding:0;font:550 14px/20px var(--ui-body-font);
+}
+#root .activity-composer .ac-kinds button {background:var(--ac-tint);padding:6px 13px;font-size:13px; border-radius:18px;}
+#root .activity-composer .ac-kinds button:hover {background:var(--ui-selected);}
+#root .activity-composer .ac-kinds button[aria-pressed=true] {background:var(--ui-button);color:white;}
+#root .activity-composer .ac-options {
+  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+  padding:4px;gap:4px;background:#edf0f4;border-radius:10px;
+}
+#root .activity-composer .ac-options button {min-height:36px;padding:6px 4px;color:#536176;font-weight:500;}
+#root .activity-composer .ac-options button:hover {background:#ffffff80;}
+#root .activity-composer .ac-options button[aria-pressed=true] {
+  color:var(--ac-accent);font-weight:650;background:white;box-shadow:0 1px 4px #2338521c,0 0 0 1px #3045660c;
+}
+#root .activity-composer .ac-options+input {margin-top:10px;}
+#root .activity-composer .ac-toggle {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  width:100%;gap:24px;min-height:42px;text-align:left;color:var(--ui-ink);font-weight:600;
+}
+#root .activity-composer .ac-toggle small {margin-top:3px;}
+#root .activity-composer .ac-toggle i {
+  width:38px;height:22px;border-radius:20px;padding:3px;box-sizing:border-box;
+  background:#bcc6d1;transition:background .14s ease;
+}
+#root .activity-composer .ac-toggle i::before {
+  content:"";display:block;width:16px;height:16px;border-radius:50%;background:white;
+  box-shadow:0 1px 3px #12223435;transition:transform .14s ease;
+}
+#root .activity-composer .ac-toggle[aria-checked=true] i {background:var(--ac-accent);}
+#root .activity-composer .ac-toggle[aria-checked=true] i::before {transform:translateX(16px);}
+#root .activity-composer .ac-toggle:hover i {box-shadow:0 0 0 4px #627ca415;}
+#root .activity-composer .ac-capacity {
+  display:grid;gap:14px;padding:14px 16px;background:#f4f6f9;border-radius:9px;
+}
+#root .activity-composer .ac-capacity label {
+  display:grid;grid-template-columns:auto 90px;justify-content:space-between;align-items:center;
+}
+#root .activity-composer .ac-capacity input[type=number] {min-height:34px;padding:5px 10px;}
+#root .activity-composer button:disabled {opacity:.55;cursor:default;}
+#root .activity-composer .ac-upload {
+  width:100%;min-height:118px;flex-direction:column;border:1.5px dashed #bdc9d8;
+  border-radius:10px;padding:14px;background:#f8fafc;text-align:center;
+}
+#root .activity-composer .ac-upload small {font-size:12px;}
+#root .activity-composer .ac-upload:hover {background:var(--ac-tint);border-color:var(--ac-accent);}
+#root .activity-composer .ac-crops figure {margin:0;min-width:0;flex:4;}
+#root .activity-composer .ac-crops figure+figure {flex:3;}
+#root .activity-composer .ac-crops img {display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;}
+#root .activity-composer .ac-crops figure+figure img {aspect-ratio:4/3;}
+#root .activity-composer .ac-crops figcaption {text-align:center;color:var(--ui-muted);font-size:12px;margin-top:5px;}
+#root .activity-composer .ac-crop-tools {margin:10px 0;}
+#root .activity-composer .ac-crop-tools label {flex:1;font-size:12px;}
+#root .activity-composer input[type=range] {min-width:0;width:100%;accent-color:var(--ui-action);}
+#root .activity-composer .ac-note {padding:10px 14px;border-radius:10px;background:#fff7df;color:#7e591e;margin:0;}
+#root .activity-composer .ac-questions {display:grid;gap:10px;grid-template-columns:minmax(0,1fr);}
+#root .activity-composer .ac-question {padding:12px;background:var(--ui-surface);border-radius:12px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);}
+#root .activity-composer .ac-question select {width:auto;min-height:0;padding:4px 10px;}
+#root .activity-composer .ac-question .ac-row label {display:flex;align-items:center;font-weight:400;}
+#root .activity-composer .ac-question input[type=checkbox] {accent-color:var(--ui-action);width:16px;height:16px;}
+#root .activity-composer .ac-preview {gap:10px;}
+#root .activity-composer .ac-preview h3 {font-size:22px;line-height:32px;}
+#root .activity-composer .ac-preview picture img {display:block;width:100%;max-height:300px;object-fit:cover;border-radius:12px;}
+#root .activity-composer .ac-preview dl {display:grid;grid-template-columns:6em minmax(0,1fr);gap:10px;margin:8px 0;background:var(--ui-surface);padding:14px;border-radius:10px;}
+#root .activity-composer .ac-preview dt {color:var(--ui-muted);}
+#root .activity-composer .ac-preview dd {margin:0;}
+#root .activity-composer .ac-preview p {white-space:pre-wrap;margin:0 0 10px;line-height:1.8;}
+#root .activity-composer footer {
+  position:sticky;bottom:0;z-index:3;display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:10px;border-top:1px solid var(--ui-line);background:var(--ui-paper);
+  padding:14px var(--ac-gutter);box-shadow:0 -4px 14px #24344704;
+}
+#root .activity-composer footer p {margin:0;width:100%;}
+#root .activity-composer footer small {display:flex;gap:6px;align-items:center;font-size:12px;}
+#root .activity-composer .ac-actions {display:flex;align-items:center;gap:10px;margin-left:auto;}
+#root .activity-composer .ac-actions button {padding:8px 16px;min-height:38px;font-weight:600;border:1px solid var(--ac-border);}
+#root .activity-composer .ac-actions button:first-child {border-color:transparent;padding-inline:10px;font-weight:500;}
+#root .activity-composer .ac-actions button:hover {background:var(--ac-tint);}
+#root .activity-composer .ac-actions button[type=submit] {background:var(--ui-button);border-color:var(--ui-button);color:white;}
+#root .activity-composer .ac-actions button[type=submit]:hover {background:var(--ui-rail);}
+@container (max-width:530px) {
+  #root .activity-composer .ac-dates {display:grid;grid-template-columns:minmax(0,1fr);}
+  #root .activity-composer .ac-options button {font-size:13px;gap:4px;}
+  #root .activity-composer .ac-kinds button {padding-inline:11px;}
+  #root .activity-composer footer {padding-block:10px;}
+  #root .activity-composer footer:has([role=alert]) small {display:none;}
+  #root .activity-composer .ac-actions {width:100%;gap:6px;}
+  #root .activity-composer .ac-actions button {padding-inline:12px;}
+  #root .activity-composer .ac-actions button:first-child {margin-right:auto;padding-inline:4px;}
+}
+@container (max-width:385px) {
+  #root .activity-composer .ac-options button {flex-direction:column;}
+  #root .activity-composer .ac-toggle {gap:12px;}
+  #root .activity-composer .ac-actions button {padding-inline:8px;}
+}
+#root .activity-composer .message-toolbar {align-items:flex-start;}
+#root .activity-composer .message-toolbar .post-formats {min-width:0;}
+#root .activity-composer .message-toolbar .message-tool {margin-top:6px;}
+#root .activity-composer .post-text-editor .ProseMirror {min-height:145px;}

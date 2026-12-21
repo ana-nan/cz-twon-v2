@@ -1,6 +1,9 @@
-import { identityAvatars, normalizeIdentity } from './anonymousIdentity';
+import { editorialBoards } from './editorial';
+import { normalizeIdentity } from './anonymousIdentity';
 import { POST_LIMIT, readTextRuns } from './postText';
 import type { Post } from './town';
+
+const publicAvatars = ['player','mushroom','explorer','campus','kitty','batman','simpson','jojo'];
 
 export function isSharedPostId(value: unknown): value is string {
   return typeof value === 'string' && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(value);
@@ -31,13 +34,13 @@ export function publicPost(value: unknown): Post | undefined {
     author: '小镇同学', avatar: 'player', time: '来自转发', owned: false, replies: 0, comments: [],
   };
   if (category === 'voice') {
-    const { name, symbol, color, avatar } = normalizeIdentity(post.anonymousIdentity ?? { name: post.anonymousName });
-    shared.anonymousIdentity = { name, symbol, color, avatar };
-    shared.author = name;
+    shared.anonymousIdentity = normalizeIdentity(post.anonymousIdentity ?? { name: post.anonymousName });
+    shared.author = shared.anonymousIdentity.name;
   } else {
     if (typeof post.author !== 'string' || !post.author.trim() || post.author.length > 20) return;
     if (post.author.trim() !== '我') shared.author = post.author.trim();
-    if (post.avatar && identityAvatars.includes(post.avatar)) shared.avatar = post.avatar;
+    if (post.avatar && publicAvatars.includes(post.avatar)) shared.avatar = post.avatar;
+    shared.editorialBoard = editorialBoards.find(board=>board.id===post.editorialBoard && board.id!=='voice' && board.id!=='heart')?.id;
     shared.noticeType = post.noticeType === 'signal' ? 'signal' : 'poster';
   }
   if (poll !== undefined) {

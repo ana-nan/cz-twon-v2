@@ -26,5 +26,8 @@ export function bannerStatus(banner: Banner, now: number) {
   return '展示中';
 }
 export function isHttps(value: string) {
-  try { return new URL(value).protocol === 'https:'; } catch { return false; }
+  try {
+    const url = new URL(value);
+    return /^https:\/\/[^\s/\\]/i.test(value) && !/[\s\\]/.test(value) && url.protocol === 'https:' && !url.username && !url.password;
+  } catch { return false; }
 }

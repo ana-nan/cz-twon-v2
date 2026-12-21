@@ -60,6 +60,9 @@
 .feed-image .post-media.full img {height:auto;max-height:70dvh;object-fit:contain;}
 .feed-actions {display:flex;align-items:center;gap:24px;margin-top:8px;flex-wrap:wrap;}
 .feed-share {display:flex;position:relative;}
+#root .circle-dialog .discussion-author .activity-share {margin-left:auto;}
+#root .circle-dialog .discussion-author .activity-share button {gap:6px;white-space:nowrap;}
+#root .circle-dialog .discussion-author .activity-share [role=status]:not(:empty) {top:100%;bottom:auto;}
 .feed-share [role=status]:not(:empty) {
   position:absolute;
   bottom:100%;

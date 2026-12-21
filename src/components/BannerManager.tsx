@@ -1,26 +1,38 @@
 import { beijingTime } from '../data/townTime';
 import { useRef, useState, type FormEvent } from 'react';
 import { bannerCovers, bannerStatus, isHttps, type Banner } from '../data/banners';
+import { useLinkTarget } from '../hooks/usePostLink';
+import { linkedPostId, postHref } from '../data/postSharing';
 import type { Post } from '../data/town';
 import { BannerPoster } from './BannerPoster';
 
 type Props = {
   items: Banner[]; posts: Post[]; now: number;
+  removed: string[]; onImport: (post: Post) => void;
   update: (change: (list: Banner[]) => Banner[]) => void;
 };
 
-export function BannerManager({ items, posts, now, update }: Props) {
+export function BannerManager({ items, posts, removed, onImport, now, update }: Props) {
   const [draft, setDraft] = useState<Banner | null>(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const dragging = useRef('');
   const uploadSequence = useRef(0);
 
+  const id = draft?.target === 'post' ? linkedPostId(draft.link) : undefined;
+  const { post: match, needsImport, loading, failed } = useLinkTarget(id, posts, removed, false);
+
+  function displayStatus(item: Banner) {
+    if (item.target === 'post' && !posts.some(p => p.id === item.link && p.category !== 'bottle')) {
+      return '链接失效';
+    }
+    return bannerStatus(item, now);
+  }
   function edit(item: Banner) {
     uploadSequence.current++;
     setBusy(false);
     setMessage('');
-    setDraft(item);
+    setDraft(item.target==='post' && item.link ? {...item,link:postHref(item.link)} : item);
   }
   function commit(change: (list: Banner[]) => Banner[], success: string) {
     try { update(change); setMessage(success); return true; }
@@ -39,18 +51,20 @@ export function BannerManager({ items, posts, now, update }: Props) {
   }
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!draft || busy) return;
+    if (!draft || busy || loading) return;
     const intent = ((event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value;
-    const item: Banner = { ...draft, title: draft.title.trim(), summary: draft.summary.trim(), link: draft.link.trim(), state: intent === 'draft' ? 'draft' : 'published' };
+    const item: Banner = { ...draft, title: draft.title.trim(), summary: draft.summary.trim(), link: match?.id ?? draft.link.trim(), state: intent === 'draft' ? 'draft' : 'published' };
     if (!item.title) { setMessage('请填写海报标题。'); return; }
-    if (item.target === 'url' ? !isHttps(item.link) : !posts.some(p => p.id === item.link)) {
-      setMessage('请选择站内内容，或填写完整的 HTTPS 链接。'); return;
-    }
+    if (item.target==='post' && !match) { setMessage('请粘贴本站可访问的活动或帖子链接。'); return; }
+    if (item.target==='url' && !isHttps(item.link)) { setMessage('请填写完整的 HTTPS 链接。'); return; }
     if (item.starts && item.ends && beijingTime(item.ends) <= beijingTime(item.starts)) {
       setMessage('下线时间需要晚于上线时间。'); return;
     }
     if (commit(list => list.some(b => b.id === item.id) ? list.map(b => b.id === item.id ? item : b) : [...list, item],
-      '已保存 · ' + bannerStatus(item, Date.now()))) setDraft(null);
+      '已保存 · ' + bannerStatus(item, Date.now()))) {
+      if (needsImport && match) onImport(match);
+      setDraft(null);
+    }
   }
   async function upload(file?: File) {
     if (!file || !draft) return;
@@ -85,24 +99,38 @@ export function BannerManager({ items, posts, now, update }: Props) {
         {bannerCovers.map(cover => <button type="button" key={cover.src} aria-pressed={draft.image === cover.src} disabled={busy} onClick={() => setDraft({ ...draft, image: cover.src })}>{cover.name}</button>)}
         <label className="banner-upload">上传图片<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e => { void upload(e.target.files?.[0]); e.target.value = ''; }}/></label>
       </div></fieldset>
-      <div className="banner-fields"><label>跳转方式<select value={draft.target} onChange={e => setDraft({ ...draft, target: e.target.value as Banner['target'], link: e.target.value === 'post' ? posts[0]?.id ?? '' : '' })}><option value="post">站内内容</option><option value="url">外部链接</option></select></label>
-        {draft.target === 'post' ? <label>关联活动或文章<select value={draft.link} onChange={e => setDraft({ ...draft, link: e.target.value })}>{posts.map(post => <option key={post.id} value={post.id}>{post.title}</option>)}</select></label>
-        : <label>跳转链接<input type="url" required placeholder="https://" value={draft.link} onChange={e => setDraft({ ...draft, link: e.target.value })}/></label>}
+      <div className="banner-fields">
+        <label>跳转方式<select value={draft.target} onChange={e=>{
+          setMessage('');
+          setDraft({...draft,target:e.target.value as Banner['target']});
+        }}><option value="post">站内内容</option><option value="url">外部链接</option></select></label>
+        <div className="banner-destination">
+          <label>{draft.target==='post'?'活动或帖子链接':'跳转链接'}
+            <input type={draft.target==='post'?'text':'url'} inputMode="url" required spellCheck={false}
+              aria-invalid={draft.target === 'post' && !!draft.link.trim() && !loading && !match}
+              placeholder={draft.target==='post'?'粘贴站内活动或帖子链接':'https://'}
+              value={draft.link} onFocus={e=>e.currentTarget.select()} onChange={e=>{setMessage('');setDraft({...draft,link:e.target.value});}}/>
+          </label>
+          {draft.target==='post'&&draft.link.trim()&&<small role="status" data-valid={loading ? undefined : !!match}>
+            {loading ? '正在读取链接…' : failed ? '暂时无法读取分享，请重新粘贴链接。'
+              : match ? '已关联「'+match.title+'」' : '未找到站内内容。外部网址请选择「外部链接」。'}
+          </small>}
+        </div>
       </div>
       <fieldset><legend>展示时间（北京时间）</legend><div className="banner-fields">
         <label>上线<input type="datetime-local" value={draft.starts} onChange={e => setDraft({ ...draft, starts: e.target.value })}/></label>
         <label>下线<input type="datetime-local" value={draft.ends} onChange={e => setDraft({ ...draft, ends: e.target.value })}/></label>
       </div><small>上线留空即刻展示，下线留空持续展示。</small></fieldset>
       <div className="banner-actions"><button type="button" onClick={() => { uploadSequence.current++; setDraft(null); setMessage(''); }}>返回列表</button>
-        <button type="submit" value="draft" disabled={busy}>存为草稿</button><button className="banner-primary" type="submit" value="publish" disabled={busy}>保存并发布</button></div>
+        <button type="submit" value="draft" disabled={busy || loading}>存为草稿</button><button className="banner-primary" type="submit" value="publish" disabled={busy || loading}>保存并发布</button></div>
     </form> : <>
-      <div className="banner-list-head"><span>展示顺序 · {items.length} 张海报</span><button className="banner-primary" onClick={() => edit({ id: crypto.randomUUID(), title: '', summary: '', image: bannerCovers[0].src, target: 'post', link: posts[0]?.id ?? '', state: 'draft', starts: '', ends: '' })}>＋ 新建海报</button></div>
+      <div className="banner-list-head"><span>展示顺序 · {items.length} 张海报</span><button className="banner-primary" onClick={() => edit({ id: crypto.randomUUID(), title: '', summary: '', image: bannerCovers[0].src, target: 'post', link: '', state: 'draft', starts: '', ends: '' })}>＋ 新建海报</button></div>
       <ol className="banner-list">{items.map((item, index) => <li key={item.id} draggable
         onDragStart={e => { dragging.current = item.id; e.dataTransfer.setData('text/plain', item.id); }}
         onDragEnd={() => { dragging.current = ''; }} onDragOver={e => e.preventDefault()}
         onDrop={e => { e.preventDefault(); if (dragging.current) move(dragging.current, item.id); }}>
         <img src={item.image} alt="" draggable={false}/>
-        <div className="banner-row-title"><button onClick={() => edit(item)}>{item.title}</button><small>{bannerStatus(item, now)}{item.starts && ' · ' + item.starts.replace('T', ' ')}{item.ends && ' 至 ' + item.ends.replace('T', ' ')}</small></div>
+        <div className="banner-row-title"><button onClick={() => edit(item)}>{item.title}</button><small>{displayStatus(item)}{item.starts && ' · ' + item.starts.replace('T', ' ')}{item.ends && ' 至 ' + item.ends.replace('T', ' ')}</small></div>
         <div className="banner-row-tools">
           <button aria-label={'上移' + item.title} disabled={!index} onClick={() => move(item.id, items[index - 1].id)}>↑</button>
           <button aria-label={'下移' + item.title} disabled={index === items.length - 1} onClick={() => move(item.id, items[index + 1].id)}>↓</button>

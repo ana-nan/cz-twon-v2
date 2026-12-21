@@ -3,8 +3,20 @@ import { seedTalks, type TalkBoard } from '../data/expertTalks';
 
 import { isLocalTalk, readLocalTalks, updateLocalTalks } from '../data/localTalks';
 
+import { readTextRuns } from '../data/postText';
 const endpoint = import.meta.env.BASE_URL + 'api/expert-talks';
-const storageKey = 'town-expert-session';
+import type { Person } from '../data/communityRoles';
+const previewKey='town-guest-rehearsal';
+function rehearsal():TalkBoard {
+  const now=Date.now();
+  const talks=seedTalks(now);
+  const talk=talks.find(item=>item.id==='first-prototype')!;
+  try {
+    const saved=JSON.parse(sessionStorage.getItem(previewKey)??'null');
+    if(saved?.end>now&&Array.isArray(saved.questions))Object.assign(talk,{questions:saved.questions,start:saved.start,end:saved.end});
+  } catch { /* Use the original sample questions. */ }
+  return {talks,guestTalk:talk.id,now,host:false};
+}
 type Result = TalkBoard & { invitation?:string };
 async function request(token:string, action?:Record<string,unknown>):Promise<Result> {
   const headers:Record<string,string> = {};
@@ -17,7 +29,9 @@ async function request(token:string, action?:Record<string,unknown>):Promise<Res
   return data;
 }
 
-export function useExpertTalks(localAdmin=false) {
+export function useExpertTalks(localAdmin=false,person:Person='student') {
+  const preview=person==='guest';
+  const storageKey=person==='student'?'town-expert-session':'town-expert-session-'+person;
   const [localTalks,setLocalTalks]=useState(readLocalTalks);
   const token = useRef('');
   const version = useRef(0);
@@ -57,14 +71,37 @@ export function useExpertTalks(localAdmin=false) {
     }
   },[]);
   useEffect(()=>{
+    if(preview){
+      setBoard(rehearsal());
+      const timer=window.setInterval(()=>setNow(Date.now()),1000);
+      return ()=>clearInterval(timer);
+    }
     try { token.current=sessionStorage.getItem(storageKey)??''; } catch { /* No stored identity. */ }
     void refresh();
     const poll=window.setInterval(refresh,6000);
     const clock=window.setInterval(()=>setNow(Date.now()+skew.current),1000);
     return ()=>{ version.current++; window.clearInterval(poll);window.clearInterval(clock); };
-  },[refresh]);
+  },[refresh,preview,storageKey]);
   async function execute(action?:Record<string,unknown>, credential?:string) {
     if(pending.current) return;
+    if(preview){
+      if(!action||!board)return;
+      const next=structuredClone(board);
+      const talk=next.talks.find(t=>t.id===action.talk&&t.id===board.guestTalk);
+      const question=talk?.questions.find(q=>q.id===action.question);
+      if(!talk||!question||now<talk.start||now>=talk.end)return;
+      if(action.type==='answer'&&!question.answer&&typeof action.text==='string'&&action.text.trim()&&action.text.length<=1200){
+        question.answer=action.text.trim();
+        question.answerRuns=readTextRuns(action.textRuns,question.answer);
+      } else if(action.type==='feature'&&question.answer)question.featured=!!action.on;
+      else if(action.type==='like'){
+        question.likes+=Number(!!action.on)-Number(!!question.liked);
+        question.liked=!!action.on;
+      } else return;
+      setBoard(next);
+      try {sessionStorage.setItem(previewKey,JSON.stringify(talk));}catch {setError('本次回答仅在当前页面保留。');}
+      return next as Result;
+    }
     if(action && (action.type==='createLocal'||action.type==='removeLocal'||isLocalTalk(String(action.talk)))) {
       if(!board)return;
       try {
@@ -86,5 +123,5 @@ export function useExpertTalks(localAdmin=false) {
       if(current===version.current) setError(e instanceof Error?e.message:'操作未完成，请重试。');
     } finally {pending.current=false;setBusy(false);}
   }
-  return {board:board && {...board,talks:[...localTalks,...board.talks]},localAdmin,now,busy,error,execute,staticView};
+  return {board:preview?board:board && {...board,talks:[...localTalks,...board.talks]},localAdmin,now,busy,error,execute,staticView};
 }

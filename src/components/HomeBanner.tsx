@@ -3,7 +3,7 @@ import type { Banner } from '../data/banners';
 import { BannerPoster } from './BannerPoster';
 import './banners.css';
 
-export function HomeBanner({ banners, onOpen }: { banners: Banner[]; onOpen: (banner: Banner) => void }) {
+export function HomeBanner({ banners, onOpen, onManage }: { onManage?:()=>void; banners: Banner[]; onOpen: (banner: Banner) => void }) {
   const [selected, setSelected] = useState('');
   const [hover, setHover] = useState(false);
   const [focus, setFocus] = useState(false);
@@ -24,6 +24,7 @@ export function HomeBanner({ banners, onOpen }: { banners: Banner[]; onOpen: (ba
     <button className="home-banner-open" onClick={() => onOpen(current)} aria-label={'查看海报：' + current.title}>
       <BannerPoster key={current.id} banner={current}/>
     </button>
+    {onManage&&<button type="button" className="banner-edit-entry" onClick={onManage}>管理轮播</button>}
     {banners.length > 1 && <div className="banner-turns">
       <button type="button" aria-label="上一张海报" onClick={() => turn(-1)}>‹</button>
       <span>{index + 1} / {banners.length}</span>

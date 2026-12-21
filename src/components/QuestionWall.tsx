@@ -73,7 +73,7 @@ function QuestionNote({talk,question:q,expanded,toggle,canVote,canReply,canFeatu
     event.stopPropagation();
     close();
   }
-  const signature = <span className="answer-signature">{talk.guest}<svg viewBox="0 0 20 20" width="15" height="15" aria-label="认证嘉宾" role="img">
+  const signature = <span className="answer-signature">{talk.guestAvatar && <img className="talk-portrait" src={talk.guestAvatar} alt=""/>}{talk.guest}<svg viewBox="0 0 20 20" width="15" height="15" aria-label="认证嘉宾" role="img">
     <circle cx="10" cy="10" r="9" fill="currentColor"/><path d="m5.5 10 3 3 6-6" stroke="white" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
   </svg></span>;
   const response = q.answer && <blockquote>

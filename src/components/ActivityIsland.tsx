@@ -1,64 +1,138 @@
-import { PostText } from './PostText';
-import { useState } from 'react';
+import { lazy, Suspense, useContext, useState } from 'react';
+import { activityDate, activityInfo, activityKinds, ownsActivity, publishedActivity } from '../data/activity';
 import { asset, type Post } from '../data/town';
+import { useActivities } from '../hooks/useActivities';
+import { Moderation } from './Moderation';
 import { Icon } from './Icon';
 import './island-panels.css';
+import './activities.css';
 
-type Choices = { joined: string[]; mood: string };
-function readChoices(): Choices {
-  try {
-    const data = JSON.parse(localStorage.getItem('chuangzhi-activities') ?? '{}');
-    return { joined: Array.isArray(data.joined) ? data.joined.filter((id: unknown) => typeof id === 'string') : [], mood: typeof data.mood === 'string' ? data.mood : '' };
-  } catch { return { joined: [], mood: '' }; }
-}
+const Dashboard = lazy(()=>import('./ActivityReports').then(m=>({default:m.ActivityDashboard})));
+const Templates = lazy(()=>import('./ActivityReports').then(m=>({default:m.ActivityTemplates})));
 
-export function ActivityIsland({ posts, onPost, onCompose, onWish, embedded = false, query = '', mine: controlledMine, onMine }: {
-  posts: Post[]; onPost: (post: Post) => void; onCompose: () => void; onWish: () => void; embedded?: boolean; query?: string; mine?: boolean; onMine?: (mine: boolean) => void;
-}) {
-  const [choices, setChoices] = useState(readChoices);
-  const [localMine, updateMine] = useState(false);
-  const mine = controlledMine ?? localMine;
-  const setMine = (value: boolean) => { updateMine(value); onMine?.(value); };
-  const [saveError, setSaveError] = useState(false);
-  const activities = posts.filter(post => post.category === 'heart');
-  const joined = activities.filter(post => choices.joined.includes(post.id));
-  const words = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-  const shown = (mine ? joined : activities).filter(post => words.every(word =>
-    [post.title, post.body, post.author, post.meeting?.when, post.meeting?.where].join(' ').toLocaleLowerCase().includes(word)));
-  function save(next: Choices) {
-    setChoices(next);
-    try { localStorage.setItem('chuangzhi-activities', JSON.stringify(next)); setSaveError(false); }
-    catch { setSaveError(true); }
-  }
+type Props = {
+  posts:Post[];
+  onPost:(post:Post)=>void;
+  onCompose:()=>void;
+  onWish:()=>void;
+  embedded?:boolean;
+  query?:string;
+  view?:string;
+  onReset?:()=>void;
+  onAll?:()=>void;
+};
+
+export function ActivityIsland({posts,onPost,onCompose,onWish,embedded=false,query='',view='heart',onReset,onAll}:Props) {
+  const [localMine,setLocalMine]=useState(false);
+  const [kinds,setKinds]=useState<string[]>([]);
+  const [phase,setPhase]=useState('');
+  const [date,setDate]=useState('');
+  const [panel,setPanel]=useState('审核管理');
+  const {records,person,now,joined,saveError}=useActivities();
+  const mod=useContext(Moderation);
+  const mine=embedded ? view==='joined' : localMine;
+  const created=view==='organized';
+  const admin=view==='activity-admin' && mod?.access.manageActivities;
+  const pool=posts.filter(p=>p.category==='heart');
+  const events=pool.filter(p=>admin || (created ? ownsActivity(p,person) : publishedActivity(p) && (!mine || joined.includes(p.id))));
+  const statusOptions=admin || created ? ['待审核','已通过','已驳回'] : ['即将开始','进行中','已结束'];
+  const words=query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const all=events.map(post=>{
+    const info=activityInfo(post,now,records,date);
+    const review=post.meeting?.review==='pending'?'待审核':post.meeting?.review==='rejected'?'已驳回':'已通过';
+    return {post,info,review};
+  });
+  const types=activityKinds.filter(kind=>all.some(row=>row.info.kind===kind) || kinds.includes(kind));
+  const shown=all.filter(({post,info,review})=>{
+    if (kinds.length && !kinds.includes(info.kind)) return false;
+    if (phase && phase!==(admin||created?review:info.phase)) return false;
+    if (date && !info.slots.some(slot=>activityDate(slot.start)<=date && activityDate(slot.end-1)>=date)) return false;
+    const haystack=[post.title,post.author,post.body,info.kind,info.when,info.where,post.meeting?.contact].join(' ').toLocaleLowerCase();
+    return words.every(word=>haystack.includes(word));
+  }).sort((a,b)=>{
+    if(admin || created) return Number(b.review==='待审核')-Number(a.review==='待审核');
+    const ended=Number(a.info.phase==='已结束')-Number(b.info.phase==='已结束');
+    return ended || ((a.info.start??Infinity)-(b.info.start??Infinity))*(a.info.phase==='已结束'?-1:1);
+  });
+  const filtering=!!(query||date||phase||kinds.length);
+  function reset() {setKinds([]);setPhase('');setDate('');onReset?.();}
   return <>
-  <section className={embedded ? 'community-activities' : 'island-panel'} aria-label="活动列表">
-    {!embedded && <div className="island-toolbar"><div className="island-tabs" role="group" aria-label="查看活动">
-      <button aria-pressed={!mine} onClick={() => setMine(false)}>全部活动</button>
-      <button aria-pressed={mine} onClick={() => setMine(true)}>我参加的 · {joined.length}</button>
-    </div><button className="island-action" onClick={onCompose}><Icon name="plus" size={15}/>发起活动</button></div>}
-    <ul className="island-events">{shown.map(post => {
-      const attending = choices.joined.includes(post.id);
-      return <li key={post.id}>
-        <button className="island-event-copy" onClick={() => onPost(post)}>
-          <strong>{post.title}</strong>
-          {post.meeting && <small className="island-meeting">{post.meeting.when} · {post.meeting.where}</small>}
-          {post.body && <span><PostText post={post}/></span>}
-          <small><img src={post.customAvatar ?? asset('characters/' + post.avatar + '.png')} alt=""/>{post.author} 发起</small>
-        </button>
-        <button className="island-join" aria-pressed={attending} aria-label={(attending ? '取消报名：' : '报名：') + post.title}
-          onClick={() => save({ ...choices, joined: attending ? choices.joined.filter(id => id !== post.id) : [...choices.joined, post.id] })}>
-          {attending ? '取消报名' : '报名参加'}
-        </button>
-        {post.id === 'post-6' && <details className="island-mood"><summary>{choices.mood ? '今日心情 · ' + choices.mood : '给今天的心情选个颜色'}</summary>
-          <div>{['晴朗','平静','有点累','想抱抱'].map(mood => <button key={mood} aria-pressed={choices.mood === mood} onClick={() => save({ ...choices, mood })}>{mood}</button>)}</div>
-        </details>}
-      </li>;
-    })}</ul>
-    {!shown.length && <p className="island-empty">{words.length ? '没有找到匹配的活动。' : mine ? '还没有报名活动。' : '岛上正等着第一场活动。'}{mine && <button onClick={() => setMine(false)}>看看全部活动 ›</button>}</p>}
-    {saveError && <p role="status">这次选择仅在当前窗口保留。</p>}
-  </section>
-  <button type="button" className={embedded ? 'activity-wish-link' : 'island-pond-tab'} onClick={onWish}>
-    <Icon name="send" size={18}/><span>去许愿池</span>
-  </button>
+    <section className={embedded?'community-activities event-directory':'island-panel event-directory'} aria-label="活动列表">
+      {!embedded && <div className="island-toolbar">
+        <div className="island-tabs">
+          <button aria-pressed={!mine} onClick={()=>setLocalMine(false)}>全部活动</button>
+          <button aria-pressed={mine} onClick={()=>setLocalMine(true)}>我参加的</button>
+        </div>
+        <button className="island-action" onClick={onCompose}><Icon name="plus" size={15}/>发起活动</button>
+      </div>}
+      {admin && <nav className="event-admin-tabs" aria-label="活动管理">
+        {['审核管理','数据看板','卡片模板'].map(tab=><button key={tab} aria-pressed={panel===tab} onClick={()=>setPanel(tab)}>
+          {tab}{tab==='审核管理' && all.some(a=>a.review==='待审核') && <b>{all.filter(a=>a.review==='待审核').length}</b>}
+        </button>)}
+      </nav>}
+      {admin && panel!=='审核管理' ? <Suspense fallback={<p>加载中…</p>}>
+        {panel==='数据看板'?<Dashboard posts={events.filter(publishedActivity)}/>:<Templates/>}
+      </Suspense> : <>
+        {(events.length>0 || filtering) && <div className="event-filters">
+          <div role="group" aria-label="活动分类" className="event-kinds">
+            <button aria-pressed={!kinds.length} onClick={()=>setKinds([])}>全部</button>
+            {types.map(kind=><button key={kind} aria-pressed={kinds.includes(kind)}
+              onClick={()=>setKinds(kinds.includes(kind)?kinds.filter(v=>v!==kind):[...kinds,kind])}>{kind}</button>)}
+          </div>
+          <div className="event-constraints">
+            <select aria-label={admin||created?'审核状态':'活动状态'} value={phase} onChange={e=>setPhase(e.target.value)}>
+              <option value="">全部状态</option>
+              {statusOptions.map(label=><option key={label}>{label}</option>)}
+            </select>
+            <label className="event-date">
+              <Icon name="calendar" size={16}/>{date || '日期'}
+              <input type="date" aria-label="筛选活动日期" value={date} onClick={e=>{try{e.currentTarget.showPicker?.();}catch{/* Native date fields also support keyboard edits. */}}} onChange={e=>setDate(e.target.value)}/>
+            </label>
+            {filtering&&<button onClick={reset}>重置</button>}
+          </div>
+        </div>}
+        <ul className="event-grid">{shown.map(({post,info,review})=>{
+          const record=records.find(r=>r.postId===post.id && r.person===person);
+          const signup=record?.waiting?'候补中':record?.checkedAt?'已签到':record?'已报名':info.signup;
+          const label=admin||created?review:signup;
+          const action=admin&&review==='待审核'?'去审核':created||admin?review==='已通过'?'查看管理':'查看申报':record?'查看详情':info.signup==='可报名'?'立即报名':info.signup==='可候补'?'加入候补':'查看详情';
+          return <li key={post.id}>
+            <button className="event-card" onClick={()=>onPost(post)} aria-label={post.title+'，'+label+'，'+action}>
+              <span className="event-cover">
+                <picture>
+                  {post.meeting?.review && post.images?.[1] && <source media="(max-width:600px)" srcSet={post.images[1]}/>}
+                  <img src={info.cover} loading="lazy" alt="" className={post.id==='town-life-05'?'is-birthday':''}/>
+                </picture>
+                <span className="event-label" data-state={label}>{label}</span>
+              </span>
+              <span className="event-summary">
+                <span className="event-eyebrow">
+                  <b>{info.kind}</b>
+                  {info.slots.length>1&&<span>共 {info.slots.length} 场</span>}
+                  {review==='已通过' && (info.phase==='进行中' || (admin||created) && info.phase==='已结束') && <span>{info.phase}</span>}
+                  {review==='已通过' && info.remaining!==undefined && info.signup==='可报名' && <span>剩余 {info.remaining} 席</span>}
+                </span>
+                <strong title={post.title}>{post.title}</strong>
+                <span className="event-attribute"><Icon name="calendar" size={16}/>{info.when}</span>
+                <span className="event-attribute"><Icon name="pin" size={16}/><span>{info.where}</span></span>
+              </span>
+              <span className="event-bottom">
+                <img alt="" src={post.customAvatar ?? asset('characters/'+post.avatar+'.png')}/>
+                <span>{post.author}</span><b>{action}<Icon name="arrow" size={16}/></b>
+              </span>
+            </button>
+          </li>;
+        })}</ul>
+        {!shown.length&&<div className="event-empty"><Icon name="calendar" size={26}/>
+          <strong>{filtering?'没有符合条件的活动':mine?'还没有参加活动':created?'还没有发起活动':'暂无活动'}</strong>
+          {filtering?<button onClick={reset}>清空筛选</button>:created?<button onClick={onCompose}>发起第一场活动</button>
+            :mine?<button onClick={()=>{setLocalMine(false);onAll?.();}}>看看全部活动</button>:null}
+        </div>}
+        {saveError&&<p role="alert">浏览器存储不可用，本次变更仅在当前窗口保留。</p>}
+      </>}
+    </section>
+    {view==='heart' && !mine && <button type="button" className={embedded?'activity-wish-link':'island-pond-tab'} onClick={onWish}>
+      <Icon name="send" size={18}/><span>去许愿池</span>
+    </button>}
   </>;
 }

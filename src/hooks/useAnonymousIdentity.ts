@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { readAnonymousIdentity, normalizeIdentity, type AnonymousIdentity } from '../data/anonymousIdentity';
+import { anonymousKey as key, readAnonymousIdentity, normalizeIdentity, type AnonymousIdentity } from '../data/anonymousIdentity';
 const eventName='town-anonymous-identity-changed';
-const key='town-anonymous-identity-v1';
 const week=7*24*60*60*1000;
 export function nextRename() {
   try {
@@ -14,13 +13,15 @@ export function useAnonymousIdentity() {
   const [error,setError]=useState(false);
   useEffect(()=>{
     const local=(event:Event)=>setIdentity(normalizeIdentity((event as CustomEvent).detail));
-    const external=(event:StorageEvent)=>{if(event.key==='town-anonymous-identity-v1')setIdentity(readAnonymousIdentity());};
+    const external=(event:StorageEvent)=>{if(event.key===key)setIdentity(readAnonymousIdentity());};
     window.addEventListener(eventName,local);window.addEventListener('storage',external);
     return ()=>{window.removeEventListener(eventName,local);window.removeEventListener('storage',external);};
   },[]);
-  function save(value:AnonymousIdentity) {
-    const next=normalizeIdentity(value);
-    const changed=next.name!==readAnonymousIdentity().name;
+  function save(name:string) {
+    const current=readAnonymousIdentity();
+    if (!name.trim()) return false;
+    const next=normalizeIdentity({...current,name});
+    const changed=next.name!==current.name;
     const until=nextRename();
     if (changed && until) return false;
     const renamedAt=changed?Date.now():until?until-week:undefined;

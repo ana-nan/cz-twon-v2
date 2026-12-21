@@ -3,6 +3,25 @@ import type { Post } from './town';
 
 const endpoint = import.meta.env.BASE_URL + 'api/shared-posts';
 
+export function postHref(id:string) {
+  return new URL('?' + new URLSearchParams({post:id}),window.location.href).href;
+}
+
+// Resolve only links to this app. Never fetch an arbitrary pasted URL.
+export function linkedPostId(value:string):string|undefined {
+  const raw=value.trim();
+  if (!raw || raw.startsWith('#')) return;
+  try {
+    const here=new URL(window.location.href);
+    const url=new URL(raw,here);
+    const normalizePath=(path:string)=>path.replace(/\/index\.html$/, '/');
+    if (url.origin!==here.origin || url.username || url.password ||
+        normalizePath(url.pathname)!==normalizePath(here.pathname)) return;
+    const ids=url.searchParams.getAll('post');
+    if (ids.length===1 && ids[0]) return ids[0];
+  } catch { /* The user may still be typing. */ }
+}
+
 // Share just the public content of the requested post, never the browser's feed.
 export async function publishSharedPost(post: Post): Promise<void> {
   const snapshot = publicPost(post);
