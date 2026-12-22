@@ -7,7 +7,9 @@ import { coverFor, printTitle, talkAction, TalkShelf, TalkStatus, TalkTurns } fr
 import { archiveQuestions, phaseOf, type ExpertTalk } from '../data/expertTalks';
 import { useExpertTalks } from '../hooks/useExpertTalks';
 import { isLocalTalk } from '../data/localTalks';
+import { canInviteLocally } from '../data/talkInvites';
 import { Icon } from './Icon';
+import { TalkInvitation, type Invitation } from './TalkInvitation';
 import { TalkImageFields, type TalkImages } from './TalkImages';
 import './expert-talks.css';
 
@@ -79,15 +81,15 @@ export function ExpertTalks({name, words, toolbar, onNavigate, onClearSearch, st
   const showIntro = introId===selected;
   const [panel,setPanel]=useState<'none'|'manage'>('none');
 
-  const [invitation,setInvitation]=useState('');
+  const [invitation,setInvitation]=useState<Invitation>();
+  const [inviteId,setInviteId]=useState('');
   const [images,setImages]=useState<TalkImages>({});
   const [processing,setProcessing]=useState(false);
   const [draft,setDraft]=useState(()=>({title:'',guest:'',affiliation:'',guestBio:'',summary:'',start:beijingInputValue(Date.now()),end:beijingInputValue(Date.now()+2*3600000)}));
   const host = canManage && Boolean(board?.host);
-  const [previewGuest,setPreviewGuest]=useState(false);
   const scheduler=host||localAdmin;
   const local=isLocalTalk(selected);
-  useEffect(() => {setPanel('none');setInvitation('');setPreviewGuest(false);},[host,localAdmin]);
+  useEffect(() => {setPanel('none');setInvitation(undefined);setInviteId('');},[host,localAdmin]);
   const talk=board?.talks.find(t=>t.id===selected);
   const guest=board?.talks.find(t=>t.id===board.guestTalk && now<t.end);
   const live=talk && phaseOf(talk,now)==='live';
@@ -100,48 +102,90 @@ export function ExpertTalks({name, words, toolbar, onNavigate, onClearSearch, st
   const past=searchableTalks.filter(t=>phaseOf(t,now)==='ended').sort((a,b)=>b.end-a.end);
   const talks = [...activeTalks, ...past];
   const browsing = {talks, index: Math.max(0,talks.findIndex(t=>t.id===front)), choose};
-  const showShelf = board && !talk && !(scheduler && panel==='manage');
+  const creating = scheduler && !talk && panel==='manage';
+  const showShelf = board && !talk && !creating;
   const introduction = (edition:ExpertTalk) => <TalkIntro key={edition.id} talk={edition} now={now} open={()=>open(edition.id)}/>;
-  function open(id:string) {setPreviewGuest(false);setIntroId('');onNavigate();if (id) choose(id);select(id);setPanel('none');}
+  function open(id:string,nextPanel:'none'|'manage'='none') {setInvitation(undefined);setInviteId('');setIntroId('');onNavigate();if (id) choose(id);select(id);setPanel(nextPanel);}
+  const edition=talk ?? (showShelf ? talks[browsing.index] : undefined);
+  const target=edition && now<edition.end && (
+    (host && !isLocalTalk(edition.id)) || (localAdmin && canInviteLocally(edition.id))
+  ) ? edition : undefined;
+  const showingCode=target && inviteId===target.id;
+  const current=invitation && invitation.talk.id===target?.id &&
+    invitation.talk.invitationVersion===target.invitationVersion ? invitation : undefined;
+  async function showCode(t:ExpertTalk,reset=false) {
+    if(busy)return;
+    if (reset && !window.confirm('重置后，原邀请码会立即失效，嘉宾需要使用新码进入。确认重置？')) return;
+    setInviteId(t.id);
+    if (!reset) setInvitation(undefined);
+    if (!reset && t.invitationVersion==='legacy') return;
+    const result=await execute({type:reset?'invite':'viewInvite',talk:t.id,revision:t.invitationVersion || ''});
+    const updated=result?.talks.find(row=>row.id===t.id);
+    if(result?.invitation && updated)setInvitation({talk:updated,code:result.invitation});
+  }
   async function create(e:FormEvent) {
     e.preventDefault();
     if (!scheduler || processing || busy) return;
     const data=await execute({...draft,...images,type:host?'create':'createLocal',start:beijingTime(draft.start),end:beijingTime(draft.end)});
-    if(data) setImages({});
-    if(data && !host) {
-      setDraft({...draft,title:'',guest:'',affiliation:'',guestBio:'',summary:''});
-      open(data.talks[0].id);
+    if(!data)return;
+    setImages({});
+    setDraft({...draft,title:'',guest:'',affiliation:'',guestBio:'',summary:''});
+    const created=data.talks[0];
+    onClearSearch();
+    open(created.id);
+    if(data.invitation){
+      setInvitation({talk:created,code:data.invitation});
+      setInviteId(created.id);
     }
-    if(data?.invitation){setInvitation(data.talks[0].guest+' · '+data.talks[0].title+'\n'+data.invitation);setDraft({...draft,title:'',guest:'',affiliation:'',guestBio:'',summary:''});}
   }
   const questions=talk ? publicQuestions(talk).filter(q => matches([talkText(talk),q.author,q.text,q.answer].join(' '))) : [];
-  const volume = board && talk ? board.talks.length-board.talks.indexOf(talk) : 0;
+  const volume = board?.guestVolume ?? (board && talk ? board.talks.length-board.talks.indexOf(talk) : 0);
+  const launch = scheduler && <button type="button" className="expert-primary expert-launch" onClick={()=>open('','manage')}>
+    <Icon name="plus" size={16}/>发起大咖面对面
+  </button>;
+  const turns = showShelf && <TalkTurns {...browsing}/>;
   return <section className="expert-board" aria-label="大咖面对面">
-    {showShelf && toolbar && createPortal(<TalkTurns {...browsing}/>,toolbar)}
-    {talk && toolbar && createPortal(<button type="button" className="expert-back" onClick={()=>open('')}>
-      <Icon name="arrow" size={16} style={{transform:'rotate(180deg)'}}/>全部场次
-    </button>,toolbar)}
-    {scheduler && <div className="expert-head expert-tools"><button onClick={()=>{setPanel(panel==='manage' && !talk?'none':'manage');select('');}}>{panel==='manage' && !talk?'返回场次':host?'场次管理':'发起大咖面对面'}</button>
-      {localAdmin&&local&&live&&<button onClick={()=>setPreviewGuest(!previewGuest)}>{previewGuest?'返回提问':'模拟嘉宾回复'}</button>}
-    </div>}
+    {toolbar && createPortal(talk || creating
+      ? <button type="button" className="expert-back" onClick={()=>open('')}>
+          <Icon name="arrow" size={16} style={{transform:'rotate(180deg)'}}/>全部场次
+        </button>
+      : launch || turns,toolbar)}
+    {scheduler && <>
+      {!creating && <div className="expert-head expert-tools">
+        {turns}
+        {target && <button type="button" aria-expanded={showingCode} disabled={busy} onClick={()=>{
+          if (showingCode) {setInviteId('');setInvitation(undefined);}
+          else void showCode(target);
+        }}>{showingCode?'收起邀请码':'查看邀请码'}</button>}
+        {talk && launch}
+      </div>}
+      {target && showingCode && <div className="invitation-panel">
+        <div>
+          <strong>{target.guest} · {target.title}</strong>
+          {target.invitationVersion && <button type="button" disabled={busy} onClick={()=>showCode(target,true)}>重置邀请码</button>}
+        </div>
+        {current ? <TalkInvitation key={current.code} {...current}/>
+          : target.invitationVersion==='legacy'? <small>旧版邀请码仍然有效，无法查看原码。重置后请将新码发给嘉宾。</small>
+          : busy ? <small role="status">正在读取邀请码…</small>
+          : <button type="button" onClick={()=>showCode(target)}>重新读取</button>}
+      </div>}
+    </>}
     {error && <p role="alert" className="expert-error">{error}</p>}
     {staticView && !local && !localAdmin && <p className="expert-muted">静态预览 · 连接小镇服务后可参与现场问答。</p>}
     {!board && !error && <p role="status">正在打开问答专区…</p>}
-    {scheduler && !talk && panel==='manage' ? <div className="expert-manage">
-      <form className="expert-form" onSubmit={create}><h4>{host?'开设限时话题':'本机演示 · 发起大咖面对面'}</h4>
-        {!host&&<small>仅本浏览器可见。正式发布请在「我的身份」验证主持人凭证。</small>}
+    {creating ? <div className="expert-manage">
+      <form className="expert-form" onSubmit={create}><h4>发起大咖面对面</h4>
+        {!host&&<small>本机场次和邀请码仅在当前浏览器可用。</small>}
         <label>话题名称<input required maxLength={80} value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})}/></label>
         <div className="expert-pair"><label>来访嘉宾<input required maxLength={30} value={draft.guest} onChange={e=>setDraft({...draft,guest:e.target.value})}/></label><label>单位或研究方向<input required maxLength={80} value={draft.affiliation} onChange={e=>setDraft({...draft,affiliation:e.target.value})}/></label></div>
         <TalkImageFields images={images} disabled={processing||busy} onChange={setImages} onPending={setProcessing}/>
         <label><span>嘉宾介绍<small aria-hidden="true">{draft.guestBio.length} / {talkIntroLimit}</small></span><textarea aria-label="嘉宾介绍" required maxLength={talkIntroLimit} rows={5} value={draft.guestBio} onChange={e=>setDraft({...draft,guestBio:e.target.value})} placeholder="介绍嘉宾的经历和擅长的领域"/></label>
         <label><span>内容介绍<small aria-hidden="true">{draft.summary.length} / {talkIntroLimit}</small></span><textarea aria-label="内容介绍" required maxLength={talkIntroLimit} rows={5} value={draft.summary} onChange={e=>setDraft({...draft,summary:e.target.value})} placeholder="这次交流会聊到哪些问题？"/></label>
         <div className="expert-pair"><label>开始时间（北京）<input type="datetime-local" required value={draft.start} onChange={e=>setDraft({...draft,start:e.target.value})}/></label><label>结束时间（北京）<input type="datetime-local" required value={draft.end} onChange={e=>setDraft({...draft,end:e.target.value})}/></label></div>
-        <button className="expert-primary" disabled={processing||busy||!board}>{host?'创建场次并签发嘉宾邀请码':'创建本机场次'}</button></form>
-      {invitation && <div className="expert-invite" role="status"><strong>本场嘉宾邀请码</strong><pre>{invitation}</pre><small>将邀请码交给本场嘉宾，到结束时间自动失效。</small></div>}
+        <button className="expert-primary" disabled={processing||busy||!board}>保存场次</button></form>
       {localAdmin&&board?.talks.filter(t=>isLocalTalk(t.id)).map(t=><div key={t.id} className="expert-manage-row">
         <strong>{t.title}</strong><button onClick={()=>{if(window.confirm('删除本机场次及相关问答？'))void execute({type:'removeLocal',talk:t.id});}}>删除本机场次</button>
       </div>)}
-      {host&&activeTalks.filter(t=>!isLocalTalk(t.id)).map(t=><div key={t.id} className="expert-manage-row"><strong>{t.title}</strong><button disabled={busy} onClick={async()=>{const d=await execute({type:'invite',talk:t.id});if(d?.invitation)setInvitation(t.guest+' · '+t.title+'\n'+d.invitation);}}>换发邀请码</button></div>)}
     </div> : board && !talk ? <>
       {talks.length>0 && <div className="talk-stage"><TalkShelf {...browsing} all={board.talks} now={now} open={open} introduction={introduction}/></div>}
       {!words.length && !talks.length && <p className="expert-muted">下一场嘉宾交流正在安排中。</p>}
@@ -168,7 +212,7 @@ export function ExpertTalks({name, words, toolbar, onNavigate, onClearSearch, st
       {upcoming && <p className="session-next"><Icon name="chat" size={17}/>本场将于{date.format(talk.start)}开放提问。</p>}
       {(upcoming || showIntro) && <TalkIntro talk={talk} now={now}/>}
       {!upcoming && <QuestionWall talk={talk} questions={questions} name={name} onClearSearch={words.length ? onClearSearch : undefined} live={!!live}
-        staticView={staticView&&!local} host={local?localAdmin:host} guest={local?localAdmin&&previewGuest:guest?.id===talk.id} canManage={local?localAdmin:canManage} busy={busy} execute={execute}/>}
+        staticView={staticView&&!local} host={local?localAdmin:host} guest={guest?.id===talk.id} canManage={local?localAdmin||!!guest:canManage} busy={busy} execute={execute}/>}
     </div>}
   </section>;
 }

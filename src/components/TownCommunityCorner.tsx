@@ -1,13 +1,14 @@
 import { useId, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { asset } from '../data/town';
+import { TalkWordmark } from './CircleNoticeboard';
 
-type Props = { onEnter: () => void };
+type Props = { onEnter: () => void; guest?: boolean };
 type PeelGesture = { pointerId: number; x: number; y: number; moved: boolean };
 const OPEN_DISTANCE = 65;
 const DRAG_SLOP = 8;
 const paperEdge = 'M0 38C20 82 43 126 84 150C123 170 155 176 192 194C240 220 276 250 320 260';
 
-export function TownCommunityCorner({ onEnter }: Props) {
+export function TownCommunityCorner({ onEnter, guest = false }: Props) {
   const id = useId();
   const gesture = useRef<PeelGesture | null>(null);
   const suppressPointerClick = useRef(false);
@@ -44,7 +45,7 @@ export function TownCommunityCorner({ onEnter }: Props) {
   };
 
   return <button type="button" className={`town-community-corner${dragging ? ' is-dragging' : ''}`}
-    aria-label="校园新鲜事"
+    aria-label={guest?'大咖面对面':'校园新鲜事'}
     style={{ '--peel-progress': progress, touchAction: 'none' } as CSSProperties}
     onPointerDown={event => {
       if (event.button !== 0 || !event.isPrimary || entered.current) return;
@@ -105,7 +106,7 @@ export function TownCommunityCorner({ onEnter }: Props) {
       </span>
     </span>
     <span className="community-corner-copy" aria-hidden="true">
-      <img src={asset('community/community-title.svg')} alt="" draggable={false}/>
+      {guest ? <TalkWordmark width="84%"/> : <img src={asset('community/community-title.svg')} alt="" draggable={false}/>}
       <svg className="community-corner-hint" viewBox="0 0 46 42" strokeLinejoin="round" strokeWidth="3.5" fill="#ffcb62" stroke="#102350">
         <path d="M4 35Q21 30 24 16L16 14Q13 13 16 11L37 4Q41 3 41 7L40 27Q40 31 37 29L32 23Q22 38 5 38Q1 38 4 35Z"/>
         <path d="M25 12 36 9" stroke="#fff4c1" strokeWidth="3" strokeLinecap="round"/>

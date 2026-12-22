@@ -17,7 +17,7 @@ export function HonorStamp({ honor, earned }: { honor: Honor; earned: boolean })
   </span>;
 }
 
-export function HonorWall({ progress, saveError }: { progress: HonorProgress; saveError: boolean }) {
+export function HonorWall({ progress, saveError, canUseAnonymous }: { progress: HonorProgress; saveError: boolean; canUseAnonymous: boolean }) {
   const [filter, setFilter] = useState<typeof filters[number]['id']>('all');
   const collection = honors.map(honor => {
     const value = Math.min(honor.goal, progress[honor.event].length);
@@ -57,7 +57,8 @@ export function HonorWall({ progress, saveError }: { progress: HonorProgress; sa
       <button onClick={() => setFilter('all')}>查看全部</button>
     </p>}
     <footer className="honor-footnote" role={saveError ? 'alert' : undefined}>
-      {saveError ? '当前进度暂时无法保存，关闭后可能丢失。' : '进度从荣誉墙上线时开始记录，保存在此浏览器。匿名发言仅计入个人进度。'}
+      {saveError ? '当前进度暂时无法保存，关闭后可能丢失。' : '进度从荣誉墙上线时开始记录，保存在此浏览器。'}
+      {!saveError && canUseAnonymous && '匿名发言仅计入个人进度。'}
     </footer>
   </div>;
 }

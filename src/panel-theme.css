@@ -34,7 +34,7 @@
 /* Settings retain their familiar rows, with one scale for labels and controls. */
 #root .circle-dialog .scene-preferences {padding:var(--space-06) var(--community-gutter);color:var(--ui-ink);}
 #root .circle-dialog .preference-row {gap:var(--space-05);padding:var(--space-05) 0;border-color:var(--ui-line);}
-#root .circle-dialog .preference-row:first-child {padding-top:0;margin-bottom:var(--space-06);}
+#root .circle-dialog .preference-row:is(:first-child,.identity-preference) {padding-top:0;margin-bottom:var(--space-06);}
 #root .circle-dialog .preference-row:last-child {border-bottom:0;}
 #root .circle-dialog .preference-row strong {font:600 14px/20px var(--ui-body-font);}
 #root .circle-dialog :is(.preference-row small,.lighting-options small,.settings-intro) {color:var(--ui-muted);font:400 12px/20px var(--ui-body-font);opacity:1;}
@@ -135,19 +135,8 @@
 #root .circle-dialog .atlas-status.open {color:var(--ui-action);}
 #root .circle-dialog .atlas-scale {border-radius:2px;background:var(--ui-rail);color:var(--ui-on-rail);}
 
-/* Administration and help use the same field and typography tokens. */
-#root .circle-dialog :is(.banner-admin,.help-steps) {padding:var(--space-06) var(--community-gutter);}
-#root .circle-dialog .banner-admin form {gap:var(--space-05);}
-#root .circle-dialog .banner-admin :is(label,legend) {font:600 14px/20px var(--ui-body-font);color:var(--ui-ink);}
-#root .circle-dialog .banner-admin :is(input:not([type=file]),select) {min-height:40px;padding:var(--space-03) var(--space-04);border:0;border-bottom:1px solid var(--ui-rim);border-radius:0;background:var(--ui-input);font:400 14px/20px var(--ui-body-font);color:var(--ui-ink);}
-#root .circle-dialog .banner-admin button:not(.banner-primary),
-#root .circle-dialog .banner-upload {min-height:32px;border-radius:2px;color:var(--ui-action);background:var(--ui-surface);border-color:var(--ui-line);font:400 14px/20px var(--ui-body-font);box-shadow:none;}
-#root .circle-dialog .banner-admin button:not(.banner-primary):hover {color:var(--ui-ink);background:var(--ui-selected);}
-#root .circle-dialog .banner-admin button[aria-pressed=true] {background:var(--ui-selected);border-color:var(--ui-action);}
-#root .circle-dialog .banner-preview {border-radius:2px;}
-#root .circle-dialog .banner-list li {padding-block:var(--space-05);border-color:var(--ui-line);}
-#root .circle-dialog .banner-list li>img {background:var(--ui-surface);border-radius:2px;}
-#root .circle-dialog .banner-row-title button {background:transparent;font-weight:600;}
+/* Help window */
+#root .circle-dialog .help-steps {padding:var(--space-06) var(--community-gutter);}
 #root .circle-dialog .help-steps p {margin:0 0 var(--space-06);gap:var(--space-05);font:400 14px/24px var(--ui-body-font);color:var(--ui-muted);}
 #root .circle-dialog .help-steps p:last-child {margin-bottom:0;}
 #root .circle-dialog .help-steps b {color:var(--ui-action);font:600 14px/24px var(--ui-body-font);}

@@ -7,7 +7,7 @@
   .immersive-app .town-dialog.daily-drawer[open]:has(.editorial-paper) {
     animation: town-sheet-arrive 220ms cubic-bezier(.18,.8,.32,1);
   }
-  .home-banner-open .banner-poster img { animation: town-fade-in 220ms ease-out; }
+  .home-banner .banner-poster img { animation: town-fade-in 220ms ease-out; }
   .pond-sheet-layer .pond-letter { animation: town-letter-open 200ms ease-out; }
   .poll-option i { transform-origin:left; animation:town-vote-fill 320ms ease-out; }
   .honor-tabs button, .editorial-card footer button[aria-pressed], .pond-letter .pond-support {

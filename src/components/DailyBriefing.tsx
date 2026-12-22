@@ -7,7 +7,7 @@ import type { Banner } from '../data/banners';
 import { lazy, Suspense, useMemo, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { Post } from '../data/town';
 import { boardOf, editorialBoards, compareFeedPosts } from '../data/editorial';
-import { guestBoards, visibleBoard } from '../data/communityRoles';
+import { visibleBoard } from '../data/communityRoles';
 import { Icon } from './Icon';
 import { publishedActivity } from '../data/activity';
 import { ActivityIsland } from './ActivityIsland';
@@ -22,13 +22,11 @@ const ExpertTalks = lazy(() => import('./ExpertTalks').then(module=>({default:mo
 
 export type CirclePosition = {board:string; feedQuery:string; expertQuery:string; offset:number; activityQuery?:string; wishQuery?:string};
 
-export function DailyBriefing({ postLink, onRead, onLike, onReply, identity, position, saved, publicName, banners, onBanner, posts, unread, onPost, onDismiss, onMarkAll, initialBoard = 'home', onCompose, onBoard, onVote, wishes, onLaunchWish }: FeedActions & { postLink:ReturnType<typeof usePostLink>; identity:IdentityProps; position:RefObject<CirclePosition | null>; saved: ReturnType<typeof useBookmarks>; publicName:string; banners: Banner[]; onBanner: (banner: Banner) => void; onVote: (id: string, option: number) => void; initialBoard?: string; onCompose: () => void; onBoard: (board: string) => void; posts: Post[]; unread: Post[]; onPost: (post: Post) => void; onDismiss: () => void; onMarkAll: () => void; wishes: ReturnType<typeof useWishes>; onLaunchWish: (id: string) => void; }) {
-  const guest=identity.access.guest;
+export function DailyBriefing({ postLink, onRead, onLike, onReply, identity, position, saved, publicName, banners, manageBanners, posts, unread, onPost, onDismiss, onMarkAll, initialBoard = 'home', onCompose, onBoard, onVote, wishes, onLaunchWish }: FeedActions & { postLink:ReturnType<typeof usePostLink>; identity:IdentityProps; position:RefObject<CirclePosition | null>; saved: ReturnType<typeof useBookmarks>; publicName:string; banners: Banner[]; manageBanners:(id?:string)=>void; onVote: (id: string, option: number) => void; initialBoard?: string; onCompose: () => void; onBoard: (board: string) => void; posts: Post[]; unread: Post[]; onPost: (post: Post) => void; onDismiss: () => void; onMarkAll: () => void; wishes: ReturnType<typeof useWishes>; onLaunchWish: (id: string) => void; }) {
+  const {guest,canReadVoice,canUseAnonymous}=identity.access;
   const [requestedBoard, updateBoard] = useState(initialBoard);
-  const board = visibleBoard(requestedBoard==='activity-admin' && !identity.access.manageActivities ? 'heart' : requestedBoard,guest);
-  const tabs = guest ? guestBoards.map(id=>editorialBoards.find(item=>item.id===id)!) : editorialBoards.filter(item=>item.id!=='heart');
-  const visibleBanners = useMemo(() => banners.filter(b => b.target === 'post'
-    ? posts.some(post => post.id === b.link && post.category !== 'bottle' && (post.category !== 'heart' || publishedActivity(post))) : !guest), [banners, posts, guest]);
+  const board = visibleBoard(requestedBoard==='activity-admin' && !identity.access.manageActivities ? 'heart' : requestedBoard,guest,canReadVoice);
+  const tabs = editorialBoards.filter(item=>item.id!=='heart' && (canReadVoice || item.id!=='voice'));
   const [resume] = useState(() => position.current?.board === initialBoard ? position.current : null);
   const [target,setTarget] = useState<{id:string;comments:boolean;shared?:boolean}>();
   const openShared = useEffectEvent(() => {
@@ -39,21 +37,14 @@ export function DailyBriefing({ postLink, onRead, onLike, onReply, identity, pos
       onPost(postLink.post);
       return;
     }
-    if(guest){
-      const source=boardOf(postLink.post);
-      updateBoard(source);
-      onBoard(source);
-    }
     onRead(postLink.post);
     setTarget({id:postLink.post.id,comments:false,shared:true});
   });
   useEffect(() => { openShared(); }, [postLink.post?.id]);
-  const setBoard = (value: string) => { setSelectedTalk(''); if (/^[#＃]/.test(feedQuery)) setFeedQuery(''); postLink.clear(); setTarget(undefined); const next=visibleBoard(value,guest); if(next!==board)setActivityQuery(''); updateBoard(next); onBoard(next); };
+  const setBoard = (value: string) => { setSelectedTalk(''); if (/^[#＃]/.test(feedQuery)) setFeedQuery(''); postLink.clear(); setTarget(undefined); const next=visibleBoard(value,guest,canReadVoice); if(next!==board)setActivityQuery(''); updateBoard(next); onBoard(next); };
   const [feedQuery, setFeedQuery] = useState(resume?.feedQuery ?? '');
   const [talkToolbar,setTalkToolbar] = useState<HTMLDivElement|null>(null);
-  const talks = useExpertTalks(identity.access.localTalks,identity.access.person);
-  const invited=!!talks.board?.guestTalk;
-  useEffect(()=>{if(talks.board)identity.setInvited(invited);},[invited,!!talks.board,identity.setInvited]);
+  const talks = useExpertTalks(identity.access.localTalks,identity.access.hostTalks);
   const [selectedTalk,setSelectedTalk]=useState('');
   function visitTalk(id:string) {
     setBoard('expert');
@@ -104,15 +95,10 @@ export function DailyBriefing({ postLink, onRead, onLike, onReply, identity, pos
     postLink.clear();
     if (isExpert || isActivity || !visible.includes(post)) {
       setFeedQuery('');
-      setBoard(guest ? boardOf(post) : 'home');
+      setBoard('home');
     }
     onRead(post);
     setTarget({id:post.id,comments});
-  }
-  function openBanner(banner:Banner) {
-    const post = banner.target === 'post' && entries.find(item => item.id===banner.link);
-    if (post) showInline(post,false);
-    else {rememberPosition();onBanner(banner);}
   }
   const fresh = new Set(unread.map(post => post.id));
   const date = new Intl.DateTimeFormat('zh-CN', { month:'long',day:'numeric',weekday:'long',timeZone:'Asia/Shanghai' }).format(new Date());
@@ -122,19 +108,17 @@ export function DailyBriefing({ postLink, onRead, onLike, onReply, identity, pos
   return <div className="daily-briefing editorial-paper community-layout" data-guest={guest}>
     <div className="community-navigation">
     <nav className="community-tabs" aria-label="社区栏目">
-      <button aria-pressed={!isActivity && !isExpert} onClick={()=>setBoard('home')}>创智圈</button>
+      {!guest&&<button aria-pressed={!isActivity && !isExpert} onClick={()=>setBoard('home')}>创智圈</button>}
       <button aria-pressed={isExpert} onClick={()=>setBoard('expert')}>大咖面对面</button>
       {!guest&&<button aria-pressed={isActivity} onClick={()=>{setBoard('heart');}}>活动岛</button>}
     </nav>
     <div className="community-nav-groups">
-    <nav className="editorial-nav community-nav-group" aria-labelledby="circle-navigation-title">
+    {!guest&&<nav className="editorial-nav community-nav-group" aria-labelledby="circle-navigation-title">
       <h3 id="circle-navigation-title" className="community-nav-title">创智圈</h3>
-      {!guest&&<>
       <button className="feed-home-tab" aria-pressed={board === 'home'} onClick={() => setBoard('home')}><Icon name="home" size={18}/>首页推荐</button>
       <button aria-pressed={board === 'saved'} onClick={() => setBoard('saved')}><Icon name="bookmark" size={18}/>我的收藏 <small>{entries.filter(post => bookmarks.includes(post.id)).length}</small></button>
-      </>}
       {tabs.map(item => <button key={item.id} aria-pressed={board === item.id} onClick={() => setBoard(item.id)}><Icon name={item.icon} size={18}/>{item.name}</button>)}
-    </nav>
+    </nav>}
     <nav className="editorial-nav community-nav-group community-talk-nav" aria-label="大咖面对面">
       <button aria-pressed={isExpert} onClick={() => setBoard('expert')}>大咖面对面<Icon name="chevron" size={16}/></button>
     </nav>
@@ -150,18 +134,18 @@ export function DailyBriefing({ postLink, onRead, onLike, onReply, identity, pos
     </nav>}
     </div>
     <div className="community-navigation-footer">
-      <IdentityMenu reviewActivities={()=>{setActivityQuery('');setBoard('activity-admin');}} {...identity} talks={talks} visitTalk={visitTalk}/>
+      <IdentityMenu {...identity}/>
       <time className="circle-date">{date}</time>
     </div>
     </div>
     <div className={'circle-workspace'+(isExpert?' talk-workspace':'')}>
-      <HomeBanner onManage={identity.access.banners?identity.manageBanners:undefined} banners={visibleBanners} onOpen={openBanner}/>
+      {!guest && <HomeBanner onManage={identity.access.banners?manageBanners:undefined} banners={banners}/>}
       <header className="editorial-feed-heading">
         <div className="circle-section-title"><h3>{boardTitle}</h3>{!isExpert && !isActivity && <small className="feed-count" role="status">{visible.length} 条</small>}</div>
         <div className="feed-heading-actions">
           {isExpert && <div ref={setTalkToolbar}/>}
           <button className="community-sidebar-toggle" aria-label="搜索与社区发现" aria-controls="community-sidebar" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(true)}><Icon name="search" size={18}/></button>
-          {!isPond && !isExpert && board!=='activity-admin' && (isActivity
+          {!isPond && !isExpert && board!=='activity-admin' && (board!=='voice'||canUseAnonymous) && (isActivity
             ? <FeishuActivityAction action="发起活动" className="island-action"/>
             : <button onClick={compose} title="发布创智圈动态"><Icon name="plus" size={16}/>发动态</button>)}
         </div>

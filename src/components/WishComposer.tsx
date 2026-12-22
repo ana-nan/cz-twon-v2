@@ -6,20 +6,20 @@ import { useAnonymousIdentity } from '../hooks/useAnonymousIdentity';
 import { AnonymousAvatar, IdentityNameEditor } from './AnonymousIdentityPicker';
 
 export function WishComposer({ onSubmit }: { onSubmit: (title: string, detail: string, category: WishCategoryId, expect: ExpectWhenId, anonymousIdentity?: AnonymousIdentity) => void }) {
-  const guest=useContext(Moderation)?.access.guest;
+  const canUseAnonymous=!!useContext(Moderation)?.access.canUseAnonymous;
   const [category, setCategory] = useState<WishCategoryId | null>(null);
   const [title, setTitle] = useState('');
   const [detail, setDetail] = useState('');
   const [expect, setExpect] = useState<ExpectWhenId>('anytime');
   const [anonymous, setAnonymous] = useState(false);
   const [identityOpen, setIdentityOpen] = useState(false);
-  const { identity, save, error: identityError } = useAnonymousIdentity();
+  const { identity, save, error: identityError } = useAnonymousIdentity(canUseAnonymous);
   const meta = category ? wishCategories.find(item => item.id === category) : null;
-  const canWish = !!meta && !!title.trim() && !!detail.trim();
+  const canWish = !!meta && !!title.trim() && !!detail.trim() && (!anonymous || canUseAnonymous);
   return <form className="wish-composer" onSubmit={event => {
     event.preventDefault();
     if (!canWish || !meta) return;
-    onSubmit(title.trim(), detail.trim(), meta.id, expect, !guest&&anonymous ? { ...identity } : undefined);
+    onSubmit(title.trim(), detail.trim(), meta.id, expect, anonymous ? { ...identity } : undefined);
   }}>
     <fieldset className="wish-category-picker">
       <legend>这个愿望最接近哪一类？<small>负责的老师会按类别收到它</small></legend>
@@ -29,12 +29,13 @@ export function WishComposer({ onSubmit }: { onSubmit: (title: string, detail: s
     <input className="wish-title-input" value={title} onChange={event => setTitle(event.target.value)} maxLength={30} placeholder="用一句话说出你的愿望（30 字内）" aria-label="愿望标题" required/>
     <textarea className="wish-detail-input" value={detail} onChange={event => setDetail(event.target.value)} maxLength={500} rows={4} placeholder="再补充一点细节：为什么想要它？理想中它是什么样子？（500 字内）" aria-label="愿望详情" required/>
     <fieldset className="wish-expect-picker"><legend>期望什么时候实现</legend><div>{expectWhens.map(item => <button key={item.id} type="button" aria-pressed={expect === item.id} onClick={() => setExpect(item.id)}>{item.name}</button>)}</div></fieldset>
-    {!guest&&<div className="wish-identity-row">
+    {canUseAnonymous&&<div className="wish-identity-row">
       <label className="x-anonymous-toggle"><input type="checkbox" checked={anonymous} onChange={event => { setAnonymous(event.target.checked); setIdentityOpen(false); }}/><span>匿名许愿</span></label>
       {anonymous && <span className="wish-identity-edit"><AnonymousAvatar identity={identity}/><button type="button" className="author-part" aria-label="修改悄悄龙昵称" onClick={()=>setIdentityOpen(true)}><strong>{identity.name}</strong></button></span>}
     </div>}
-    {!guest && anonymous && identityOpen && <IdentityNameEditor identity={identity} onSave={save} onClose={() => setIdentityOpen(false)}/>}
-    {identityError && <p role="status">匿名身份保存失败。</p>}
+    {canUseAnonymous && anonymous && identityOpen && <IdentityNameEditor identity={identity} onSave={save} onClose={() => setIdentityOpen(false)}/>}
+    {canUseAnonymous && identityError && <p role="status">匿名身份保存失败。</p>}
+    {!canUseAnonymous && anonymous && <p role="status">匿名许愿已关闭，当前草稿不会以公开身份发出。</p>}
     <div className="wish-compose-actions">
       <span className="wish-char-count">{detail.length}<small>/500</small></span>
       <button className="wish-submit" type="submit" disabled={!canWish}>许进池子里 ✦</button>

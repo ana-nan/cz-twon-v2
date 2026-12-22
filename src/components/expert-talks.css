@@ -11,6 +11,14 @@
 .expert-head button {background:none;border:0;padding:4px 6px;}
 .expert-board time,.expert-muted {font-size:12px;color:#627166;}
 .expert-board .expert-primary {background:#375e4e;border-color:#375e4e;color:#fffce9;font-weight:650;}
+#root .circle-dialog .talk-workspace .expert-launch {white-space:nowrap;cursor:pointer;}
+@media(max-width:740px) {
+  #root .circle-dialog .talk-workspace .expert-launch {min-height:36px;padding:7px 10px;gap:4px;font-size:13px;}
+}
+@media(max-width:360px) {
+  .talk-workspace .expert-launch svg {display:none;}
+}
+.expert-manage {padding-top:12px;}
 .expert-form {display:grid;gap:10px;background:#fffdf6;padding:16px;border:1px solid #dadbce;border-radius:10px;margin:0 0 16px;}
 .expert-form h4 {margin:0;}
 .expert-form label {display:grid;gap:5px;font-size:13px;font-weight:650;}
@@ -18,8 +26,22 @@
 .expert-form textarea {resize:vertical;min-height:60px;line-height:1.6;}
 .expert-form button {justify-self:end;}
 .expert-pair {display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-.expert-invite {padding:14px;background:#edf1dc;margin:10px 0;border-radius:8px;}
-.expert-invite pre {white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;}
+#root .circle-dialog .invitation-panel {
+  background:var(--ui-tint);border:1px solid var(--ui-line);padding:16px;border-radius:8px;margin-bottom:12px;
+}
+.invitation-panel>div,.invitation-slip>div {display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.invitation-panel>div>strong {flex:1;min-width:140px;font-size:15px;overflow-wrap:anywhere}
+#root .circle-dialog .invitation-panel button {
+  font:500 13px/20px var(--ui-body-font);padding:4px 0;border:none;background:none;color:var(--ui-muted);
+}
+#root .circle-dialog .invitation-panel button:hover {color:var(--ui-action);text-decoration:underline}
+.invitation-slip {display:grid;gap:9px;padding-top:14px;font-size:14px;overflow-wrap:anywhere}
+#root .circle-dialog .invitation-slip button,.invitation-slip a {
+  color:var(--ui-action);background:none;padding:4px 0;text-decoration:underline;text-underline-offset:3px;
+}
+.invitation-slip a {display:flex;align-items:center;gap:4px}
+.invitation-slip code {font-size:16px;user-select:all;color:#214e47;overflow-wrap:anywhere}
+.invitation-panel small {display:block;color:var(--ui-muted);margin-top:8px;font-size:13px}
 .expert-manage-row {padding:12px 0;border-top:1px solid #dddccf;font-size:13px;}
 .expert-error {padding:8px 12px;background:#fff0da;color:#834c31;font-size:13px;}
 @media(max-width:650px){

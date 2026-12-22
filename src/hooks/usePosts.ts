@@ -1,5 +1,5 @@
 import { localAccountId } from '../data/demoAccounts';
-import { guestBoards, guestCanRead, permissions, readGrants, type LocalRole } from '../data/communityRoles';
+import { permissions, readGrants, type LocalRole } from '../data/communityRoles';
 import type { StickerId } from '../data/discussions';
 import { readTextRuns, type TextRun } from '../data/postText';
 import { normalizeIdentity, readAnonymousIdentity, type AnonymousIdentity } from '../data/anonymousIdentity';
@@ -88,10 +88,10 @@ export function usePosts(profile: {name:string;avatar:Outfit;customAvatar?:strin
     } catch { setStorageError(true); }
   }, [posts,removed]);
   const importSharedPost = useCallback((post: Post) => {
-    if(removed.includes(post.id))return;
+    if(access.guest || removed.includes(post.id))return;
     setPosts(current => current.some(item => item.id === post.id)
       ? current : [anonymize({ ...post, owned: false }), ...current]);
-  }, [removed]);
+  }, [removed,access.guest]);
   function removePost(id:string,replyId?:string) {
     const target=posts.find(post=>post.id===id);
     if(!target || !access.content(target,replyId!==undefined).remove)return false;
@@ -108,7 +108,8 @@ export function usePosts(profile: {name:string;avatar:Outfit;customAvatar?:strin
     return true;
   }
   const createPost = (title: string, body: string, category: PostCategoryId, noticeType?: NoticeType, images?: string[], poll?: Poll, anonymousName?: string, anonymousIdentity?: AnonymousIdentity, textRuns?: TextRun[], editorialBoard?:Post['editorialBoard']) => {
-    if(blocked || category==='heart' || (access.guest && (category!=='notice'||!editorialBoard||!guestBoards.includes(editorialBoard))) || (role==='anonymous' && category!=='voice'))return;
+    if(!access.canUseAnonymous && (category==='voice' || editorialBoard==='voice' || role==='anonymous'))return;
+    if(blocked || category==='heart' || access.guest || (role==='anonymous' && category!=='voice'))return;
     const post: Post = anonymize({ owned: true, authorId:localAccountId(access.person), id: crypto.randomUUID(), title, body, textRuns, category, images, poll, editorialBoard: category==='notice'?editorialBoard:undefined, anonymousIdentity:category==='voice'?normalizeIdentity(anonymousIdentity??{name:anonymousName}):undefined, anonymousName: category === 'voice' ? anonymousName?.trim().slice(0,20) : undefined, noticeType: category === 'notice' ? noticeType ?? 'poster' : undefined, author: profile.name, avatar: category==='voice'?'player':profile.avatar, customAvatar:category==='voice'?undefined:profile.customAvatar, time: '刚刚', replies: 0, comments: [] });
     setPosts(current => [post, ...current]);
   };
@@ -127,11 +128,13 @@ export function usePosts(profile: {name:string;avatar:Outfit;customAvatar?:strin
       ? {...p, meeting:{...p.meeting, review:approve?'approved':'rejected', reason:approve?undefined:reason.trim()}} : p));
   }
   const replyToPost = (id: string, text: string, sticker?: StickerId, textRuns?: TextRun[]) => {
-    if (blocked || (!text.trim() && !sticker)) return;
+    if (access.guest || blocked || (!text.trim() && !sticker)) return;
     const reply = { id: crypto.randomUUID(), createdAt: Date.now(), fromMe: true, authorId:localAccountId(access.person), text: text.trim(), textRuns, sticker };
     setPosts(current => current.map(post => {
-      if (post.id !== id || (access.guest && !guestCanRead(post))) return post;
-      const anonymousIdentity = post.category === 'voice' || role==='anonymous' ? readAnonymousIdentity() : undefined;
+      if (post.id !== id) return post;
+      const anonymous = post.category==='voice' || role==='anonymous';
+      if (anonymous && !access.canUseAnonymous) return post;
+      const anonymousIdentity = anonymous ? readAnonymousIdentity() : undefined;
       const comments = [...post.comments, { ...reply, author: anonymousIdentity?.name ?? profile.name,
         avatar: anonymousIdentity ? undefined : profile.avatar, customAvatar: anonymousIdentity ? undefined : profile.customAvatar, anonymousIdentity }];
       return { ...post, comments, replies: comments.length };
@@ -155,10 +158,10 @@ export function usePosts(profile: {name:string;avatar:Outfit;customAvatar?:strin
     }));
   }
   const voteOnPost = (id: string, option: number) => setPosts(current => current.map(post => {
-    if (post.id !== id || !post.poll || post.poll.selected !== undefined || !Number.isInteger(option) || !post.poll.options[option]) return post;
+    if (access.guest || post.id !== id || !post.poll || post.poll.selected !== undefined || !Number.isInteger(option) || !post.poll.options[option]) return post;
     return {...post, poll: {...post.poll, selected: option, options: post.poll.options.map((item,index) => ({...item,votes:item.votes+(index===option?1:0)}))}};
   }));
   const toggleLike = (id:string) => setPosts(current => current.map(post =>
-    post.id === id ? {...post,liked:!post.liked} : post));
+    !access.guest && post.id === id ? {...post,liked:!post.liked} : post));
   return { submitActivity, reviewActivity, posts, removed, removePost, importSharedPost, createPost, replyToPost, setCuration, voteOnPost, toggleLike, storageError };
 }

@@ -40,10 +40,53 @@ function Boat({ index }: { index?: number }) {
   return <i className="folded-boat" style={index===undefined ? undefined : { '--paper': paperColors[index % paperColors.length] } as CSSProperties} aria-hidden="true"><i/><b/><em/></i>;
 }
 
+const wishTime = new Intl.DateTimeFormat('zh-CN', {
+  timeZone:'Asia/Shanghai', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23',
+});
+
+function signature(item: Pick<Wish, 'author' | 'anonymousIdentity'>) {
+  return item.anonymousIdentity ? item.anonymousIdentity.name || '匿名' : item.author;
+}
+
+function WishList({ wishes, searching, mode }: {
+  wishes: Wish[]; searching: boolean; mode: ReturnType<typeof useSharedPond>['mode'];
+}) {
+  if (mode === 'loading') return <p className="wish-list-message" role="status">正在加载心愿…</p>;
+  return <section className="wish-list" aria-label="心愿列表">
+    {mode === 'offline' && <p role="status">暂时无法更新心愿，正在重新连接…</p>}
+    {wishes.length ? <>
+      <div className="wish-columns">
+        <span>心愿内容 · {wishes.length}</span><span>许愿人</span><span>许愿时间 ↓</span><span>同愿</span><span>留言</span>
+      </div>
+      {wishes.map(wish => <details key={wish.id}>
+        <summary>
+          <span className="wish-copy">
+            <strong>{wish.title}</strong>
+            {wish.detail && <span><MessageText body={wish.detail} textRuns={wish.textRuns}/></span>}
+          </span>
+          <span className="wish-author">{signature(wish)}</span>
+          <time dateTime={new Date(wish.createdAt).toISOString()}>{wishTime.format(wish.createdAt)}</time>
+          <span className="wish-number" aria-label={wish.plusOnes+' 人同愿'}><Icon name="heart" size={14}/>{wish.plusOnes}</span>
+          <span className="wish-number" aria-label={wish.comments.length+' 条留言'}><Icon name="chat" size={14}/>{wish.comments.length}</span>
+          <Icon name="chevron" size={16}/>
+        </summary>
+        <div className="wish-comments">
+          {wish.fulfillment && <p>已实现 · {wish.fulfillment.activity}</p>}
+          {wish.comments.length ? wish.comments.map(comment => <p key={comment.id}>
+            <strong>{signature(comment)}</strong><MessageText body={comment.text} textRuns={comment.textRuns}/>
+          </p>) : <p>暂无留言</p>}
+        </div>
+      </details>)}
+    </> : mode !== 'offline' && <p className="wish-list-message" role="status">{searching?'没有找到匹配的心愿，试试其他关键词。':'还没有人许愿。'}</p>}
+  </section>;
+}
+
 export function ActivityWishForm({ local, name, onIsland, onLaunch, embedded = false, query = '' }: {
   local: ReturnType<typeof useWishes>; name: string; onIsland: () => void; onLaunch: (id: string) => void; embedded?: boolean; query?: string;
 }) {
   const pond = useSharedPond(name);
+  const moderation = useContext(Moderation);
+  const managing = !!moderation?.access.manageWishes;
   const [view, setView] = useState<'water'|'write'|'read'>('water');
   const [selected, setSelected] = useState('');
   const [launched, setLaunched] = useState('');
@@ -60,7 +103,7 @@ export function ActivityWishForm({ local, name, onIsland, onLaunch, embedded = f
     const observer = new ResizeObserver(resize);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [embedded]);
+  }, [embedded, managing]);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const letterTitle = useRef<HTMLHeadingElement>(null);
   const [title, setTitle] = useState('');
@@ -72,10 +115,12 @@ export function ActivityWishForm({ local, name, onIsland, onLaunch, embedded = f
   const [replyId, setReplyId] = useState(() => crypto.randomUUID());
   const hasShared = pond.mode === 'shared' || pond.shared.length > 0;
   const byRecency = (a: Wish, b: Wish) => b.createdAt - a.createdAt;
-  const privateBoats = hasShared ? local.wishes.filter(item => !seedIds.has(item.id) && !pond.shared.some(shared => shared.id === item.id)).sort(byRecency) : [];
-  const allBoats = hasShared ? [...pond.shared].sort(byRecency).concat(privateBoats) : pond.mode === 'loading' ? [] : [...local.wishes].sort(byRecency);
+  const privateBoats = !managing && hasShared ? local.wishes.filter(item => !seedIds.has(item.id) && !pond.shared.some(shared => shared.id === item.id)).sort(byRecency) : [];
+  // Management never falls back to private boats when the shared pond is offline.
+  const useLocal = pond.mode === 'local' || (!managing && pond.mode === 'offline');
+  const allBoats = hasShared ? [...pond.shared].sort(byRecency).concat(privateBoats) : useLocal ? [...local.wishes].sort(byRecency) : [];
   const words = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-  const boats = allBoats.filter(item => words.every(word => [item.title, item.detail, item.author].join(' ').toLocaleLowerCase().includes(word)));
+  const boats = allBoats.filter(item => words.every(word => [item.title, item.detail, managing ? signature(item) : item.author].join(' ').toLocaleLowerCase().includes(word)));
   const [driftOrder, setDriftOrder] = useState<string[]>([]);
   const nextMooring = useRef(0);
   const byId = new Map(boats.map(boat => [boat.id, boat]));
@@ -95,7 +140,7 @@ export function ActivityWishForm({ local, name, onIsland, onLaunch, embedded = f
       break;
     }
   });
-  const crowded = boats.length > capacity;
+  const crowded = !managing && boats.length > capacity;
   useEffect(() => {
     if (!crowded || view !== 'water') return;
     const timer = window.setInterval(driftOneBoat, 3600);
@@ -104,7 +149,8 @@ export function ActivityWishForm({ local, name, onIsland, onLaunch, embedded = f
   const wish = allBoats.find(item => item.id === selected);
   const isPrivate = !!wish && hasShared && !pond.shared.some(item => item.id === selected);
   const localAction = pond.mode === 'local' || isPrivate;
-  const muted=useContext(Moderation)?.blocked;
+  const muted=moderation?.blocked;
+  const canReply = !wish?.anonymousIdentity || !!moderation?.access.canUseAnonymous;
   const blocked = pond.busy || pond.mode === 'loading' || pond.mode === 'offline';
   useLayoutEffect(() => {
     if (view !== 'water') {
@@ -114,6 +160,8 @@ export function ActivityWishForm({ local, name, onIsland, onLaunch, embedded = f
       trigger.current = null;
     }
   }, [view]);
+  if (managing) return <WishList key={query} wishes={boats} searching={words.length > 0} mode={pond.mode}/>;
+
   function openBoat(item: Wish, button: HTMLButtonElement) {
     trigger.current = button;
     setLaunched(''); setSelected(item.id); setReply(emptyMessage); setReplyId(crypto.randomUUID()); setError(''); setNotice(''); setView('read');
@@ -122,15 +170,14 @@ export function ActivityWishForm({ local, name, onIsland, onLaunch, embedded = f
     event.preventDefault();
     if (!title.trim() || !!muted || blocked) return;
     const textRuns=trimmedRuns(detail.textRuns,detail.body);
-    let id: string = launchId;
-    if (pond.mode === 'local') id = local.addWish(title.trim(), detail.body.trim(), 'misc', 'anytime', undefined, textRuns);
-    else if (!await pond.act({ type:'launch', id, title:title.trim(), detail:detail.body.trim(), textRuns })) { setError('纸船还没放出，请再试一次。'); return; }
+    const id = pond.mode === 'local' ? local.addWish(title.trim(), detail.body.trim(), 'misc', 'anytime', undefined, textRuns) : launchId;
+    if (!id || (pond.mode !== 'local' && !await pond.act({ type:'launch', id, title:title.trim(), detail:detail.body.trim(), textRuns }))) { setError('纸船还没放出，请再试一次。'); return; }
     setDriftOrder([]);
     onLaunch(id); setLaunched(id); setSelected(id); setView('water'); setNotice('你的纸船已下水。'); setTitle(''); setDetail(emptyMessage); setError(''); setLaunchId(crypto.randomUUID());
   }
   async function respond(event: FormEvent) {
     event.preventDefault();
-    if (!wish || !reply.body.trim() || !!muted || blocked) return;
+    if (!wish || !canReply || !reply.body.trim() || !!muted || blocked) return;
     const textRuns=trimmedRuns(reply.textRuns,reply.body);
     if (localAction) local.commentWish(wish.id, reply.body.trim(),textRuns);
     else if (!await pond.act({type:'reply', id:wish.id, text:reply.body.trim(), textRuns, replyId})) { setError('留言还没送到，请重试。'); return; }
@@ -143,7 +190,7 @@ export function ActivityWishForm({ local, name, onIsland, onLaunch, embedded = f
     setError('');
   }
   async function sharePrivate() {
-    if (!wish || !isPrivate || muted || blocked) return;
+    if (!wish || wish.anonymousIdentity || !isPrivate || muted || blocked) return;
     if (await pond.act({type:'launch', id:wish.id, title:wish.title, detail:wish.detail,textRuns:wish.textRuns})) {
       setNotice('这艘纸船已经漂入公共池面。'); setError('');
     } else setError('这艘船还在本机，请重试。');
@@ -195,13 +242,14 @@ export function ActivityWishForm({ local, name, onIsland, onLaunch, embedded = f
       <div className="pond-sign"><small>{pond.mode === 'local' ? '这艘船将保存在当前浏览器' : '放出后，来池边的人都能读到并留言'}</small><button className="pond-ink" disabled={!title.trim() || !!muted || blocked}>放入水中</button></div>
     </form> : wish && <><article className="pond-letter-body pond-reading">
       <h3 ref={letterTitle} tabIndex={-1}>{wish.title}</h3>{wish.detail && <p className="pond-message"><MessageText body={wish.detail} textRuns={wish.textRuns}/></p>}
-      {isPrivate && <div className="pond-legacy"><span>这艘旧纸船只在本机可见。可以将心愿正文放到公共池面。</span><button className="pond-ink" disabled={!!muted||blocked} onClick={sharePrivate}>公开心愿</button></div>}
+      {isPrivate && !wish.anonymousIdentity && <div className="pond-legacy"><span>这艘旧纸船只在本机可见。可以将心愿正文放到公共池面。</span><button className="pond-ink" disabled={!!muted||blocked} onClick={sharePrivate}>公开心愿</button></div>}
       {wish.fulfillment && <p className="pond-fulfilled">心愿已实现 · {wish.fulfillment.activity}</p>}
       <button className="pond-support" aria-pressed={!!wish.plusByMe} disabled={blocked || wish.status==='fulfilled'} onClick={support}><Icon name="heart" size={16}/>{wish.plusByMe ? '已同愿' : '我也想参加'} <span className="support-count">{wish.plusOnes}</span></button>
       <h4>船上的留言{wish.comments.length > 0 && <span> · {wish.comments.length}</span>}</h4>
       {wish.comments.map(comment=><p className="pond-comment" key={comment.id}><strong>{comment.author}</strong><MessageText body={comment.text} textRuns={comment.textRuns}/></p>)}
+      {!canReply && <small>此心愿的匿名留言仅供查看。</small>}
     </article>
-      <form className="pond-reply" onSubmit={respond}><PostTextEditor compact submitOnEnter label="给这艘船留言" {...reply} disabled={pond.busy} maxLength={400} onChange={setReply} placeholder="给这艘船系一句话…"/><button className="pond-ink" disabled={!reply.body.trim() || !!muted || blocked}>留言</button></form>
+      {canReply && <form className="pond-reply" onSubmit={respond}><PostTextEditor compact submitOnEnter label="给这艘船留言" {...reply} disabled={pond.busy} maxLength={400} onChange={setReply} placeholder="给这艘船系一句话…"/><button className="pond-ink" disabled={!reply.body.trim() || !!muted || blocked}>留言</button></form>}
     </>}
     </div>
     </div>}

@@ -20,10 +20,10 @@ import { BirthdayScene } from './BirthdayScene';
 import { Character } from './Character';
 import { EmoteGlyph, type EmoteName } from './EmoteGlyph';
 
-type Props = { guest?: boolean; zoom: number; night: boolean; outfit: Outfit; disabled: boolean; travel: { place: Place; sequence: number } | null; selected: Place | null; message: string; birthdayVisible: boolean; onVisit: (place: Place) => void; onInteract: (place: Place) => void; onBroadcast?: (event: PlazaBroadcastInput) => void };
+type Props = { guest?: boolean; canUseAnonymous:boolean; zoom: number; night: boolean; outfit: Outfit; disabled: boolean; travel: { place: Place; sequence: number } | null; selected: Place | null; message: string; birthdayVisible: boolean; onVisit: (place: Place) => void; onInteract: (place: Place) => void; onBroadcast?: (event: PlazaBroadcastInput) => void };
 const EMOTES: EmoteName[] = ['happy', 'love', 'wow', 'angry', 'tear', 'shy'];
 const EMOTE_LABELS: Record<EmoteName, string> = { happy: '开心', love: '喜欢', wow: '惊讶', angry: '生气', tear: '难过', shy: '害羞' };
-export function GameScene({ guest = false, zoom, night, outfit, disabled, travel, message, birthdayVisible, onVisit, onInteract, onBroadcast }: Props) {
+export function GameScene({ guest = false, canUseAnonymous, zoom, night, outfit, disabled, travel, message, birthdayVisible, onVisit, onInteract, onBroadcast }: Props) {
   const originalScene = useOriginalSceneAssets();
   const viewport = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
@@ -110,10 +110,10 @@ export function GameScene({ guest = false, zoom, night, outfit, disabled, travel
           <button className="venue-ui-card island-ui-card" aria-label="活动岛" onClick={()=>onVisit(island)}><SceneWordmark text="活动岛"/></button>
           <WishingPoolScene onVisit={onVisit}/>
         </>}
-        <button className="destination-hotspot" aria-label="创智圈：打开创智圈" title="看看小镇的新动态" style={{left:235,top:730,width:330,height:160}} onClick={()=>onVisit(getPlace('notice'))}><span className="destination-halo"/></button>
-        <CircleNoticeboard onOpen={()=>onVisit(getPlace('notice'))}/>
+        <button className="destination-hotspot" aria-label={guest?'进入大咖面对面':'创智圈：打开创智圈'} title={guest?'查看大咖面对面场次':'看看小镇的新动态'} style={{left:235,top:730,width:330,height:160}} onClick={()=>onVisit(getPlace('notice'))}><span className="destination-halo"/></button>
+        <CircleNoticeboard guest={guest} onOpen={()=>onVisit(getPlace('notice'))}/>
         <div className="circle-residents" aria-label="围坐交流的小龙">
-          {[{id:'player',x:146,y:657,label:'晴天小龙',anonymous:false},{id:'mushroom',x:250,y:647,label:'蘑菇小龙',anonymous:false},{id:'player',x:345,y:673,label:'匿名龙',anonymous:true}].filter(person=>!guest||!person.anonymous).map(person=><button key={person.label} className={'circle-resident '+(person.anonymous?'anonymous-resident':'')} style={{left:person.x,top:person.y,zIndex:person.y,width:SCENE_CHARACTER_HEIGHT * SCENE_CHARACTER_WIDTH_RATIO,height:SCENE_CHARACTER_HEIGHT}} aria-label={person.label+'：加入创智圈讨论'} onClick={()=>onVisit(getPlace(person.anonymous?'voice':'notice'))}><span className="resident-body"><img src={asset('characters/'+person.id+'.png')} alt="" draggable={false}/></span></button>)}
+          {[{id:'player',x:146,y:657,label:'晴天小龙',anonymous:false},{id:'mushroom',x:250,y:647,label:'蘑菇小龙',anonymous:false},{id:'player',x:345,y:673,label:'匿名龙',anonymous:true}].filter(person=>!person.anonymous||(!guest&&canUseAnonymous)).map(person=><button key={person.label} className={'circle-resident '+(person.anonymous?'anonymous-resident':'')} style={{left:person.x,top:person.y,zIndex:person.y,width:SCENE_CHARACTER_HEIGHT * SCENE_CHARACTER_WIDTH_RATIO,height:SCENE_CHARACTER_HEIGHT}} aria-label={person.label+(guest?'：进入大咖面对面':'：加入创智圈讨论')} onClick={()=>onVisit(getPlace(person.anonymous?'voice':'notice'))}><span className="resident-body"><img src={asset('characters/'+person.id+'.png')} alt="" draggable={false}/></span></button>)}
         </div>
         {birthdayVisible && <BirthdayScene celebrating={townLife.celebrating}/>}
 

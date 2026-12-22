@@ -3,17 +3,12 @@ import { ownsActivity } from './activity';
 import { demoMode } from './demoAccounts';
 import type { Post } from './town';
 
-export const guestBoards: EditorialBoard[] = ['learning','poster','culture','ideas'];
-
-export function guestCanRead(post:Post) {
-  return post.category==='notice' && guestBoards.includes(boardOf(post));
+export function visibleBoard(board:string,guest:boolean,canReadVoice=false) {
+  if (guest) return 'expert';
+  return board==='voice' && !canReadVoice ? 'home' : board;
 }
 
-export function visibleBoard(board:string,guest:boolean) {
-  return !guest || board==='expert' || guestBoards.some(id=>id===board) ? board : guestBoards[0];
-}
-
-export type LocalRole = 'resident'|'anonymous';
+export type LocalRole = 'resident'|'anonymous'|'manager';
 
 export const labels = {
   'post.feature':'精选帖子',
@@ -25,6 +20,8 @@ export const labels = {
   'user.mute':'禁言与解禁',
   'banner.manage':'管理首页轮播',
   'activity.manage':'活动审核、删除与统计',
+  'wish.manage':'查看心愿列表',
+  'guest.session.host':'管理场次与邀请码',
   'guest.session.local':'管理本机演示场次',
 };
 export type Grant = keyof typeof labels;
@@ -47,13 +44,19 @@ export function readGrants(fields?:Partial<Record<Grant,unknown>>):GrantSet {
 }
 
 export function demoGrants(boards:EditorialBoard[] | null):GrantSet {
-  if (boards === null) return {grants:keys,boardGrants:{}};
+  if (boards === null) return {grants:keys.filter(key=>key!=='guest.session.host'),boardGrants:{}};
   return readGrants(Object.fromEntries(contentKeys.map(key=>[key,boards])));
 }
 
-export function permissions(role:LocalRole, assigned:GrantSet, person:Person='student', invited=false) {
-  const guest=person==='guest' || invited;
-  const {grants,boardGrants}=guest ? readGrants() : assigned;
+export function permissions(selected:LocalRole, assigned:GrantSet, person:Person='student', anonymousEnabled=false) {
+  const guest=person==='guest';
+  const canManage=!guest && (assigned.grants.length>0 || Object.keys(assigned.boardGrants).length>0 || (demoMode && person==='manager'));
+  const canReadVoice=anonymousEnabled && !guest;
+  const canUseAnonymous=canReadVoice && !canManage;
+  const manager=canManage && selected==='manager';
+  const role:LocalRole=manager?'manager':canUseAnonymous && selected==='anonymous'?'anonymous':'resident';
+  // An eligible account only exercises its assigned grants while acting as an administrator.
+  const {grants,boardGrants}=manager ? assigned : readGrants();
   const manageActivities=grants.includes('activity.manage');
   function content(post:Post,comment:boolean) {
     const local = post.category==='bottle' ? undefined : boardGrants[boardOf(post)];
@@ -69,20 +72,22 @@ export function permissions(role:LocalRole, assigned:GrantSet, person:Person='st
   }
   return {
     grants,boardGrants,person,guest,content,
-    manager:grants.length>0 || Object.keys(boardGrants).length>0,
+    canManage,manager,role,canUseAnonymous,canReadVoice,
+    manageWishes:grants.includes('wish.manage'),
+    hostTalks:grants.includes('guest.session.host'),
     mute:grants.includes('user.mute'),
     banners:grants.includes('banner.manage'),
     manageActivities,
     localTalks:grants.includes('guest.session.local'),
-    activity:!guest && role==='resident',
+    activity:!guest && role!=='anonymous',
   };
 }
 
 export const demoPeople = {
-  student: ['学生','居民、悄悄龙'],
-  teacher: ['老师','居民、悄悄龙'],
-  manager: ['管理员老师','居民、悄悄龙，可设置管理范围'],
-  guest: ['嘉宾','开放四个创智圈板块和大咖面对面'],
+  student: ['学生','使用学生的校园身份'],
+  teacher: ['老师','使用老师的校园身份'],
+  manager: ['管理员老师','在信息墙「我的身份」切换普通居民和管理员'],
+  guest: ['嘉宾','使用邀请码进入「大咖面对面」'],
 } as const;
 export type Person = keyof typeof demoPeople;
 export function readPerson():Person {

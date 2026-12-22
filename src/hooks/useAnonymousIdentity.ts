@@ -8,16 +8,19 @@ export function nextRename() {
     return until>Date.now()?until:0;
   } catch { return 0; }
 }
-export function useAnonymousIdentity() {
-  const [identity,setIdentity]=useState(readAnonymousIdentity);
+export function useAnonymousIdentity(enabled=true) {
+  const [identity,setIdentity]=useState(()=>enabled ? readAnonymousIdentity() : normalizeIdentity(null));
   const [error,setError]=useState(false);
   useEffect(()=>{
+    if (!enabled) return;
+    setIdentity(readAnonymousIdentity());
     const local=(event:Event)=>setIdentity(normalizeIdentity((event as CustomEvent).detail));
     const external=(event:StorageEvent)=>{if(event.key===key)setIdentity(readAnonymousIdentity());};
     window.addEventListener(eventName,local);window.addEventListener('storage',external);
     return ()=>{window.removeEventListener(eventName,local);window.removeEventListener('storage',external);};
-  },[]);
+  },[enabled]);
   function save(name:string) {
+    if (!enabled) return false;
     const current=readAnonymousIdentity();
     if (!name.trim()) return false;
     const next=normalizeIdentity({...current,name});

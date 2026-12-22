@@ -37,13 +37,14 @@ function readNoticeSeen(): Record<string, true> {
   try { return JSON.parse(localStorage.getItem(noticeSeenKey) ?? '{}') ?? {}; } catch { return {}; }
 }
 
-export function useWishes(profile: { name: string; avatar: Outfit; customAvatar?: string } = { name: '我', avatar: 'player' }) {
+export function useWishes(profile: { name: string; avatar: Outfit; customAvatar?: string; anonymousIdentity?: AnonymousIdentity } = { name: '我', avatar: 'player' }, canUseAnonymous = false) {
   const [storageError, setStorageError] = useState(false);
   const [wishes, setWishes] = useState<Wish[]>(readWishes);
   useEffect(() => { setWishes(current => { const missing = initialWishes.filter(seed => !current.some(wish => wish.id === seed.id)); return missing.length ? [...missing, ...current] : current; }); }, []);
   useEffect(() => { try { localStorage.setItem(key, JSON.stringify(wishes)); setStorageError(false); } catch { setStorageError(true); } }, [wishes]);
 
-  const addWish = (title: string, detail: string, category: WishCategoryId, expect: ExpectWhenId, anonymousIdentity?: AnonymousIdentity, textRuns?: TextRun[]) => {
+  const addWish = (title: string, detail: string, category: WishCategoryId, expect: ExpectWhenId, anonymousIdentity = profile.anonymousIdentity, textRuns?: TextRun[]) => {
+    if (anonymousIdentity && !canUseAnonymous) return;
     const anonymous = anonymousIdentity ? normalizeIdentity(anonymousIdentity) : undefined;
     const wish: Wish = {
       id: crypto.randomUUID(), category, title, detail, textRuns, expect,
@@ -60,8 +61,8 @@ export function useWishes(profile: { name: string; avatar: Outfit; customAvatar?
   };
   const togglePlusOne = (id: string) => setWishes(current => current.map(wish => wish.id === id && wish.status !== 'fulfilled' ? { ...wish, plusByMe: !wish.plusByMe, plusOnes: wish.plusOnes + (wish.plusByMe ? -1 : 1) } : wish));
   const commentWish = (id: string, text: string, textRuns?: TextRun[]) => setWishes(current => current.map(wish => {
-    if (wish.id !== id) return wish;
-    const anonymous = wish.anonymousIdentity ? readAnonymousIdentity() : undefined;
+    if (wish.id !== id || ((wish.anonymousIdentity || profile.anonymousIdentity) && !canUseAnonymous)) return wish;
+    const anonymous = profile.anonymousIdentity ?? (wish.anonymousIdentity ? readAnonymousIdentity() : undefined);
     const comment: WishComment = { id: crypto.randomUUID(), text, textRuns, author: anonymous ? anonymous.name : profile.name, avatar: anonymous ? undefined : profile.avatar, customAvatar: anonymous ? undefined : profile.customAvatar, anonymousIdentity: anonymous, time: '刚刚' };
     return { ...wish, comments: [...wish.comments, comment] };
   }));

@@ -30,7 +30,7 @@ function account(post:Post,reply?:Reply) {
   return post.category==='voice'||post.time==='来自转发' ? 'item:'+item.id : 'sample:'+item.author;
 }
 const timestamp=(value:number)=>new Date(value).toLocaleString('zh-CN',{hour12:false});
-export function useModeration(role:LocalRole,notify:(text:string)=>void,person:Person,invited:boolean) {
+export function useModeration(role:LocalRole,notify:(text:string)=>void,person:Person,anonymousEnabled=false) {
   const [mutes,setMutes]=useState(readMutes);
   const grants=useGrants();
   const simulation=demoMode && person==='manager';
@@ -50,7 +50,12 @@ export function useModeration(role:LocalRole,notify:(text:string)=>void,person:P
       else sessionStorage.setItem('town-demo-boards',JSON.stringify(boards));
     } catch { /* In-memory simulation still works. */ }
   },[boards,simulation]);
-  const access=permissions(role,simulation?demoGrants(boards):grants,person,invited);
+  const managedBoards=anonymousEnabled || !boards ? boards : boards.filter(id=>id!=='voice');
+  const assigned=simulation?demoGrants(managedBoards):grants;
+  // A global rehearsal must not mask a host grant already verified by the server.
+  if (simulation && managedBoards===null && grants.grants.includes('guest.session.host'))
+    assigned.grants.push('guest.session.host');
+  const access=permissions(role,assigned,person,anonymousEnabled);
   useEffect(()=>{
     const sync=(event:StorageEvent)=>{if(event.key===key)setMutes(readMutes());};
     window.addEventListener('storage',sync);
@@ -164,39 +169,38 @@ function ActivityDeletionWarning({post}:{post:Post}) {
 
 export function ManageContent({post,reply}:Target) {
   const mod=useContext(Moderation);
-  const [view,setView]=useState<'closed'|'actions'|'delete'>('closed');
+  const [confirming,setConfirming]=useState(false);
   const allowed=mod?.access.content(post,!!reply);
   if(!mod || !allowed || (!allowed.remove&&!allowed.feature&&!allowed.pin))return null;
   const {featured,pinned}=marks(post,reply);
   const activity=!reply && post.category==='heart';
   const kind=reply?'评论':activity?'活动':'帖子';
   const board=post.category==='bottle'?'漂流瓶':editorialBoards.find(board=>board.id===boardOf(post))?.name;
-  const deleting=view==='delete' && allowed.remove;
-  const close=()=>setView('closed');
+  const close=()=>setConfirming(false);
   return <>
-    {activity ? <button type="button" className="event-delete" onClick={()=>setView('delete')}>
+    {activity ? <button type="button" className="event-delete" onClick={()=>setConfirming(true)}>
       <Icon name="trash" size={15}/>删除活动
-    </button> : <button type="button" className="manage-content" aria-label={'管理'+(reply??post).author+'的'+kind} onClick={()=>setView('actions')}>管理</button>}
-    {view!=='closed'&&createPortal(<Modal title={(deleting?'删除':'管理')+kind} onClose={close}>
+    </button> : <div className="content-actions" role="group" aria-label={'管理'+(reply??post).author+'的'+kind}>
+      {allowed.feature&&<button type="button" onClick={()=>mod.setCuration(post.id,'feature',!featured,reply?.id)}>
+        <Icon name="sparkle" size={14}/>{featured?'取消精选':'精选'}
+      </button>}
+      {allowed.pin&&<button type="button" title={reply&&!pinned&&post.pinnedReplyId?'替换当前置顶评论':undefined}
+        onClick={()=>mod.setCuration(post.id,'pin',!pinned,reply?.id)}>
+        <Icon name="arrow" size={14} style={{transform:'rotate(-90deg)'}}/>{pinned?'取消置顶':'置顶'}
+      </button>}
+      {allowed.remove&&<button type="button" className="mod-danger" aria-haspopup="dialog" onClick={()=>setConfirming(true)}>
+        <Icon name="trash" size={14}/>删除
+      </button>}
+    </div>}
+    {confirming&&allowed.remove&&createPortal(<Modal title={'删除'+kind} onClose={close}>
       <div className="moderation-panel">
         <div className="mod-preview"><small>{board} · {(reply??post).author}</small>
           <p>{reply?reply.text||'表情评论':post.title}</p>
         </div>
-        {deleting ? <>
-          {activity ? <ActivityDeletionWarning post={post}/> : <p>确定删除这条{kind}吗？{!reply&&'相关评论也会删除。'}此操作无法撤销。</p>}
-          <footer><button onClick={close}>取消</button>
-            <button className="mod-delete" onClick={()=>{close();mod.remove(post,reply);}}>确认删除</button>
-          </footer>
-        </> : <div className="mod-actions">
-          {allowed.feature&&<button onClick={()=>{mod.setCuration(post.id,'feature',!featured,reply?.id);close();}}>
-            <Icon name="sparkle" size={18}/>{featured?'取消精选':'设为精选'}
-          </button>}
-          {allowed.pin&&<button onClick={()=>{mod.setCuration(post.id,'pin',!pinned,reply?.id);close();}}>
-            <Icon name="arrow" size={18} style={{transform:'rotate(-90deg)'}}/>{pinned?'取消置顶':'置顶'+kind}
-            {reply&&!pinned&&post.pinnedReplyId&&<small>替换当前置顶评论</small>}
-          </button>}
-          {allowed.remove&&<button className="mod-danger" onClick={()=>setView('delete')}><Icon name="trash" size={18}/>删除{kind}</button>}
-        </div>}
+        {activity ? <ActivityDeletionWarning post={post}/> : <p>确定删除这条{kind}吗？{!reply&&'相关评论也会删除。'}此操作无法撤销。</p>}
+        <footer><button type="button" onClick={close}>取消</button>
+          <button type="button" className="mod-delete" onClick={()=>{close();mod.remove(post,reply);}}>确认删除</button>
+        </footer>
       </div>
     </Modal>,document.getElementById('root')!)}
   </>;

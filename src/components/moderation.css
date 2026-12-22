@@ -11,7 +11,7 @@
 #root .circle-dialog .feed-reply :is(.author-avatar-action,.identity-avatar) {
   width:26px;height:26px;vertical-align:middle;font-size:16px;
 }
-#root .circle-dialog .feed-reply > :is(.author-avatar-action,.identity-avatar) {margin-right:7px}
+#root .circle-dialog .feed-reply-content > :is(.author-avatar-action,.identity-avatar) {margin-right:7px}
 #root .circle-dialog .discussion-identity .identity-avatar {color:white}
 #root .circle-dialog .author-avatar-action:is(:hover,:focus-visible) {
   box-shadow:0 0 0 2px var(--ui-paper),0 0 0 4px var(--ui-action);
@@ -21,7 +21,24 @@
   border-radius:50%;box-shadow:0 0 0 1.5px var(--ui-paper);
   background:linear-gradient(white,white) center/7px 2px no-repeat #ae403c;
 }
-#root .circle-dialog .feed-author:not(:has(time)) .manage-content {margin-left:auto}
+#root .circle-dialog .content-actions {
+  display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;
+  margin-left:auto;gap:2px;max-width:100%;
+}
+#root .circle-dialog .content-actions button {
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  font:500 13px/20px var(--ui-body-font);white-space:nowrap;
+  padding:3px 6px;cursor:pointer;border:0;border-radius:5px;box-shadow:none;
+  background:transparent;color:var(--ui-action);
+}
+#root .circle-dialog .content-actions button:is(:hover,:focus-visible) {background:var(--ui-selected)}
+#root .circle-dialog .content-actions .mod-danger {color:#a43e39}
+#root .circle-dialog .content-actions .mod-danger:is(:hover,:focus-visible) {background:#fceeed}
+#root .circle-dialog .discussion-author:has(.content-actions) :is(.discussion-save,.feed-pick) {margin-left:0}
+@media (max-width:740px) {
+  #root .circle-dialog .content-actions button {padding:6px;font-size:12px}
+  #root .circle-dialog .content-actions svg {display:none}
+}
 
 #root .town-dialog.circle-dialog:has(>.moderation-panel) {
   width:min(380px, calc(100vw - 28px));box-sizing:border-box;max-height:90dvh;
@@ -56,15 +73,7 @@
   border:0;border-radius:7px;cursor:pointer;background:var(--ui-surface);
   padding:9px 14px;color:var(--ui-action);font:500 14px/22px var(--ui-body-font);
 }
-#root .circle-dialog .mod-actions {display:grid;gap:3px;margin:0 -6px -4px}
-#root .circle-dialog .mod-actions button {background:none;justify-content:flex-start;padding:11px 12px}
-#root .circle-dialog .mod-actions small {margin-left:auto}
-#root .circle-dialog .mod-actions button.mod-danger {color:#aa3937}
-#root .circle-dialog .mod-actions button.mod-danger:not(:first-child) {
-  margin-top:6px;box-shadow:0 -8px 0 -7px var(--ui-line);
-}
 #root .circle-dialog .moderation-panel button:hover {background:var(--ui-selected)}
-#root .circle-dialog .mod-actions button.mod-danger:hover {background:#fceeed}
 #root .circle-dialog .moderation-panel footer {display:flex;justify-content:flex-end;gap:10px}
 #root .circle-dialog .moderation-panel button.mod-delete {background:#a6302f;color:white}
 #root .circle-dialog .moderation-panel fieldset {display:flex;gap:8px;padding:0;border:0;margin:0;min-width:0}

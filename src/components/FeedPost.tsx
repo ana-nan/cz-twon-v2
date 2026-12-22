@@ -86,7 +86,7 @@ function FeedBody({post, target, onRead, unread}:Pick<Props,'post'|'target'|'onR
 }
 
 export function FeedPost({post,unread,saved,onBookmark,onVote,onBoard,target,onLike,onReply,onRead}:Props) {
-  const guest=useContext(Moderation)?.access.guest;
+  const {guest,canUseAnonymous}=useContext(Moderation)?.access ?? {};
   const article = useRef<HTMLElement>(null);
   const editor = useRef<HTMLDivElement>(null);
   const commentsId = useId();
@@ -150,17 +150,19 @@ export function FeedPost({post,unread,saved,onBookmark,onVote,onBoard,target,onL
         {comments.length>0 && <div className="feed-replies">
           {(all ? comments : comments.slice(0,1)).map(comment=>
             <div className="feed-reply" key={comment.id}>
-              <AuthorAvatar post={post} reply={comment}/><strong>{comment.author}</strong>
-              <ContentBadges post={post} reply={comment}/>
-              <MessageText body={comment.text} textRuns={comment.textRuns}/>
-              {comment.sticker && <DragonSticker id={comment.sticker}/>}
+              <div className="feed-reply-content">
+                <AuthorAvatar post={post} reply={comment}/><strong>{comment.author}</strong>
+                <ContentBadges post={post} reply={comment}/>
+                <MessageText body={comment.text} textRuns={comment.textRuns}/>
+                {comment.sticker && <DragonSticker id={comment.sticker}/>}
+              </div>
               <ManageContent post={post} reply={comment}/>
             </div>)}
           {comments.length>1 && <button className="feed-toggle" type="button" aria-expanded={all}
             onClick={()=>setAll(!all)}>{all?'收起评论':'查看全部 '+comments.length+' 条评论'}</button>}
         </div>}
         {writing && <div ref={editor} className="feed-editor">
-          {guest&&post.category==='voice'?<small>当前身份无法参与此讨论。</small>:<>
+          {!canUseAnonymous&&post.category==='voice'?<small>当前身份无法参与此讨论。</small>:<>
           {post.category==='voice' && <AnonymousIdentityPanel compact/>}
           <PostReplyForm inline onReply={(text,runs)=>{onReply(post.id,text,runs);setAll(true);}}/>
           </>}

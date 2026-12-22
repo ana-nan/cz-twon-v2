@@ -1,9 +1,14 @@
 import { bannerCovers, type Banner } from '../data/banners';
+import './banners.css';
 
-export function BannerPoster({ banner }: { banner: Banner }) {
+export function BannerPoster({ banner }: { banner: Pick<Banner, 'image' | 'title' | 'summary'> }) {
   const coverIndex = bannerCovers.findIndex(cover => cover.src === banner.image);
-  return <span className={coverIndex >= 0 ? 'banner-poster illustrated' : 'banner-poster'} data-cover={coverIndex}>
-    <span className="banner-copy"><strong>{banner.title || '海报标题'}</strong>{banner.summary && <small>{banner.summary}</small>}</span>
-    <img src={banner.image} alt="" draggable={false}/>
+  const hasText = !!(banner.title.trim() || banner.summary.trim());
+  return <span className={'banner-poster ' + (coverIndex >= 0 ? 'illustrated' : 'banner-picture')} data-cover={coverIndex}>
+    {hasText && <span className="banner-copy">
+      {banner.title.trim() && <strong>{banner.title}</strong>}
+      {banner.summary.trim() && <small>{banner.summary}</small>}
+    </span>}
+    <img src={banner.image} alt={hasText ? '' : '首页轮播图'} draggable={false}/>
   </span>;
 }

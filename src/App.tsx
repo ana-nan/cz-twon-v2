@@ -1,9 +1,8 @@
 import { BannerManager } from './components/BannerManager';
 import { useBanners } from './hooks/useBanners';
-import { isHttps, type Banner } from './data/banners';
 import { characterArt } from './data/characterArt';
-import { editorialBoards } from './data/editorial';
-import { guestCanRead, visibleBoard, readPerson, type LocalRole, type Person } from './data/communityRoles';
+import { boardOf, editorialBoards } from './data/editorial';
+import { visibleBoard, readPerson, type LocalRole, type Person } from './data/communityRoles';
 import { demoMode } from './data/demoAccounts';
 import { Moderation, useModeration } from './components/Moderation';
 import { useAnonymousIdentity } from './hooks/useAnonymousIdentity';
@@ -46,7 +45,7 @@ import { ownsActivity, publishedActivity } from './data/activity';
 const ActivityComposer = lazy(()=>import('./components/ActivityComposer').then(m=>({default:m.ActivityComposer})));
 const ActivityDetail = lazy(()=>import('./components/ActivityDetail').then(m=>({default:m.ActivityDetail})));
 
-type Dialog = null | { type: 'banners' | 'honors' | 'wardrobe' | 'painter' | 'map' | 'settings' | 'help' | 'board' } | { type: 'compose'; editId?:string; fromBriefing?: boolean } | { type: 'post'; id: string; fromIsland?: boolean } | { type: 'place'; place: Place };
+type Dialog = null | { type:'banners'; id?:string } | { type: 'honors' | 'wardrobe' | 'painter' | 'map' | 'settings' | 'help' | 'board' } | { type: 'compose'; editId?:string; fromBriefing?: boolean } | { type: 'post'; id: string; fromIsland?: boolean } | { type: 'place'; place: Place };
 function initialOutfit(): Outfit {
   try {
     const saved = localStorage.getItem('chuangzhi-outfit');
@@ -56,7 +55,17 @@ function initialOutfit(): Outfit {
   return 'player';
 }
 
+const GuestTalkPage = lazy(()=>import('./components/GuestTalkPage').then(m=>({default:m.GuestTalkPage})));
+function GuestEntrance({onBack}:{onBack?:()=>void}) {
+  return <Suspense fallback={<p role="status">正在打开大咖面对面…</p>}><GuestTalkPage onBack={onBack}/></Suspense>;
+}
+
 export default function App() {
+  // Invitation links never mount the plaza, feed, or the browser's signed-in demo account.
+  return new URLSearchParams(window.location.search).get('guest')==='1' ? <GuestEntrance/> : <TownApp/>;
+}
+
+function TownApp() {
   const [birthdayVisible, setBirthdayVisible] = useState(() => { try { return localStorage.getItem('chuangzhi-birthday-visible') !== 'false'; } catch { return true; } });
   const [night, setNight] = useState(() => { try { return localStorage.getItem('chuangzhi-light-mode') === 'night'; } catch { return false; } });
   const [musicOn, setMusicOn] = useState(() => { try { return localStorage.getItem('chuangzhi-music') !== 'false'; } catch { return true; } });
@@ -66,20 +75,24 @@ export default function App() {
   const [selected, setSelected] = useState<Place | null>(null);
   const [travel] = useState<{ place: Place; sequence: number } | null>(null);
   const [person,setPerson]=useState(readPerson);
-  const [invited,setInvited]=useState(false);
   function switchPerson(next:Person) {
     if(!demoMode || next===person)return;
     try { sessionStorage.setItem('town-demo-person',next); } catch { /* Tab only. */ }
     setPerson(next);
-    setInvited(false);
     setRole('resident');
   }
-  const [role,setRole] = useState<LocalRole>('resident');
-  const anonymous = useAnonymousIdentity();
-  const publicIdentity = usePublicIdentity(person);
-  const resident = publicIdentity.identity;
-  const profile = role==='anonymous' ? {name:anonymous.identity.name,avatar:'player' as const} : resident;
-
+  const [anonymousEnabled,setAnonymousEnabled]=useState(()=>{
+    try { return localStorage.getItem('town-wall-anonymous-enabled')==='true'; }
+    catch { return false; }
+  });
+  const [selectedRole,setRole] = useState<LocalRole>('resident');
+  function toggleAnonymous() {
+    const next=!anonymousEnabled;
+    if (!next && selectedRole==='anonymous') setRole('resident');
+    setAnonymousEnabled(next);
+    try { localStorage.setItem('town-wall-anonymous-enabled',String(next)); }
+    catch { notify('无法保存偏好，设置仅在本次打开期间生效。'); }
+  }
   const pageTurn = useRef<ViewTransition | null>(null);
   const [communitySession, setCommunitySession] = useState(0);
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -91,27 +104,31 @@ export default function App() {
   const messageTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const notify = (text: string) => { setToast(text); if (toastTimer.current) clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(''), 2800); };
-  const mod=useModeration(role,notify,person,invited);
-  const {banners:canEditBanners}=mod.access;
+  const mod=useModeration(selectedRole,notify,person,anonymousEnabled);
+  const {role,guest,canUseAnonymous,canReadVoice,banners:canEditBanners}=mod.access;
+  const anonymous = useAnonymousIdentity(canUseAnonymous);
+  const publicIdentity = usePublicIdentity(person);
+  const resident = publicIdentity.identity;
+  const profile = role==='anonymous' ? {name:anonymous.identity.name,avatar:'player' as const,anonymousIdentity:anonymous.identity} : resident;
   const saved = useBookmarks();
   const broadcast = usePlazaBroadcast();
   const { posts:allPosts, submitActivity, reviewActivity, removed, removePost, importSharedPost, createPost, setCuration, replyToPost, voteOnPost, toggleLike, storageError } = usePosts(profile,role,!!mod.blocked,mod.access);
-  const guest = mod.access.guest;
-  const posts = useMemo(()=>guest ? allPosts.filter(guestCanRead) : allPosts.filter(post=>
-    post.category!=='heart' || publishedActivity(post) || ownsActivity(post,person) || mod.access.manageActivities
-  ),[allPosts,guest,person,mod.access.manageActivities]);
-  const postLink = usePostLink(allPosts, importSharedPost,removed,guest);
+  const posts = useMemo(()=>guest ? [] : allPosts.filter(post=>
+    (canReadVoice || boardOf(post)!=='voice') &&
+    (post.category!=='heart' || publishedActivity(post) || ownsActivity(post,person) || mod.access.manageActivities)
+  ),[allPosts,guest,person,mod.access.manageActivities,canReadVoice]);
+  const postLink = usePostLink(allPosts, importSharedPost,removed,guest,canReadVoice);
   const [surface, setSurface] = useState<'community' | 'town'>(postLink.active ? 'community' : 'town');
-  const localPond = useWishes(profile);
+  const localPond = useWishes(profile,canUseAnonymous);
   const honors = useHonors();
   const banners = useBanners();
   const vote = (id: string, option: number) => { const post = posts.find(item=>item.id===id); if(post?.poll && post.poll.selected===undefined && post.poll.options[option]) {voteOnPost(id,option); honors.record('vote',id);} };
   const { unread, markRead } = useUnread(posts);
   const activePost = dialog?.type === 'post' ? posts.find(post => post.id === dialog.id) : null;
   const composeBoard = dialog?.type==='compose' && dialog.fromBriefing
-    ? editorialBoards.find(board=>board.id===visibleBoard(dailyBoard,guest) && board.id!=='voice' && board.id!=='heart')
+    ? editorialBoards.find(board=>board.id===visibleBoard(dailyBoard,guest,canReadVoice) && board.id!=='voice' && board.id!=='heart')
     : undefined;
-  const manageBanners = () => { if (canEditBanners && surface === 'community') setDialog({ type: 'banners' }); };
+  const manageBanners = (id?:string) => { if (canEditBanners && surface === 'community') setDialog({ type: 'banners', id }); };
 
   useEffect(() => { try { localStorage.setItem('chuangzhi-light-mode', night ? 'night' : 'day'); } catch { /* Session remains usable. */ } }, [night]);
   useEffect(() => { try { localStorage.setItem('chuangzhi-outfit', outfit); } catch { /* keep the current session usable */ } }, [outfit]);
@@ -155,7 +172,7 @@ export default function App() {
   const openCommunity = (board = 'home') => changeSurface('community', () => {
     postLink.clear();
     circlePosition.current = null;
-    setDailyBoard(visibleBoard(board,guest));
+    setDailyBoard(visibleBoard(board,guest,canReadVoice));
     setSurface('community');
     setCommunitySession(value => value + 1);
     setDialog(null);
@@ -176,15 +193,6 @@ export default function App() {
     honors.record('reply',id);
   };
   const openPost = (post: Post, fromBriefing = false, fromIsland = false) => { read(post); setPostFromBriefing(fromBriefing); setDialog({ type: 'post', id: post.id, fromIsland }); };
-  const openBanner = (banner: Banner) => {
-    if (banner.target === 'url') {
-      if (isHttps(banner.link)) window.open(banner.link, '_blank', 'noopener,noreferrer');
-      return;
-    }
-    const post = posts.find(item => item.id === banner.link);
-    if (post) openPost(post, true);
-    else notify('这条内容暂时无法打开。');
-  };
   const previewFeishu = (action:FeishuAction) => {
     if (guest) return;
     if (action==='发起活动' && (mod.blocked || !mod.access.activity)) {
@@ -203,6 +211,7 @@ export default function App() {
 
   const islandDialog=activePost?.category==='heart' || (dialog?.type==='place' && dialog.place.id==='heart');
   const toastMessage=<div className={`toast ${toast ? 'show' : ''}`} role="status">{toast && <><Icon name="sparkle" size={17}/>{toast}</>}</div>;
+  if (guest && surface==='community') return <GuestEntrance onBack={enterTown}/>;
   return <ActivitiesProvider person={person} previewFeishu={previewFeishu} removed={removed} onCheckedIn={()=>openCommunity('joined')}>
     <Moderation.Provider value={{...mod,setCuration,remove:(post,comment)=>{
     if(!removePost(post.id,comment?.id))return;
@@ -219,20 +228,20 @@ export default function App() {
     </header>
 
     <main className="game-world" inert={surface === 'community'} aria-hidden={surface === 'community'}>
-      <GameScene guest={guest} zoom={zoom} night={night} outfit={outfit} disabled={surface === 'community' || !!dialog} travel={travel} selected={selected} message={message} birthdayVisible={birthdayVisible} onVisit={visit} onInteract={visit} onBroadcast={event => (event.author!=='我'||!mod.blocked) && broadcast.publish({...event, author:event.author === '我' ? resident.name : event.author}, event.author !== '我')}/>
+      <GameScene canUseAnonymous={canUseAnonymous} guest={guest} zoom={zoom} night={night} outfit={outfit} disabled={surface === 'community' || !!dialog} travel={travel} selected={selected} message={message} birthdayVisible={birthdayVisible} onVisit={visit} onInteract={visit} onBroadcast={event => (event.author!=='我'||!mod.blocked) && broadcast.publish({...event, author:event.author === '我' ? resident.name : event.author}, event.author !== '我')}/>
     </main>
     <PlayerDock outfit={outfit} onWardrobe={() => setDialog({ type: 'wardrobe' })} onMessage={speak}/>
-    {surface === 'town' && !dialog && <TownCommunityCorner onEnter={() => openCommunity('home')}/>}
+    {surface === 'town' && !dialog && <TownCommunityCorner guest={guest} onEnter={() => openCommunity('home')}/>}
 
-    {dialog?.type === 'honors' && <Modal wide title="荣誉墙" onClose={closeDialog}><HonorWall progress={honors.progress} saveError={honors.saveError}/></Modal>}
-    {surface === 'community' && <main className="town-dialog circle-dialog daily-drawer community-page" style={circleTheme as CSSProperties} aria-labelledby="community-title"><div className="dialog-heading"><h2 id="community-title">小镇社区</h2><TownPageCorner night={night} onEnter={enterTown}/></div><div className="daily-sheet-body"><DailyBriefing key={communitySession} identity={{setInvited,access:mod.access,role, setRole, profile:resident, onSave:publicIdentity.save, onSaveAvatar:publicIdentity.saveAvatar, manageBanners}} position={circlePosition} saved={saved} publicName={profile.name} banners={banners.active} onBanner={openBanner} onVote={vote}
+    {dialog?.type === 'honors' && <Modal wide title="荣誉墙" onClose={closeDialog}><HonorWall canUseAnonymous={canUseAnonymous} progress={honors.progress} saveError={honors.saveError}/></Modal>}
+    {surface === 'community' && <main className="town-dialog circle-dialog daily-drawer community-page" style={circleTheme as CSSProperties} aria-labelledby="community-title"><div className="dialog-heading"><h2 id="community-title">小镇社区</h2><TownPageCorner night={night} onEnter={enterTown}/></div><div className="daily-sheet-body"><DailyBriefing key={communitySession} identity={{access:mod.access,role, setRole, profile:resident, onSave:publicIdentity.save, onSaveAvatar:publicIdentity.saveAvatar}} manageBanners={manageBanners} position={circlePosition} saved={saved} publicName={profile.name} banners={banners.active} onVote={vote}
       postLink={postLink} onRead={read} onReply={reply} onLike={toggleLike}
       initialBoard={dailyBoard} onCompose={() => {
         setSelected(getPlace(dailyBoard === 'voice' ? 'voice' : 'notice'));
         setDialog({ type: 'compose', fromBriefing:true });
       }} onBoard={board => { setDailyBoard(board); if (board === 'heart' || board === 'wish') honors.record('island'); }} posts={posts} unread={unread} onPost={post => openPost(post, true)} onDismiss={enterTown} onMarkAll={() => markRead(posts)} wishes={localPond} onLaunchWish={id => honors.record('wish', id)}/></div></main>}
-    {dialog?.type === 'board' && <Modal circle wide title="小镇消息墙" kicker="LITTLE NOTES, BIG CONNECTIONS" onClose={closeDialog}><BulletinBoard posts={posts} onPost={openPost} onCompose={() => setDialog({ type: 'compose' })}/></Modal>}
-    {dialog?.type === 'compose' && <Modal circle wide={selected?.id==='heart'} title={selected?.id === 'heart' ? (dialog.editId?'修改申报':'发起活动') : '发布动态'} onClose={closeDialog}>{guest&&selected?.id!=='notice'? <p>当前身份无法在此板块发布。</p> : mod.blocked || (selected?.id==='heart'&&!mod.access.activity) ? <p role="status">{mod.blocked||'发起活动需要公开身份，请在「我的身份」中切换为居民。'}</p> :
+    {dialog?.type === 'board' && <Modal circle wide title="小镇消息墙" kicker="LITTLE NOTES, BIG CONNECTIONS" onClose={closeDialog}><BulletinBoard canUseAnonymous={canUseAnonymous} posts={posts} onPost={openPost} onCompose={() => setDialog({ type: 'compose' })}/></Modal>}
+    {dialog?.type === 'compose' && <Modal circle wide={selected?.id==='heart'} title={selected?.id === 'heart' ? (dialog.editId?'修改申报':'发起活动') : '发布动态'} onClose={closeDialog}>{guest? <p>当前身份无法在此板块发布。</p> : mod.blocked || (selected?.id==='heart'&&!mod.access.activity) ? <p role="status">{mod.blocked||'发起活动需要公开身份，请在「我的身份」中切换为居民。'}</p> :
       selected?.id==='heart' ? <Suspense fallback={<p>加载申报表…</p>}>
         {dialog.editId && removed.includes(dialog.editId) ? <p role="status">该活动已删除，无法继续修改。</p> : <ActivityComposer key={dialog.editId??'new'} publicName={resident.name}
           initial={dialog.editId?posts.find(post=>post.id===dialog.editId):undefined}
@@ -242,7 +251,7 @@ export default function App() {
               notify('申报已提交，可在「我发起的」查看审核进度。');
             }else return false;
           }}/>}
-      </Suspense> : <PostComposer boardName={composeBoard?.name} guest={mod.access.guest} anonymousMode={role==='anonymous'} publicName={profile.name} publicAvatar={avatarSource(profile)} initialCategory={selected && selected.id !== 'wish' ? selected.id : 'notice'} onSubmit={(title, body, category, noticeType, images, poll, anonymousName, identity, textRuns) => { createPost(title, body, category, noticeType, images, poll, anonymousName, identity, textRuns, composeBoard?.id); honors.record('publish',crypto.randomUUID()); setSelected(getPlace(category)); openCommunity(category === 'voice' ? 'voice' : composeBoard?.id ?? 'home'); notify(category === 'voice' ? '已用匿名身份发出。' : `已分享到「${getPlace(category).name}」`); }}/> }</Modal>}
+      </Suspense> : <PostComposer boardName={composeBoard?.name} guest={guest} canUseAnonymous={canUseAnonymous} anonymousMode={role==='anonymous'} publicName={profile.name} publicAvatar={avatarSource(profile)} initialCategory={selected && selected.id !== 'wish' ? selected.id : 'notice'} onSubmit={(title, body, category, noticeType, images, poll, anonymousName, identity, textRuns) => { createPost(title, body, category, noticeType, images, poll, anonymousName, identity, textRuns, composeBoard?.id); honors.record('publish',crypto.randomUUID()); setSelected(getPlace(category)); openCommunity(category === 'voice' ? 'voice' : composeBoard?.id ?? 'home'); notify(category === 'voice' ? '已用匿名身份发出。' : `已分享到「${getPlace(category).name}」`); }}/> }</Modal>}
     {dialog?.type === 'post' && activePost && <Modal circle wide={activePost.category==='heart'} drawer={postFromBriefing && activePost.category!=='heart'} title={activePost.title} kicker={getPlace(activePost.category).name} onClose={closeDialog}>
       {activePost.category==='heart' ? <Suspense fallback={<p>加载活动…</p>}>
         <ActivityDetail key={activePost.id} post={activePost}
@@ -272,9 +281,11 @@ export default function App() {
     }}><img src={characterArt(item.id)} alt=""/><strong>{item.name}</strong><span>{item.description}</span><small>{outfit === item.id ? '✓ 正在穿' : '试试看'}</small></button>)}</div></Modal>}
     {dialog?.type === 'painter' && <Modal title="自己画一只小龙" kicker="DRAW YOUR DRAGON" onClose={closeDialog}><DragonPainter saved={customDragon} onSave={url => { saveCustomDragon(url); setCustomDragon(url); wearOutfit('custom', '你的手绘小龙上线啦'); setDialog(null); }} onWear={() => { wearOutfit('custom', '已换上自己画的小龙'); setDialog(null); }}/></Modal>}
     {dialog?.type === 'map' && <Modal wide title="小镇地图" kicker="CHUANGZHI TOWN · 世界导览" onClose={closeDialog}><TownMap guest={guest} onEnter={() => setDialog(null)}/></Modal>}
-    {!guest && dialog?.type === 'banners' && canEditBanners && surface === 'community' && <Modal circle wide title="首页 Banner 管理" onClose={() => setDialog(null)}><div className="banner-admin-context"><span><Icon name="settings" size={18}/>首页轮播管理</span></div><BannerManager removed={removed} onImport={importSharedPost} items={banners.items} now={banners.now} update={change => { if (canEditBanners) banners.update(change); }} posts={posts}/></Modal>}
-    {dialog?.type === 'settings' && <Modal title="小镇设置" onClose={closeDialog}><SceneSettings boards={mod.boards} setBoards={mod.setBoards} person={person} switchPerson={switchPerson} night={night} onNight={setNight} birthday={birthdayVisible} onBirthday={() => setBirthdayVisible(v => !v)} music={musicOn} onMusic={() => setMusicOn(v => !v)} zoom={zoom} onZoom={setZoom}/></Modal>}
-    {dialog?.type === 'help' && <Modal title="在小镇里，慢慢逛" kicker="MAKE YOURSELF AT HOME" onClose={closeDialog}><div className="help-steps"><p><b>01</b><span><strong>走到想去的地方</strong>点击广场地面，或按 WASD / 方向键移动。</span></p><p><b>02</b><span><strong>推开一扇门</strong>点建筑查看动态，靠近后按 E 进入讨论。</span></p><p><b>03</b><span><strong>和小伙伴碰个面</strong>点击小龙，或按空格打开表情轮盘；底部可以聊天和换装。</span></p><p><b>04</b><span><strong>留下你的小故事</strong>到创智圈发帖、回复，分享今天的新鲜事。</span></p></div></Modal>}
+    {!guest && dialog?.type === 'banners' && canEditBanners && surface === 'community' && <BannerManager
+      initialId={dialog.id} items={banners.items} now={banners.now} ready={banners.ready} error={banners.error}
+      update={banners.update} onClose={() => setDialog(null)}/>}
+    {dialog?.type === 'settings' && <Modal title="小镇设置" onClose={closeDialog}><SceneSettings anonymousEnabled={anonymousEnabled} onAnonymous={guest || mod.access.canManage ? undefined : toggleAnonymous} boards={mod.boards} setBoards={mod.setBoards} person={person} switchPerson={switchPerson} night={night} onNight={setNight} birthday={birthdayVisible} onBirthday={() => setBirthdayVisible(v => !v)} music={musicOn} onMusic={() => setMusicOn(v => !v)} zoom={zoom} onZoom={setZoom}/></Modal>}
+    {dialog?.type === 'help' && <Modal title="在小镇里，慢慢逛" kicker="MAKE YOURSELF AT HOME" onClose={closeDialog}><div className="help-steps"><p><b>01</b><span><strong>走到想去的地方</strong>点击广场地面，或按 WASD / 方向键移动。</span></p><p><b>02</b><span><strong>推开一扇门</strong>点建筑查看动态，靠近后按 E 进入讨论。</span></p><p><b>03</b><span><strong>和小伙伴碰个面</strong>点击小龙，或按空格打开表情轮盘；底部可以聊天和换装。</span></p><p><b>04</b><span><strong>留下你的小故事</strong>{guest?'使用嘉宾邀请码进入「大咖面对面」。':'到创智圈发帖、回复，分享今天的新鲜事。'}</span></p></div></Modal>}
     {(storageError || saved.storageError || localPond.storageError) && <div className="post-storage-warning" role="alert">浏览器存储空间不足，新内容仅在本次打开期间保留。请减少上传图片大小。</div>}
     <HonorCelebration honor={honors.celebration} onDismiss={honors.dismissCelebration} surface={surface + ':' + (dialog?.type ?? 'page')}/>
     {!islandDialog && toastMessage}

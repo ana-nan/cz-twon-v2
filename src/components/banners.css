@@ -1,7 +1,6 @@
 .home-banner { position: relative; overflow: hidden; border-radius: 12px; margin: 3px 0 14px; border: 1px solid #cedbcd; }
-.home-banner-open { display: block; width: 100%; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; }
 .home-banner button:focus-visible { outline: 3px solid #3b7064; outline-offset: -3px; }
-.banner-poster { display: flex; position: relative; isolation: isolate; align-items: center; width: 100%; height: clamp(130px, 14vw, 166px); overflow: hidden; background: #e5efe2; color: #254c42; }
+.banner-poster { display: flex; position: relative; isolation: isolate; align-items: center; width: 100%; height: clamp(130px, 14vw, 166px); overflow: hidden; background: var(--ui-surface); color: var(--ui-ink); }
 .banner-poster::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(115deg, #faf4e4 5%, #eff3df 45%, #c8e0d0 78%, #b8d3c3); }
 .banner-copy { position: relative; z-index: 1; display: grid; gap: 7px; width: 61%; padding: 0 clamp(15px, 3.5vw, 46px); text-align: left; }
 .banner-copy strong,.banner-copy small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
@@ -12,34 +11,144 @@
 .banner-turns { position: absolute; bottom: 8px; right: 10px; display: flex; align-items: center; gap: 1px; border-radius: 18px; background: #fffdf2ed; color: #365a4f; font: 600 11px/1 system-ui; }
 .banner-turns button { border: 0; border-radius: 50%; background: transparent; color: inherit; width: 30px; height: 28px; padding: 0; font-size: 19px; cursor: pointer; }
 @media (max-width:600px) { .banner-copy small { font-size: 12px; } .banner-poster.illustrated img { padding-right: 4px; } }
-.banner-admin { color: #354a45; }
-.banner-admin form { display: grid; gap: 13px; }
-.banner-admin label,.banner-admin legend { display: block; font-size: 13px; font-weight: 650; }
-.banner-admin input:not([type=file]),.banner-admin select { display: block; width: 100%; min-width: 0; border: 1px solid #c9ccbd; background: #fffef8; border-radius: 7px; margin-top: 4px; padding: 8px; color: #30423b; font: inherit; }
-.banner-admin fieldset { margin: 0; border: 0; padding: 0; min-width: 0; }
-.banner-admin legend { margin: 0 0 6px; padding: 0; }
-.banner-admin button,.banner-upload { border: 1px solid #cbd1c5; border-radius: 7px; background: #fffdf5; color: #394f49; padding: 6px 10px; cursor: pointer; }
-.banner-admin button:disabled { opacity: .45; }
-.banner-admin button[aria-pressed=true] { border-color: #518674; background: #e6eee1; }
-.banner-admin .banner-primary { background: #345e53; border-color: #345e53; color: white; }
-.banner-covers,.banner-actions,.banner-row-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.banner-upload { position: relative; overflow: hidden; }
-.banner-upload input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
-.banner-upload:focus-within { outline: 2px solid #528471; }
-.banner-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
-.banner-admin small { font-size: 12px; color: #58675f; }
-.banner-destination {min-width:0;}
-.banner-destination small {display:block;margin-top:5px;line-height:1.5;overflow-wrap:anywhere;}
-.banner-destination small[data-valid=false] {color:#973b2f;}
-.banner-preview { width: 100%; overflow: hidden; border-radius: 12px; }
-.banner-preview .banner-copy small { font-size: 14px; }
-.banner-actions { justify-content: flex-end; }
-.banner-list { padding: 0; list-style: none; }
-.banner-list-head,.banner-list li { display: flex; align-items: center; gap: 10px; }
-.banner-list-head { justify-content: space-between; }
-.banner-list li { padding: 12px 0; border-top: 1px solid #dbddcd; }
-.banner-list li>img { width: 48px; height: 48px; object-fit: contain; background: #eeedd6; border-radius: 6px; }
-.banner-row-title { flex: 1; min-width: 90px; }
-.banner-row-title button { display: block; padding: 0; border: 0; font-weight: 700; text-align: left; }
-.banner-row-tools button { padding: 4px 7px; }
-@media(max-width:600px) { .banner-fields { grid-template-columns: 1fr; } .banner-list li { flex-wrap: wrap; } }
+
+/* An uploaded photo uses the entire poster. Only add a scrim when copy is present. */
+#root .circle-dialog .banner-poster.banner-picture img {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+}
+#root .circle-dialog .banner-poster.banner-picture::before {display:none}
+#root .circle-dialog .banner-picture:has(.banner-copy) img {object-fit:cover}
+#root .circle-dialog .banner-picture:has(.banner-copy)::after {
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(18,31,52,.88),rgba(18,31,52,.68) 55%,transparent 95%);
+}
+#root .circle-dialog .banner-picture .banner-copy :is(strong,small) {color:#fff}
+#root .circle-dialog .banner-poster .banner-copy small {-webkit-line-clamp:1}
+#root .circle-dialog .home-banner .banner-edit-entry {z-index:2}
+#root .circle-dialog .banner-empty-entry {
+  flex:none;align-self:stretch;background:var(--ui-surface);padding:14px;border:1px dashed var(--ui-rim);
+  font:500 14px/20px var(--ui-body-font);color:var(--ui-action);border-radius:6px;
+}
+
+/* The selection and the working copy share one dialog. */
+#root dialog.town-dialog.circle-dialog.wide:has(.banner-admin) {
+  width:min(880px,calc(100vw - 32px));max-width:none;max-height:92dvh;--community-gutter:24px;
+  border-radius:12px;overscroll-behavior:contain;
+}
+#root .town-dialog.circle-dialog.wide:has(.banner-admin)>.dialog-heading {
+  padding:17px var(--community-gutter);position:sticky;top:0;z-index:3;
+}
+#root .town-dialog.circle-dialog.wide:has(.banner-admin)>.dialog-heading h2 {
+  margin:0;font-size:20px;line-height:28px;
+}
+#root .town-dialog.circle-dialog.wide:has(.banner-admin)>.dialog-heading>.icon-button {
+  top:13px;right:16px;width:36px;height:36px;border-radius:6px;
+}
+.banner-admin {display:grid;grid-template-columns:272px minmax(0,1fr);font:400 14px/20px var(--ui-body-font)}
+.banner-admin>p {grid-column:1/-1;padding:24px}
+#root .circle-dialog .banner-admin button:not(.banner-primary) {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font:500 14px/20px var(--ui-body-font);white-space:nowrap;padding:0;background:none;border:0;border-radius:6px;
+  color:var(--ui-action);box-shadow:none;
+}
+#root .circle-dialog .banner-admin button:not(.banner-primary):hover:enabled {background:#d7dfeb85}
+.banner-admin button:disabled {opacity:.48}
+.banner-admin strong {font-weight:600}
+.banner-library {
+  background:#f6f7f9;border-right:1px solid var(--ui-line);padding:18px 14px 16px;
+  display:flex;flex-direction:column;min-width:0;gap:12px;
+}
+.banner-list-head,.banner-editor-head,.banner-actions,.banner-editor label>span {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.banner-list-head,.banner-editor-head {min-height:34px;font-size:15px}
+.banner-list-head {padding-left:6px}
+.banner-list-head strong span {font:400 13px/20px var(--ui-body-font);color:var(--ui-muted);margin-left:3px}
+#root .circle-dialog .banner-admin :is(.banner-list-head,.banner-editor-head) button {
+  font-size:13px;min-height:32px;padding:5px 9px;
+}
+#root .circle-dialog .banner-admin .banner-list-head button {
+  border:1px solid #cbd3df;background:var(--ui-paper);color:var(--ui-rail);
+}
+#root .circle-dialog .banner-admin .banner-list-head button:enabled:hover {border-color:var(--ui-action);background:white}
+.banner-list {
+  display:flex;flex-direction:column;gap:6px;list-style:none;padding:3px;margin:-3px;
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;max-height:342px;
+}
+.banner-list li {
+  flex:none;display:flex;align-items:center;position:relative;min-width:0;
+  border-radius:8px;border:1px solid transparent;
+}
+.banner-list li[data-selected=true] {background:#e5ecf6;border-color:#a5b6d0}
+#root .circle-dialog .banner-admin button.banner-pick {
+  flex:1;min-width:0;gap:10px;justify-content:flex-start;padding:10px;text-align:left;
+}
+.banner-pick img {width:58px;height:48px;flex:none;object-fit:cover;border-radius:5px;background:#e8ecf1}
+.banner-pick img:not([src^="data:"]) {object-fit:contain;background:#ffffff9e}
+.banner-pick>span {min-width:0}
+.banner-pick strong {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.banner-pick small {display:flex;gap:6px;align-items:center;margin-top:4px;font-size:12px;line-height:18px}
+.banner-pick small:before {content:'';width:6px;height:6px;border-radius:50%;background:#939aa5}
+#root .banner-pick small[data-live=true] {color:#326755}
+.banner-pick small[data-live=true]:before {background:#459477}
+.banner-order {display:grid;padding-right:4px}
+#root .circle-dialog .banner-admin .banner-order button {width:28px;height:29px}
+.banner-local {margin-top:auto;padding:6px 6px 0;font-size:12px}
+.banner-editor {min-width:0;padding:18px 26px 20px;display:flex;flex-direction:column;align-items:stretch}
+#root .circle-dialog .banner-admin button.banner-preview {
+  margin-top:12px;display:block;width:100%;overflow:hidden;white-space:normal;text-align:left;
+  background:#f1f4f7;border-radius:8px;padding:0;
+}
+#root .circle-dialog .banner-admin .banner-preview:hover,
+#root .circle-dialog .banner-admin .banner-preview[data-over=true] {outline:2px solid var(--ui-rim);outline-offset:2px}
+.banner-preview>* {pointer-events:none}
+#root .circle-dialog .banner-admin .banner-preview :is(.banner-poster,.banner-drop) {height:120px}
+#root .circle-dialog .banner-admin .banner-preview .banner-copy {gap:6px;padding:0 18px;width:64%}
+#root .circle-dialog .banner-admin .banner-preview .banner-copy strong {font:600 21px/28px var(--ui-title-font);letter-spacing:0}
+#root .circle-dialog .banner-admin .banner-preview .banner-copy small {font:400 13px/20px var(--ui-body-font)}
+#root .circle-dialog .banner-admin .banner-preview .illustrated img {padding:6px 12px 0 0;width:36%}
+.banner-drop {
+  border:1px dashed #a2afc0;border-radius:inherit;display:flex;
+  align-items:center;justify-content:center;flex-direction:column;gap:5px;
+}
+.banner-drop span {font-size:12px;color:var(--ui-muted)}
+.banner-editor .banner-spec {font-size:12px;line-height:18px;margin-top:8px}
+.banner-editor label {display:grid;gap:7px;margin-top:18px;font-weight:600}
+.banner-editor label small {font:400 12px/18px var(--ui-body-font);font-variant-numeric:tabular-nums}
+#root .circle-dialog .banner-editor input[type=text] {
+  width:100%;min-width:0;height:40px;border:1px solid #cfd5dc;border-radius:6px;
+  background:white;color:var(--ui-ink);padding:8px 11px;font:400 14px/22px var(--ui-body-font);
+}
+#root .circle-dialog .banner-editor input[type=text]:focus {
+  border-color:var(--ui-action);outline:3px solid #435a8517;outline-offset:0;
+}
+#root .circle-dialog .banner-editor p[role=alert] {font-size:13px;color:#a9362b;margin:10px 0 0}
+.banner-actions {margin-top:24px;border-top:1px solid var(--ui-line);padding-top:16px;justify-content:flex-end}
+.banner-actions [role=status] {margin-right:auto;font-size:12px;color:#326755}
+#root .circle-dialog .banner-admin .banner-actions button {
+  min-height:38px;padding:8px 16px;border-radius:6px;font-weight:500;
+}
+#root .circle-dialog .banner-admin .banner-actions button:not(.banner-primary,.banner-remove) {border:1px solid #cfd5dc}
+#root .circle-dialog .banner-admin .banner-actions .banner-remove {color:#a73930;padding-inline:6px;font-size:13px}
+#root .circle-dialog .banner-admin .banner-actions .banner-remove:hover {background:#fff0ed}
+@media(max-width:760px) {
+  #root dialog.town-dialog.circle-dialog.wide:has(.banner-admin) {width:calc(100vw - 20px);--community-gutter:16px}
+  .banner-admin {grid-template-columns:minmax(0,1fr)}
+  .banner-library {padding:10px 14px 14px;gap:8px;border-right:0;border-bottom:1px solid var(--ui-line)}
+  .banner-list-head {padding:0}
+  .banner-list {flex-direction:row;max-height:none}
+  .banner-list li {width:188px}
+  #root .circle-dialog .banner-admin button.banner-pick {padding:8px;gap:8px}
+  .banner-pick img {width:42px;height:40px}
+  .banner-order {padding-right:2px}
+  .banner-local {display:none}
+  .banner-editor {padding:12px 16px 16px}
+  .banner-editor label {margin-top:12px}
+  .banner-actions {margin-top:16px;flex-wrap:wrap}
+  .banner-actions [role=status]:not(:empty) {order:3;flex-basis:100%}
+  #root .circle-dialog .banner-admin .banner-actions button {padding:7px 11px}
+  #root .circle-dialog .banner-admin button.banner-preview {margin-top:6px}
+  #root .circle-dialog .banner-admin .banner-preview :is(.banner-poster,.banner-drop) {height:96px}
+  #root .circle-dialog .banner-admin .banner-preview .banner-copy {padding-inline:12px;gap:4px}
+  #root .circle-dialog .banner-admin .banner-preview .banner-copy strong {font-size:17px;line-height:22px}
+}

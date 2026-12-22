@@ -17,7 +17,7 @@ export type Place = {
 export const places: Place[] = [
   { id: 'heart', name: '活动岛', subtitle: '一起参加小活动', description: '找一个喜欢的小活动，和同频的人碰个面。', image: 'heart-gazebo.png', position: { x: 247, y: 390 }, width: 310, height: 280, approach: { x: 245, y: 337 }, color: '#df9eb2', number: '01', action: '发起小活动' },
   { id: 'voice', name: '匿名开麦', subtitle: '把心里话说出来', description: '用悄悄龙昵称发言，不显示居民姓名和装扮。', image: 'open-stage.png', position: { x: 1410, y: 405 }, width: 350, height: 240, approach: { x: 1020, y: 631 }, color: '#c4a7e4', number: '02', action: '匿名说一句' },
-  { id: 'notice', name: '创智圈', subtitle: '匿名开麦 · 小镇精选', description: '找个空位坐下，一起聊近况、分享发现，也可以匿名表达。', image: 'poster-kiosk.png', position: { x: 138, y: 682 }, width: 260, height: 240, approach: { x: 210, y: 700 }, color: '#e6bc71', number: '03', action: '分享新动态' },
+  { id: 'notice', name: '创智圈', subtitle: '校园动态 · 小镇精选', description: '找个空位坐下，一起聊近况、分享发现。', image: 'poster-kiosk.png', position: { x: 138, y: 682 }, width: 260, height: 240, approach: { x: 210, y: 700 }, color: '#e6bc71', number: '03', action: '分享新动态' },
   { id: 'bottle', name: '漂流瓶', subtitle: '遇见一份小分享', description: '把日常和发现装进瓶子，等一个偶然的回应。', image: 'bottle-station.png', position: { x: 1460, y: 700 }, width: 275, height: 265, approach: { x: 1115, y: 706 }, color: '#83d8d1', number: '04', action: '投一只漂流瓶' },
   { id: 'wish', name: '活动许愿池', subtitle: '活动岛', description: '写下希望活动岛举办的活动。', image: 'paper-boat-pool.png', position: { x: 446, y: 365 }, width: 214, height: 62, approach: { x: 409, y: 354 }, color: '#83b6a8', number: '05', action: '许个活动愿望' },
 ];

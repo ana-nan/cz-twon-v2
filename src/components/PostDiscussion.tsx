@@ -20,22 +20,22 @@ type Props = {
 };
 
 export function PostDiscussion({ post, bookmarked, onBookmark, onReply, onVote }: Props) {
-  const guest=useContext(Moderation)?.access.guest;
+  const canUseAnonymous=useContext(Moderation)?.access.canUseAnonymous;
   return <div className="post-discussion">
     <div className="discussion-reading">
       <div className="discussion-author">
         <span className="discussion-identity"><AuthorAvatar post={post}/></span>
         <strong>{post.author}</strong><ContentBadges post={post}/><span>{post.time}</span>
-        <ManageContent post={post}/>
         {onBookmark && <button className="discussion-save" aria-pressed={bookmarked} onClick={onBookmark}><Icon name="bookmark" size={16}/>{bookmarked ? '已收藏' : '收藏'}</button>}
+        <ManageContent post={post}/>
       </div>
       {post.meeting && <p className="island-meeting"><Icon name="pin" size={16}/> {post.meeting.when} · {post.meeting.where}</p>}
       <p className="discussion-body"><PostText post={post}/></p>
       <PostMedia post={post} full/><PostPoll post={post} onVote={onVote}/>
       <DiscussionReplies post={post}/>
-      {!guest && post.category === 'voice' && <AnonymousIdentityPanel compact/>}
+      {canUseAnonymous && post.category === 'voice' && <AnonymousIdentityPanel compact/>}
     </div>
-    {guest&&post.category==='voice'?<p>当前身份无法参与此讨论。</p>:<PostReplyForm onReply={onReply}/>}
+    {!canUseAnonymous&&post.category==='voice'?<p>当前身份无法参与此讨论。</p>:<PostReplyForm onReply={onReply}/>}
   </div>;
 }
 
