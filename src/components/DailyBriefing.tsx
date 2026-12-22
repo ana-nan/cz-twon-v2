@@ -66,7 +66,8 @@ export function DailyBriefing({ postLink, onRead, onLike, onReply, identity, pos
   const [wishQuery, setWishQuery] = useState(resume?.wishQuery ?? '');
   const isExpert = board === 'expert';
   const isPond = board === 'wish';
-  const activityTitles:Record<string,string>={heart:'全部活动',joined:'我参加的',organized:'我发起的','activity-admin':'活动管理'};
+  const isMyActivity = board==='joined' || board==='organized';
+  const activityTitles:Record<string,string>={heart:'全部活动',joined:'我的活动',organized:'我的活动','activity-admin':'活动管理'};
   const pendingCount=identity.access.manageActivities ? posts.filter(post=>post.category==='heart' && post.meeting?.review==='pending').length : 0;
   const isActivity = Object.hasOwn(activityTitles,board) || isPond;
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -140,8 +141,7 @@ export function DailyBriefing({ postLink, onRead, onLike, onReply, identity, pos
     {!guest&&<nav className="editorial-nav community-nav-group" aria-labelledby="island-navigation-title">
       <h3 id="island-navigation-title" className="community-nav-title">活动岛</h3>
       <button aria-pressed={board === 'heart'} onClick={() => {  setBoard('heart'); }}><Icon name="heart" size={18}/>全部活动</button>
-      <button aria-pressed={board === 'joined'} onClick={() => { setBoard('joined'); }}><Icon name="people" size={18}/>我参加的</button>
-      <button aria-pressed={board==='organized'} onClick={()=>setBoard('organized')}><Icon name="calendar" size={18}/>我发起的</button>
+      <button aria-pressed={isMyActivity} onClick={()=>setBoard(isMyActivity ? board : 'joined')}><Icon name="calendar" size={18}/>我的活动</button>
       {identity.access.manageActivities&&<button aria-pressed={board==='activity-admin'} onClick={()=>setBoard('activity-admin')}>
         <Icon name="settings" size={18}/>活动管理
         {pendingCount>0&&<small aria-label={pendingCount+' 场待审核'} title={pendingCount+' 场待审核'}>{pendingCount}</small>}
@@ -171,7 +171,7 @@ export function DailyBriefing({ postLink, onRead, onLike, onReply, identity, pos
         <ExpertTalks toolbar={talkToolbar} state={talks} selected={selectedTalk} select={setSelectedTalk} onNavigate={()=>{ setSidebarOpen(false); feed.current?.scrollTo({top:0}); }}
           onClearSearch={()=>setExpertQuery('')} name={publicName} words={words}/>
       </Suspense> : <>
-    {isActivity && <ActivityIsland key={board} embedded query={query} view={board} onReset={()=>setQuery('')} onAll={()=>setBoard('heart')} posts={posts} onPost={readPost} onWish={wish}/>}
+    {isActivity && <ActivityIsland key={board} embedded query={query} view={board} onReset={()=>setQuery('')} onView={setBoard} posts={posts} onPost={readPost} onWish={wish}/>}
     {storageError && <p role="status">浏览器存储不可用，收藏仅在本次打开期间保留。</p>}
     {postLink.message && <div className="feed-link-message" role="status">
       <Icon name="share" size={17}/>{postLink.message}
