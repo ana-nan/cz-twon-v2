@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Person } from '../data/communityRoles';
 import { asset, outfits, type Outfit } from '../data/town';
 
-import { accounts } from '../data/demoAccounts';
+import { accounts, demoMode } from '../data/demoAccounts';
 
 export type ResidentAvatar = {avatar:Outfit; customAvatar?:string};
 export type PublicIdentity = ResidentAvatar & {realName:string; nickname:string; name:string};
@@ -52,7 +52,7 @@ export function usePublicIdentity(person:Person) {
   const [portraits,setPortraits] = useState(()=>({
     student:readAvatar('student'),teacher:readAvatar('teacher'),manager:readAvatar('manager'),guest:undefined,
   }));
-  const {realName,avatar} = import.meta.env.DEV ? accounts[person] : {realName:'小镇同学',avatar:'player' as const};
+  const {realName,avatar} = demoMode ? accounts[person] : {realName:'小镇同学',avatar:'player' as const};
   const clean = (value:string) => value.trim().slice(0,nicknameLimit(realName)).trim();
   const nickname = person==='guest' ? '' : clean(nicknames[person] ?? '');
   const identity:PublicIdentity = {realName,nickname,name:publicByline(realName,nickname),...(portraits[person] ?? {avatar})};

@@ -4,6 +4,7 @@ import { isHttps, type Banner } from './data/banners';
 import { characterArt } from './data/characterArt';
 import { editorialBoards } from './data/editorial';
 import { guestCanRead, visibleBoard, readPerson, type LocalRole, type Person } from './data/communityRoles';
+import { demoMode } from './data/demoAccounts';
 import { Moderation, useModeration } from './components/Moderation';
 import { useAnonymousIdentity } from './hooks/useAnonymousIdentity';
 import { avatarSource, usePublicIdentity } from './hooks/usePublicIdentity';
@@ -67,7 +68,7 @@ export default function App() {
   const [person,setPerson]=useState(readPerson);
   const [invited,setInvited]=useState(false);
   function switchPerson(next:Person) {
-    if(next===person)return;
+    if(!demoMode || next===person)return;
     try { sessionStorage.setItem('town-demo-person',next); } catch { /* Tab only. */ }
     setPerson(next);
     setInvited(false);

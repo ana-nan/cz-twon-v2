@@ -1,4 +1,4 @@
-import { localAccountId } from '../data/demoAccounts';
+import { demoMode, localAccountId } from '../data/demoAccounts';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Post, Reply } from '../data/town';
@@ -33,9 +33,9 @@ const timestamp=(value:number)=>new Date(value).toLocaleString('zh-CN',{hour12:f
 export function useModeration(role:LocalRole,notify:(text:string)=>void,person:Person,invited:boolean) {
   const [mutes,setMutes]=useState(readMutes);
   const grants=useGrants();
-  const simulation=import.meta.env.DEV && person==='manager';
+  const simulation=demoMode && person==='manager';
   const [boards,setBoards]=useState<EditorialBoard[] | null>(()=>{
-    if (!import.meta.env.DEV) return null;
+    if (!demoMode) return null;
     try {
       const raw=sessionStorage.getItem('town-demo-boards');
       if (raw===null) return null;

@@ -1,16 +1,17 @@
 import { editorialBoards, type EditorialBoard } from '../data/editorial';
 import { demoPeople, type Person } from '../data/communityRoles';
+import { demoMode } from '../data/demoAccounts';
 type Props = {boards:EditorialBoard[]|null;setBoards:(value:EditorialBoard[]|null)=>void;person:Person;switchPerson:(value:Person)=>void;night: boolean; onNight: (value: boolean) => void; birthday: boolean; onBirthday: () => void; music: boolean; onMusic: () => void; zoom: number; onZoom: (value: number) => void };
 export function SceneSettings({ boards,setBoards,person,switchPerson,night, onNight, birthday, onBirthday, music, onMusic, zoom, onZoom }: Props) {
   return <div className="scene-preferences">
-    {import.meta.env.DEV && <fieldset className="person-picker">
+    {demoMode && <fieldset className="person-picker">
       <legend>演示身份</legend>
       <div>{(Object.keys(demoPeople) as Person[]).map(key=>
         <button key={key} type="button" aria-pressed={person===key} onClick={()=>switchPerson(key)}>{demoPeople[key][0]}</button>
       )}</div>
       <small>{demoPeople[person][1]}。仅在本标签页模拟。</small>
     </fieldset>}
-    {import.meta.env.DEV && person==='manager' && <fieldset className="demo-scope">
+    {demoMode && person==='manager' && <fieldset className="demo-scope">
       <legend>管理范围</legend>
       <div className="scope-selector">
         <button type="button" aria-pressed={boards===null} onClick={()=>setBoards(null)}>全站管理</button>

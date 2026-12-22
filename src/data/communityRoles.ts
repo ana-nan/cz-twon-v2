@@ -1,5 +1,6 @@
 import { boardOf, editorialBoards, type EditorialBoard } from './editorial';
 import { ownsActivity } from './activity';
+import { demoMode } from './demoAccounts';
 import type { Post } from './town';
 
 export const guestBoards: EditorialBoard[] = ['learning','poster','culture','ideas'];
@@ -85,9 +86,10 @@ export const demoPeople = {
 } as const;
 export type Person = keyof typeof demoPeople;
 export function readPerson():Person {
+  if (!demoMode) return 'student';
   try {
     const value=sessionStorage.getItem('town-demo-person');
-    if(import.meta.env.DEV && value && Object.hasOwn(demoPeople,value))return value as Person;
+    if(value && Object.hasOwn(demoPeople,value))return value as Person;
   } catch { /* Browser storage unavailable. */ }
   return 'student';
 }

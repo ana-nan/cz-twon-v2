@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { readGrants } from '../data/communityRoles';
+import { staticDemo } from '../data/demoAccounts';
 
 export function useGrants() {
   const [grants,setGrants]=useState(()=>readGrants());
   useEffect(()=>{
+    if (staticDemo) return;
     let request:AbortController|undefined;
     async function refresh() {
       request?.abort();
