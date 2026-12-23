@@ -20,7 +20,7 @@ export function SceneSettings({ anonymousEnabled,onAnonymous,boards,setBoards,pe
       {boards!==null && <>
         <div className="scope-options">{editorialBoards.filter(b=>anonymousEnabled || b.id!=='voice').map(({id,name})=>
           <button key={id} type="button" aria-pressed={boards.includes(id)}
-            onClick={()=>setBoards(boards.includes(id)?boards.filter(b=>b!==id):[...boards,id])}>{name}</button>)}
+            onClick={()=>setBoards(boards.includes(id)?boards.filter(b=>b!==id):[...boards,id])}>{id==='heart'?'活动评论':name}</button>)}
         </div>
         <small>{boards.some(id=>anonymousEnabled || id!=='voice')?'仅能管理所选板块的帖子和评论。':'未选择板块，暂无管理权限。'}</small>
       </>}

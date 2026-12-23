@@ -83,18 +83,6 @@ export const Moderation=createContext<(ReturnType<typeof useModeration> & {
   remove:(post:Post,reply?:Reply)=>void;
 })|null>(null);
 
-export function MuteList() {
-  const mod=useContext(Moderation);
-  if(!mod?.access.mute)return null;
-  return <details className="mute-list"><summary>禁言名单（{mod.mutes.length}）</summary>
-    {!mod.mutes.length&&<p>暂无禁言记录</p>}
-    {mod.mutes.map(m=><div className="role-row" key={m.id}>
-      <span>{m.name}<small>{timestamp(m.until)} 到期</small></span>
-      <button onClick={()=>mod.change(m.id,m.name,0)}>解禁</button>
-    </div>)}
-  </details>;
-}
-
 type Target = {post:Post;reply?:Reply};
 
 export function AuthorAvatar({post,reply}:Target) {
@@ -132,7 +120,7 @@ export function AuthorAvatar({post,reply}:Target) {
           </fieldset>
           <p>禁言期间，该用户将无法发帖、评论、在广场聊天、提问或许愿。</p>
         </>}
-        <p className="mod-note">仅在本机演示中生效。{!muted&&'到期自动恢复，也可以在禁言名单中提前解禁。'}</p>
+        <p className="mod-note">仅在本机演示中生效。{!muted&&'到期自动恢复，再次点击作者头像可提前解禁。'}</p>
         <footer><button type="button" onClick={close}>取消</button>
           <button type="button" key={action} className={muted?'mod-primary':'mod-delete'}
             onClick={()=>{mod.change(id,name,muted?0:hours);close();}}>{muted?'确认解禁':'确认禁言'}</button>

@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { activityDate, activityInfo, publishedActivity } from '../data/activity';
+import { activityInfo } from '../data/activity';
 import { postHref } from '../data/postSharing';
 import type { ActivityQuestion, Post } from '../data/town';
 import { beijingInputValue } from '../data/townTime';
 import { useActivities, type Registration } from '../hooks/useActivities';
-import { Icon } from './Icon';
 import './activity-reports.css';
 
 const stamp = (value?: number) => value ? beijingInputValue(value).replace('T', ' ') : '—';
@@ -115,7 +114,7 @@ export function ActivityReport({ post }: { post: Post }) {
   const mean = feedback.length ? (feedback.reduce((sum,r)=>sum+r.feedback!.rating,0)/feedback.length).toFixed(1) : '—';
   return <section className="activity-reports" aria-label="报名与签到管理">
     <div className="ar-heading">
-      <h3>活动管理</h3>
+      <h3>报名管理</h3>
       <button type="button" className="ar-primary" disabled={!list.length} onClick={()=>exportReport(post,list)}>导出数据 · Excel</button>
     </div>
     <p className="ar-hint">活动 ID　<code>{post.id}</code></p>
@@ -142,85 +141,6 @@ export function ActivityReport({ post }: { post: Post }) {
         <Answers questions={post.meeting?.feedbackQuestions} answers={r.feedback!.answers}/></>}
     </div>)}
     {!displayed.length && <p className="ar-empty">{tab==='活动反馈' ? '还没有收到反馈。' : tab==='签到统计' ? '暂无正式报名人员。' : '暂时还没有人报名。'}</p>}
-  </section>;
-}
-
-function ParticipationTrend({ records, now }: { records: Registration[]; now: number }) {
-  const [weeks, setWeeks] = useState(false);
-  const days = weeks ? 7 : 1;
-  const dayMs = 86400000;
-  const buckets = Array.from({length:7}, (_,i)=>{
-    const last = now - (6-i)*days*dayMs;
-    const start = activityDate(last - (days-1)*dayMs);
-    const end = activityDate(last);
-    return { start, end, registered:0, checked:0 };
-  });
-  for (const r of records) {
-    const date = activityDate(r.createdAt);
-    const check = r.checkedAt && activityDate(r.checkedAt);
-    for (const bucket of buckets) {
-      if (date>=bucket.start && date<=bucket.end) bucket.registered++;
-      if (check && check>=bucket.start && check<=bucket.end) bucket.checked++;
-    }
-  }
-  const max = Math.max(1, ...buckets.flatMap(b=>[b.registered,b.checked]));
-  const short = (day:string)=>day.slice(5).replace('-','/');
-  return <div className="ar-box">
-    <div className="ar-heading">
-      <h3>参与趋势</h3>
-      <div className="ar-switch">
-        <button type="button" aria-pressed={!weeks} onClick={()=>setWeeks(false)}>近 7 天</button>
-        <button type="button" aria-pressed={weeks} onClick={()=>setWeeks(true)}>近 7 周</button>
-      </div>
-    </div>
-    <p className="ar-key"><span>正式报名</span><span>签到</span>人次</p>
-    <div className="ar-chart">
-      {buckets.map(b=>{
-        const label = b.start===b.end ? b.start : b.start+' 至 '+b.end;
-        const text = label+'，报名 '+b.registered+' 人次，签到 '+b.checked+' 人次';
-        return <div key={b.start} title={text} role="img" aria-label={text}>
-          <div className="ar-bars">{[b.registered,b.checked].map((n,i)=>
-            <span key={i} style={{height:n/max*100+'%'}}><b>{n}</b></span>)}</div>
-          <small>{short(b.start)}</small>
-        </div>;
-      })}
-    </div>
-    <small>{weeks?'横轴为每周起始日期。':''}按北京时间统计，已取消报名和候补不计入。</small>
-  </div>;
-}
-
-export function ActivityDashboard({ posts }: { posts: Post[] }) {
-  const { records, now } = useActivities();
-  const [query,setQuery] = useState('');
-  const events = new Map(posts.filter(publishedActivity).map(post=>[post.id,post]));
-  const rows = records.filter(r=>events.has(r.postId)).sort((a,b)=>b.createdAt-a.createdAt);
-  const registered = rows.filter(r=>!r.waiting);
-  const participants = new Set(registered.map(r=>r.person));
-  const started = registered.filter(r=>{
-    const meeting=events.get(r.postId)?.meeting;
-    return r.checkedAt || (meeting?.checkinStart ?? ((meeting?.start ?? Infinity)-30*60000))<=now;
-  });
-  const checked = started.filter(r=>r.checkedAt);
-  const search = query.trim().toLowerCase();
-  const results = rows.filter(r=>!search || [r.name,r.phone,r.number].some(value=>value?.toLowerCase().includes(search)));
-  return <section className="activity-reports" aria-label="活动数据看板">
-    <Metrics items={[['已发布活动',events.size],['报名人数', participants.size], ['报名人次',registered.length], ['签到率',rate(checked.length,started.length)]]}/>
-    <p className="ar-hint">已开放签到的活动中，{started.length} 人次正式报名，{checked.length} 人次签到。</p>
-    <ParticipationTrend records={registered} now={now}/>
-    <div className="ar-heading">
-      <h3>用户参与记录 <small>{results.length} 条</small></h3>
-      <input type="search" aria-label="搜索参与人" placeholder="搜索姓名、学号或手机号" value={query} onChange={e=>setQuery(e.target.value)}/>
-    </div>
-    {results.map(r=>{
-      const post=events.get(r.postId)!;
-      return <div className="ar-row" key={r.id}>
-        <div className="ar-heading"><strong>{r.name}　<small>{r.number}</small></strong>
-          <span className="ar-tag" data-on={Boolean(r.checkedAt)}>{status(r)}</span></div>
-        <p>{post.title}</p>
-        <small>{activityInfo(post,now,[]).kind}　报名于 {stamp(r.createdAt)}{r.checkedAt?'　签到于 '+stamp(r.checkedAt):''}</small>
-      </div>;
-    })}
-    {!results.length && <p className="ar-empty">{search?'未找到匹配的参与记录。':'暂无报名记录。'}</p>}
   </section>;
 }
 
@@ -264,74 +184,4 @@ export function getShareText(post:Post, templateId?:string, link=postHref(post.i
   const selected=templates.find(t=>t.id===templateId) ?? templates.find(t=>t.isDefault) ?? templates[0];
   const {when,where,kind}=activityInfo(post,Date.now(),[]);
   return card(selected.json,{title:post.title,body:post.body,author:post.author,when,where,kind,link}).join('\n');
-}
-
-export function ActivityTemplates() {
-  const [items,setItems]=useState(getShareTemplates);
-  const [draft,setDraft]=useState<Template>();
-  const [pending,setPending]=useState('');
-  const [error,setError]=useState('');
-  const [preview,setPreview]=useState<string[]>([]);
-  function edit(item?:Template) {
-    setDraft(item);setPending('');setPreview([]);setError('');
-  }
-  function persist(next:Template[]) {
-    if(!next.length) next=[builtin];
-    if(!next.some(t=>t.isDefault)) next[0]={...next[0],isDefault:true};
-    try {localStorage.setItem(templateKey,JSON.stringify(next));}
-    catch {setError('保存失败，请检查浏览器存储空间。');return;}
-    setItems(next);edit();
-  }
-  function validate(save:boolean) {
-    if(!draft)return;
-    try {
-      const lines=card(draft.json);
-      setError('');setPreview(lines);
-      if(!save)return;
-      const name=draft.name.trim();
-      if(!name)throw new Error('请填写模板名称。');
-      if(items.some(t=>t.name===name && t.id!==draft.id))throw new Error('该名称已被使用。');
-      const item={...draft,name,id:draft.id||crypto.randomUUID()};
-      const next=draft.id?items.map(t=>t.id===item.id?item:t):[...items,item];
-      persist(item.isDefault ? next.map(t=>({...t,isDefault:t.id===item.id})) : next);
-    } catch (e) {setError(e instanceof Error?e.message:'请检查模板内容。');}
-  }
-  return <section className="activity-reports" aria-label="卡片模板管理">
-    <div className="ar-heading">
-      <h3>{draft ? draft.id?'编辑模板':'新建模板' : '飞书分享模板'}</h3>
-      {!draft && <button type="button" className="ar-primary" onClick={()=>edit({...builtin,id:'',name:'',description:'',isDefault:false})}><Icon name="plus" size={16}/>新建模板</button>}
-    </div>
-    {draft ? <div className="ar-form">
-      <label>模板名称<input value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label>
-      <label>描述<input value={draft.description} onChange={e=>setDraft({...draft,description:e.target.value})}/></label>
-      <label>模板 JSON<textarea rows={7} spellCheck={false} value={draft.json} onChange={e=>{setDraft({...draft,json:e.target.value});setError('');setPreview([]);}}/></label>
-      <small>可用变量　{Object.keys(sample).map(k=>'{{'+k+'}}').join('　')}。活动链接会自动补齐。</small>
-      <label className="ar-check"><input type="checkbox" checked={draft.isDefault} disabled={items.some(t=>t.id===draft.id&&t.isDefault)} onChange={e=>setDraft({...draft,isDefault:e.target.checked})}/>设为默认模板</label>
-      <div className="ar-actions">
-        <button type="button" onClick={()=>edit()}>取消</button>
-        <button type="button" onClick={()=>validate(false)}>预览</button>
-        <button type="button" className="ar-primary" onClick={()=>validate(true)}>保存模板</button>
-      </div>
-      {!!preview.length && <div className="ar-preview" aria-label="模板预览"><strong>{preview[0]}</strong><p>{preview.slice(1).join('\n')}</p></div>}
-    </div> : <>
-      <p className="ar-hint">模板保存在本机，可在活动详情的「飞书分享」中选用。</p>
-      {items.map(t=><div className="ar-row" key={t.id}>
-        <div className="ar-heading">
-          <strong>{t.name} {t.isDefault&&<span className="ar-tag">默认</span>}</strong>
-          <div className="ar-actions">
-            {!t.isDefault&&<button type="button" onClick={()=>persist(items.map(row=>({...row,isDefault:row.id===t.id})))}>设为默认</button>}
-            <button type="button" onClick={()=>edit(t)}>编辑</button>
-            <button type="button" onClick={()=>setPending(t.id)}>删除</button>
-          </div>
-        </div>
-        <small>{t.description}</small>
-        {t.id===pending&&<div className="ar-actions">
-          <span>确认删除？{items.length===1?'将恢复内置模板。':t.isDefault?'将使用列表中的下一套模板。':''}</span>
-          <button type="button" onClick={()=>setPending('')}>取消</button>
-          <button type="button" onClick={()=>persist(items.filter(row=>row.id!==t.id))}>确认删除</button>
-        </div>}
-      </div>)}
-    </>}
-    {error&&<p role="alert">{error}</p>}
-  </section>;
 }

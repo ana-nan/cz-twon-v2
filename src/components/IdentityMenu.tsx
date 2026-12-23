@@ -5,11 +5,8 @@ import { ResidentAvatarEditor } from './ResidentAvatarEditor';
 import { Icon } from './Icon';
 import { IdentityAvatar, IdentityNameEditor } from './AnonymousIdentityPicker';
 import './community-admin.css';
-import './staff-tools.css';
+import type { permissions, LocalRole } from '../data/communityRoles';
 
-import type { Grant, GrantSet, permissions, LocalRole } from '../data/communityRoles';
-import { editorialBoards } from '../data/editorial';
-import { MuteList } from './Moderation';
 export type IdentityProps = {
   profile:PublicIdentity;
   onSave:(nickname:string)=>boolean;
@@ -19,40 +16,6 @@ export type IdentityProps = {
   setRole:(role:LocalRole)=>void;
 };
 const titles={resident:'居民',anonymous:'悄悄龙',manager:'管理员'};
-
-const actions = [
-  ['feature','精选'],
-  ['pin','置顶'],
-  ['delete','删除'],
-] as const;
-
-function contentActions(grants:Grant[]) {
-  const list = (item:'post'|'comment') =>
-    actions.filter(([key])=>grants.includes(`${item}.${key}`)).map(([,label])=>label).join('、');
-  const posts = list('post');
-  const replies = list('comment');
-  if (posts === replies) return posts ? ['帖子与评论　'+posts] : [];
-  return [posts && '帖子　'+posts, replies && '评论　'+replies].filter(Boolean);
-}
-
-function contentScopes({grants,boardGrants}:GrantSet) {
-  const global = contentActions(grants);
-  const groups = new Map<string,{boards:string[]; actions:string[]}>();
-  if (global.length) groups.set('*',{boards:['全部板块'],actions:global});
-  for (const board of editorialBoards) {
-    const local = boardGrants[board.id];
-    if (!local?.length) continue;
-    const actions = contentActions(local);
-    if (!actions.length) continue;
-    const key = actions.join('|');
-    const group = groups.get(key) ?? {boards:[],actions};
-    group.boards.push(board.name);
-    groups.set(key,group);
-  }
-  const count = Object.keys(boardGrants).length;
-  const range = global.length ? '全部板块' : count ? count+' 个板块' : '';
-  return {range,scopes:Array.from(groups.values())};
-}
 
 function ManagerIcon() {
   return <span className="manager-mark" aria-hidden="true">
@@ -64,7 +27,6 @@ function ManagerIcon() {
 
 export function IdentityMenu({profile,onSave,onSaveAvatar,role,setRole,access}:IdentityProps) {
   const {manager,canManage}=access;
-  const {range,scopes}=contentScopes(access);
   const anonymous=useAnonymousIdentity(access.canUseAnonymous);
   const [view,setView]=useState<'closed'|'list'|'resident'|'anonymous'|'avatar'>('closed');
   const backToList=useRef(false);
@@ -85,7 +47,8 @@ export function IdentityMenu({profile,onSave,onSaveAvatar,role,setRole,access}:I
   function choose(next:LocalRole) {
     if (next==='manager' && !canManage || next==='anonymous' && !access.canUseAnonymous) return;
     setRole(next);
-    if (next!=='manager') close();
+    close();
+    trigger.current?.focus();
   }
   const residentPicture = <button type="button" className="resident-portrait" title="更换居民头像" aria-label="更换居民头像"
     onClick={()=>changeProfile('avatar')}><IdentityAvatar identity={profile}/></button>;
@@ -122,24 +85,6 @@ export function IdentityMenu({profile,onSave,onSaveAvatar,role,setRole,access}:I
           仅自己可见<span aria-hidden="true"/>
         </button>
       </div>}
-      {manager&&<details open className="staff-tools">
-        <summary>管理权限<small>{range}</small><Icon name="chevron" size={15}/></summary>
-        {(!!scopes.length||access.banners||access.manageActivities||access.manageWishes||access.localTalks||access.hostTalks)&&<dl className="staff-scopes" aria-label="我的管理权限">
-          {scopes.map(({boards,actions})=><div key={boards.join(',')}>
-            <dt>{boards.join('、')}</dt>
-            {actions.map(action=><dd key={action}>{action}</dd>)}
-          </div>)}
-          {access.banners&&<div><dt>首页轮播</dt><dd>编辑图文、调整顺序与上下线</dd></div>}
-          {access.manageActivities&&<div>
-            <dt>活动岛</dt>
-            <dd>审核、删除活动及查看报名统计</dd>
-          </div>}
-          {access.manageWishes&&<div><dt>许愿池</dt><dd>查看心愿列表</dd></div>}
-          {(access.localTalks||access.hostTalks)&&<div><dt>大咖面对面</dt><dd>管理场次与邀请码</dd></div>}
-        </dl>}
-        {!access.grants.length && !scopes.length && <small>暂未分配管理范围</small>}
-        <MuteList/>
-      </details>}
     </div>}
     {view==='avatar'&&<ResidentAvatarEditor profile={profile} onSave={onSaveAvatar} onClose={closeEditor}/>}
     {(view==='resident'||(view==='anonymous'&&access.canUseAnonymous))&&<IdentityNameEditor key={view} identity={view==='resident'?profile:anonymous.identity} onSave={view==='resident'?onSave:anonymous.save} onClose={closeEditor}/>}

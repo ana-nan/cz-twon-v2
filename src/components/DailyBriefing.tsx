@@ -25,7 +25,7 @@ export type CirclePosition = {board:string; feedQuery:string; expertQuery:string
 export function DailyBriefing({ postLink, onRead, onLike, onReply, identity, position, saved, publicName, banners, manageBanners, posts, unread, onPost, onDismiss, onMarkAll, initialBoard = 'home', onCompose, onBoard, onVote, wishes, onLaunchWish }: FeedActions & { postLink:ReturnType<typeof usePostLink>; identity:IdentityProps; position:RefObject<CirclePosition | null>; saved: ReturnType<typeof useBookmarks>; publicName:string; banners: Banner[]; manageBanners:(id?:string)=>void; onVote: (id: string, option: number) => void; initialBoard?: string; onCompose: () => void; onBoard: (board: string) => void; posts: Post[]; unread: Post[]; onPost: (post: Post) => void; onDismiss: () => void; onMarkAll: () => void; wishes: ReturnType<typeof useWishes>; onLaunchWish: (id: string) => void; }) {
   const {guest,canReadVoice,canUseAnonymous}=identity.access;
   const [requestedBoard, updateBoard] = useState(initialBoard);
-  const board = visibleBoard(requestedBoard==='activity-admin' && !identity.access.manageActivities ? 'heart' : requestedBoard,guest,canReadVoice);
+  const board = visibleBoard(requestedBoard,guest,canReadVoice);
   const tabs = editorialBoards.filter(item=>item.id!=='heart' && (canReadVoice || item.id!=='voice'));
   const [resume] = useState(() => position.current?.board === initialBoard ? position.current : null);
   const [target,setTarget] = useState<{id:string;comments:boolean;shared?:boolean}>();
@@ -58,8 +58,7 @@ export function DailyBriefing({ postLink, onRead, onLike, onReply, identity, pos
   const isExpert = board === 'expert';
   const isPond = board === 'wish';
   const isMyActivity = board==='joined' || board==='organized';
-  const activityTitles:Record<string,string>={heart:'全部活动',joined:'我的活动',organized:'我的活动','activity-admin':'活动管理'};
-  const pendingCount=identity.access.manageActivities ? posts.filter(post=>post.category==='heart' && post.meeting?.review==='pending').length : 0;
+  const activityTitles:Record<string,string>={heart:'全部活动',joined:'我的活动',organized:'我的活动'};
   const isActivity = Object.hasOwn(activityTitles,board) || isPond;
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const query = isExpert ? expertQuery : isPond ? wishQuery : isActivity ? activityQuery : feedQuery;
@@ -126,10 +125,6 @@ export function DailyBriefing({ postLink, onRead, onLike, onReply, identity, pos
       <h3 id="island-navigation-title" className="community-nav-title">活动岛</h3>
       <button aria-pressed={board === 'heart'} onClick={() => {  setBoard('heart'); }}><Icon name="heart" size={18}/>全部活动</button>
       <button aria-pressed={isMyActivity} onClick={()=>setBoard(isMyActivity ? board : 'joined')}><Icon name="calendar" size={18}/>我的活动</button>
-      {identity.access.manageActivities&&<button aria-pressed={board==='activity-admin'} onClick={()=>setBoard('activity-admin')}>
-        <Icon name="settings" size={18}/>活动管理
-        {pendingCount>0&&<small aria-label={pendingCount+' 场待审核'} title={pendingCount+' 场待审核'}>{pendingCount}</small>}
-      </button>}
       <button aria-pressed={isPond} onClick={wish}><Icon name="send" size={18}/>活动许愿池</button>
     </nav>}
     </div>
@@ -145,7 +140,7 @@ export function DailyBriefing({ postLink, onRead, onLike, onReply, identity, pos
         <div className="feed-heading-actions">
           {isExpert && <div ref={setTalkToolbar}/>}
           <button className="community-sidebar-toggle" aria-label="搜索与社区发现" aria-controls="community-sidebar" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(true)}><Icon name="search" size={18}/></button>
-          {!isPond && !isExpert && board!=='activity-admin' && (board!=='voice'||canUseAnonymous) && (isActivity
+          {!isPond && !isExpert && (board!=='voice'||canUseAnonymous) && (isActivity
             ? <FeishuActivityAction action="发起活动" className="island-action"/>
             : <button onClick={compose} title="发布创智圈动态"><Icon name="plus" size={16}/>发动态</button>)}
         </div>

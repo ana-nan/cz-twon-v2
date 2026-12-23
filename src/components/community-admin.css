@@ -28,33 +28,10 @@
 #root .circle-dialog .identity-menu-name small {display:block;font:400 12px/17px var(--ui-body-font);color:#cbd6e8;overflow:hidden;text-overflow:ellipsis;}
 #root .circle-dialog .role-list {width:306px;padding:12px;background:var(--ui-paper);color:var(--ui-ink);}
 #root .circle-dialog .role-list h4 {margin:2px 6px 8px;font:600 16px/24px var(--ui-title-font);}
-#root .circle-dialog .role-list h5 {display:flex;justify-content:space-between;margin:8px 0;padding:12px 8px 0;border-top:1px solid var(--ui-line);font:500 13px/18px var(--ui-body-font);color:var(--ui-muted);}
-#root .circle-dialog .role-row,#root .circle-dialog .role-list form {display:flex;align-items:center;gap:4px;}
 #root .circle-dialog .role-list button {color:var(--ui-action);padding:8px;background:none;font:500 13px/19px var(--ui-body-font);border:0;border-radius:4px;}
-#root .circle-dialog .role-row button:first-child {min-width:0;flex:1;display:flex;align-items:center;gap:10px;text-align:left;}
-#root .circle-dialog .role-row button>span {min-width:0;}
-#root .circle-dialog .role-row .identity-avatar {width:32px;height:32px;flex:none;}
-#root .circle-dialog .role-row strong {color:var(--ui-ink);font:600 14px/21px var(--ui-body-font);}
-#root .circle-dialog .role-list small {color:var(--ui-muted);font:400 12px/18px var(--ui-body-font);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin:0;}
-#root .circle-dialog .role-list button:hover,#root .circle-dialog .role-row button[aria-pressed=true] {background:var(--ui-selected);}
-#root .circle-dialog .role-row button[aria-pressed=true]::after {content:'✓';margin-left:auto;font-size:17px;}
-#root .circle-dialog .role-list input {flex:1;min-width:0;padding:8px;font-size:14px;}
-#root .circle-dialog .role-list form button {background:var(--ui-button);color:white;}
-
-#root .circle-dialog .role-list .admin-shortcuts {display:flex;gap:6px;margin:6px 0;}
-#root .circle-dialog .admin-shortcuts button {flex:1;background:var(--ui-selected);}
-#root .circle-dialog .role-list .mute-list {padding:8px;font-size:13px;color:var(--ui-action);}
-.mute-list summary {cursor:pointer;}
-.mute-list .role-row {justify-content:space-between;margin-top:8px;}
-#root .circle-dialog .mute-list small {display:block;}
-#root .circle-dialog .role-list .role-row small {display:block;}
+#root .circle-dialog .role-list button:hover {background:var(--ui-selected);}
 #root .circle-dialog .rename-rule {font:400 12px/1.6 var(--ui-body-font);color:var(--ui-muted);margin:8px 0;}
 #root .circle-dialog .role-list {max-width:calc(100vw - 32px);}
-#root .circle-dialog .private-grants {display:flex;gap:5px;flex-wrap:wrap;padding:2px 8px 6px;}
-#root .circle-dialog .private-grants span {
-  padding:3px 7px;background:var(--ui-selected);color:var(--ui-action);
-  border-radius:4px;font:500 12px/18px var(--ui-body-font);
-}
 #root .circle-dialog .home-banner .banner-edit-entry {
   position:absolute;top:8px;right:8px;padding:4px 9px;border:1px solid var(--ui-line);
   color:var(--ui-action);background:var(--ui-paper);border-radius:4px;font:500 12px/18px var(--ui-body-font);
@@ -108,15 +85,12 @@
 #root .circle-dialog .profile-switch span {margin-top:-22px;width:16px;height:16px;border:1px solid #bcc6d4;border-radius:50%}
 #root .circle-dialog .profile-switch[aria-pressed=true] span {background:#405775;border-color:#405775}
 #root .circle-dialog .profile-switch[aria-pressed=true] span::before {content:'';display:block;width:4px;height:8px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg);margin:2px auto}
-#root .circle-dialog .staff-tools {margin-top:8px;border-top:1px solid var(--ui-line)}
-#root .circle-dialog .staff-tools>summary {display:flex;align-items:center;justify-content:space-between;padding:12px 10px 4px;font:500 13px/20px var(--ui-body-font);cursor:pointer;color:var(--ui-action)}
-#root .circle-dialog .staff-tools[open]>summary svg {transform:rotate(90deg)}
 #root .circle-dialog .identity-editor .identity-custom strong {overflow-wrap:anywhere}
 #root .circle-dialog .manager-mark {
   grid-area:1/1/3/2;display:grid;place-items:center;justify-self:center;width:38px;height:38px;
   border-radius:50%;color:#276453;background:#dcefe7;
 }
-#root .circle-dialog .identity-menu .manager-name {z-index:auto;pointer-events:none}
+#root .circle-dialog .identity-menu .manager-name {color:inherit;z-index:auto;pointer-events:none}
 #root .circle-dialog .manager-option[data-selected=true] {background:#edf6f1}
 #root .circle-dialog .manager-option .profile-switch[aria-pressed=true] span {background:#276453;border-color:#276453}
 @media(max-width:740px) {
@@ -124,7 +98,7 @@
   #root .circle-dialog .identity-controls :is(.profile-nickname,.identity-badge,.manager-name) {display:none}
   #root .circle-dialog .identity-menu .identity-controls>:is(.identity-avatar,.manager-mark) {width:28px;height:28px}
   #root .circle-dialog .identity-controls .identity-menu-trigger {padding:0;width:18px;height:36px}
-  #root .circle-dialog .identity-menu-trigger svg {margin:0}
+  #root .circle-dialog .community-navigation-footer .identity-controls .identity-menu-trigger svg {display:block;margin:0}
 }
 #root .circle-dialog .identity-menu :is(.profile-switch,.identity-menu-trigger)::after {content:'';position:absolute;inset:0}
 

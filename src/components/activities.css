@@ -6,12 +6,10 @@
 #root .circle-dialog .event-directory button {cursor:pointer;}
 #root .circle-dialog .event-filters,
 #root .circle-dialog .event-constraints,
-#root .circle-dialog .event-kinds,
-#root .circle-dialog .event-admin-tabs {display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+#root .circle-dialog .event-kinds {display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
 #root .circle-dialog .event-filters {justify-content:space-between;padding:16px 0;gap:12px;}
 #root .circle-dialog .event-kinds button,
-#root .circle-dialog .event-constraints :is(button,select,label),
-#root .circle-dialog .event-admin-tabs button {
+#root .circle-dialog .event-constraints :is(button,select,label) {
   margin:0;padding:6px 11px;border-radius:5px;border:1px solid transparent;
   color:var(--ui-action);background:var(--ui-surface);font:500 14px/20px var(--ui-body-font);
   white-space:nowrap;box-shadow:none;
@@ -21,10 +19,6 @@
 #root .circle-dialog .event-constraints .event-date {position:relative;overflow:hidden;display:flex;align-items:center;gap:6px;}
 #root .circle-dialog .event-date input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}
 #root .circle-dialog .event-date:focus-within {outline:2px solid var(--ui-action);}
-#root .circle-dialog .event-admin-tabs {padding:10px 0;gap:16px;border-bottom:1px solid var(--ui-line);}
-#root .circle-dialog .event-admin-tabs button {background:transparent;}
-#root .circle-dialog .event-admin-tabs button[aria-pressed=true] {color:var(--ui-rail);font-weight:600;background:var(--ui-selected);}
-#root .circle-dialog .event-admin-tabs b {margin-left:8px;}
 #root .circle-dialog .event-kinds button[aria-pressed=false]:hover,
 #root .circle-dialog .event-constraints :is(label,select):hover {background:var(--ui-selected);}
 #root .circle-dialog .event-grid {
@@ -127,6 +121,4 @@
   #root .circle-dialog .event-kinds button {font-size:13px;padding:5px 10px;}
   #root .circle-dialog .event-filters {padding:12px 0;gap:8px;}
   #root .circle-dialog .event-constraints :is(button,select,label) {font-size:13px;padding:5px 8px;}
-  #root .circle-dialog .event-admin-tabs {gap:4px;}
-  #root .circle-dialog .event-admin-tabs button {padding:6px;}
 }

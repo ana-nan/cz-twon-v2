@@ -122,11 +122,6 @@ export function usePosts(profile: {name:string;avatar:Outfit;customAvatar?:strin
     setPosts(list=>prior ? list.map(p=>p.id===next.id ? next : p) : [next,...list]);
     return true;
   }
-  function reviewActivity(id:string, approve:boolean, reason='') {
-    if (!access.manageActivities || (!approve && !reason.trim())) return;
-    setPosts(list=>list.map(p=>p.category==='heart' && p.id===id && p.meeting?.review==='pending'
-      ? {...p, meeting:{...p.meeting, review:approve?'approved':'rejected', reason:approve?undefined:reason.trim()}} : p));
-  }
   const replyToPost = (id: string, text: string, sticker?: StickerId, textRuns?: TextRun[]) => {
     if (access.guest || blocked || (!text.trim() && !sticker)) return;
     const reply = { id: crypto.randomUUID(), createdAt: Date.now(), fromMe: true, authorId:localAccountId(access.person), text: text.trim(), textRuns, sticker };
@@ -163,5 +158,5 @@ export function usePosts(profile: {name:string;avatar:Outfit;customAvatar?:strin
   }));
   const toggleLike = (id:string) => setPosts(current => current.map(post =>
     !access.guest && post.id === id ? {...post,liked:!post.liked} : post));
-  return { submitActivity, reviewActivity, posts, removed, removePost, importSharedPost, createPost, replyToPost, setCuration, voteOnPost, toggleLike, storageError };
+  return { submitActivity, posts, removed, removePost, importSharedPost, createPost, replyToPost, setCuration, voteOnPost, toggleLike, storageError };
 }

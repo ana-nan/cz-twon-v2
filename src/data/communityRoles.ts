@@ -19,7 +19,6 @@ export const labels = {
   'comment.feature':'精选评论',
   'user.mute':'禁言与解禁',
   'banner.manage':'管理首页轮播',
-  'activity.manage':'活动审核、删除与统计',
   'wish.manage':'查看心愿列表',
   'guest.session.host':'管理场次与邀请码',
   'guest.session.local':'管理本机演示场次',
@@ -57,14 +56,13 @@ export function permissions(selected:LocalRole, assigned:GrantSet, person:Person
   const role:LocalRole=manager?'manager':canUseAnonymous && selected==='anonymous'?'anonymous':'resident';
   // An eligible account only exercises its assigned grants while acting as an administrator.
   const {grants,boardGrants}=manager ? assigned : readGrants();
-  const manageActivities=grants.includes('activity.manage');
   function content(post:Post,comment:boolean) {
     const local = post.category==='bottle' ? undefined : boardGrants[boardOf(post)];
     const has=(key:Grant)=>grants.includes(key) || !!local?.includes(key);
     const sortable=post.category==='notice'||post.category==='voice';
     return {
       remove:!comment && post.category==='heart'
-        ? !guest && (manageActivities || !!ownsActivity(post,person))
+        ? !guest && !!ownsActivity(post,person)
         : has(comment?'comment.delete':'post.delete'),
       pin:comment ? has('comment.pin') : sortable && has('post.pin'),
       feature:comment ? has('comment.feature') : sortable && has('post.feature'),
@@ -77,7 +75,6 @@ export function permissions(selected:LocalRole, assigned:GrantSet, person:Person
     hostTalks:grants.includes('guest.session.host'),
     mute:grants.includes('user.mute'),
     banners:grants.includes('banner.manage'),
-    manageActivities,
     localTalks:grants.includes('guest.session.local'),
     activity:!guest && role!=='anonymous',
   };

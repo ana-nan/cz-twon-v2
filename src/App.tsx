@@ -112,11 +112,11 @@ function TownApp() {
   const profile = role==='anonymous' ? {name:anonymous.identity.name,avatar:'player' as const,anonymousIdentity:anonymous.identity} : resident;
   const saved = useBookmarks();
   const broadcast = usePlazaBroadcast();
-  const { posts:allPosts, submitActivity, reviewActivity, removed, removePost, importSharedPost, createPost, setCuration, replyToPost, voteOnPost, toggleLike, storageError } = usePosts(profile,role,!!mod.blocked,mod.access);
+  const { posts:allPosts, submitActivity, removed, removePost, importSharedPost, createPost, setCuration, replyToPost, voteOnPost, toggleLike, storageError } = usePosts(profile,role,!!mod.blocked,mod.access);
   const posts = useMemo(()=>guest ? [] : allPosts.filter(post=>
     (canReadVoice || boardOf(post)!=='voice') &&
-    (post.category!=='heart' || publishedActivity(post) || ownsActivity(post,person) || mod.access.manageActivities)
-  ),[allPosts,guest,person,mod.access.manageActivities,canReadVoice]);
+    (post.category!=='heart' || publishedActivity(post) || ownsActivity(post,person))
+  ),[allPosts,guest,person,canReadVoice]);
   const postLink = usePostLink(allPosts, importSharedPost,removed,guest,canReadVoice);
   const [surface, setSurface] = useState<'community' | 'town'>(postLink.active ? 'community' : 'town');
   const localPond = useWishes(profile,canUseAnonymous);
@@ -256,11 +256,6 @@ function TownApp() {
       {activePost.category==='heart' ? <Suspense fallback={<p>加载活动…</p>}>
         <ActivityDetail key={activePost.id} post={activePost}
           onEdit={()=>{setSelected(getPlace('heart'));setDialog({type:'compose',fromBriefing:true,editId:activePost.id});}}
-          onReview={(approved,reason)=>{
-            reviewActivity(activePost.id,approved,reason);
-            closeDialog();
-            notify(approved?'审核通过，活动已发布。':'已退回发起人修改。');
-          }}
           onReply={(text,runs)=>reply(activePost.id,text,runs)}
           onVote={option=>vote(activePost.id,option)}/>
         {toastMessage}

@@ -48,23 +48,30 @@
   background:var(--ui-surface);border:0;border-radius:5px;cursor:pointer;box-shadow:none;
 }
 #root .circle-dialog .event-detail :is(.event-share,.event-review) button:not(:disabled):hover {background:var(--ui-selected);}
-#root .circle-dialog .event-detail :is(.event-share,.event-review) button:is(.event-primary,[aria-expanded=true]) {
+#root .circle-dialog .event-detail .event-share button[aria-expanded=true] {
   background:var(--ui-button);color:white;
 }
-#root .circle-dialog .event-detail .event-primary:not(:disabled):hover {background:var(--ui-rail);}
+#root .circle-dialog .event-owner-tabs {
+  display:flex;align-items:center;flex-wrap:wrap;gap:16px;padding:10px 0;border-bottom:1px solid var(--ui-line);
+}
+#root .circle-dialog .event-owner-tabs button {
+  margin:0;padding:6px 11px;border-radius:5px;border:1px solid transparent;background:transparent;
+  color:var(--ui-action);font:500 14px/20px var(--ui-body-font);white-space:nowrap;box-shadow:none;
+}
+#root .circle-dialog .event-owner-tabs button[aria-pressed=true] {color:var(--ui-rail);font-weight:600;background:var(--ui-selected);}
 #root .circle-dialog .event-review {justify-content:flex-end;}
 #root .circle-dialog .event-review p {flex:1 0 100%;}
-#root .circle-dialog .event-detail :is(.event-review,.event-admin-tabs) button.event-delete {
+#root .circle-dialog .event-detail :is(.event-review,.event-owner-tabs) button.event-delete {
   display:inline-flex;align-items:center;gap:5px;cursor:pointer;
   color:#a33632;background:transparent;margin-left:auto;
 }
 #root .circle-dialog .event-detail .event-review button.event-delete {margin:0 auto 0 0;}
-#root .circle-dialog .event-detail :is(.event-review,.event-admin-tabs) button.event-delete:hover {background:#fceeed;}
-#root .circle-dialog .event-detail :is(.event-share,.event-review) :is(textarea,select) {
+#root .circle-dialog .event-detail :is(.event-review,.event-owner-tabs) button.event-delete:hover {background:#fceeed;}
+#root .circle-dialog .event-detail .event-share :is(textarea,select) {
   border:1px solid var(--ui-line);background:#fff;color:var(--ui-ink);padding:8px;border-radius:5px;
   max-width:100%;font:400 14px/22px var(--ui-body-font);
 }
-#root .circle-dialog .event-detail :is(.event-share,.event-review) textarea {width:100%;resize:vertical;}
+#root .circle-dialog .event-detail .event-share textarea {width:100%;resize:vertical;}
 #root .circle-dialog .event-detail :is(.event-print,.event-copy) {
   display:grid;align-items:center;padding:16px;margin-top:12px;gap:14px;justify-items:start;
   border:1px solid var(--ui-line);border-radius:8px;
@@ -84,6 +91,8 @@
 #root .circle-dialog .event-discussion .comment {padding:12px 0;}
 #root .circle-dialog .event-discussion .comment p {margin-top:5px;}
 @media(max-width:600px) {
+  #root .circle-dialog .event-owner-tabs {gap:4px;}
+  #root .circle-dialog .event-owner-tabs button {padding:6px;}
   #root .circle-dialog .event-detail :is(.event-overview,.event-print) {grid-template-columns:minmax(0,1fr);gap:14px;}
   #root .circle-dialog .event-overview picture img {aspect-ratio:4/3;max-height:35dvh;object-fit:contain;}
   #root .circle-dialog .event-detail .event-share button {font-size:13px;padding-inline:9px;}

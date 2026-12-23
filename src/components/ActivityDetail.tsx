@@ -17,26 +17,22 @@ import './activity-detail.css';
 type Props = {
   post:Post;
   onEdit:()=>void;
-  onReview:(approved:boolean,reason?:string)=>void;
   onReply:(text:string,runs?:TextRun[])=>void;
   onVote:(option:number)=>void;
 };
 const formatTime=(time:number)=>beijingInputValue(time).replace('T',' ');
 
-export function ActivityDetail({post,onEdit,onReview,onReply,onVote}:Props) {
+export function ActivityDetail({post,onEdit,onReply,onVote}:Props) {
   const [manage,setManage]=useState(false);
-  const [reject,setReject]=useState(false);
-  const [reason,setReason]=useState('');
   const mod=useContext(Moderation);
   const {person,now,records}=useActivities();
   const mine=ownsActivity(post,person);
-  const admin=mod?.access.manageActivities;
   const published=publishedActivity(post);
   const m=post.meeting;
   const info=activityInfo(post,now,records);
-  const canManage=published && (admin || mine);
+  const canManage=published && mine;
   const canEdit=mine && mod?.access.activity && !mod.blocked && (!published || !m?.start || m.start>now);
-  if (!published && !mine && !admin) return <p>该活动尚未发布。</p>;
+  if (!published && !mine) return <p>该活动尚未发布。</p>;
   return <article className="event-detail">
     <header className="event-overview">
       <picture>
@@ -53,7 +49,7 @@ export function ActivityDetail({post,onEdit,onReview,onReply,onVote}:Props) {
         <p><AuthorAvatar post={post}/>{post.author} 发起</p>
       </div>
     </header>
-    {canManage && <nav className="event-admin-tabs" aria-label="活动操作">
+    {canManage && <nav className="event-owner-tabs" aria-label="活动操作">
       <button aria-pressed={!manage} onClick={()=>setManage(false)}>活动详情</button>
       <button aria-pressed={manage} onClick={()=>setManage(true)}>报名管理 · {info.total}</button>
       {canEdit && <button onClick={onEdit}>修改申报</button>}
@@ -94,16 +90,8 @@ export function ActivityDetail({post,onEdit,onReview,onReply,onVote}:Props) {
         </section>
       </> : <section className="event-review">
         {m?.reason && <p><b>驳回原因　</b>{m.reason}</p>}
-        {!reject && <ManageContent post={post}/>}
-        {canEdit && !reject && <button onClick={onEdit}>{m?.review==='rejected'?'修改并重新申报':'修改申报'}</button>}
-        {admin && m?.review==='pending' && (reject ? <>
-          <textarea aria-label="驳回原因" placeholder="请告诉发起人需要修改的地方" value={reason} maxLength={200} onChange={e=>setReason(e.target.value)}/>
-          <button onClick={()=>setReject(false)}>取消</button>
-          <button className="event-primary" disabled={!reason.trim()} onClick={()=>onReview(false,reason)}>确认驳回</button>
-        </> : <>
-          <button onClick={()=>setReject(true)}>驳回</button>
-          <button className="event-primary" onClick={()=>onReview(true)}>审核通过</button>
-        </>)}
+        <ManageContent post={post}/>
+        {canEdit && <button onClick={onEdit}>{m?.review==='rejected'?'修改并重新申报':'修改申报'}</button>}
       </section>}
     </>}
   </article>;

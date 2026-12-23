@@ -10,7 +10,7 @@
 #root .circle-dialog .activity-reports :is(small,.ar-hint) {font:400 13px/20px var(--ui-body-font);color:var(--ui-muted);}
 #root .circle-dialog .activity-reports .ar-hint {margin-top:9px;}
 #root .circle-dialog .activity-reports code {user-select:all;}
-#root .circle-dialog .activity-reports :is(.ar-heading,.ar-actions,.ar-switch,.ar-check,.ar-key) {
+#root .circle-dialog .activity-reports :is(.ar-heading,.ar-switch) {
   display:flex; align-items:center; gap:8px; flex-wrap:wrap;
 }
 #root .circle-dialog .activity-reports .ar-heading {justify-content:space-between;}
@@ -24,13 +24,11 @@
 #root .circle-dialog .activity-reports button:is(.ar-primary,[aria-pressed=true]) {color:white;background:var(--ui-button);}
 #root .circle-dialog .activity-reports button:disabled {opacity:.55;cursor:default;}
 #root .circle-dialog .activity-reports .ar-metrics {display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:15px 0;}
-#root .circle-dialog .activity-reports .ar-metrics:first-child {margin-top:0;}
 #root .circle-dialog .ar-metrics>div {padding:13px 16px;border-radius:7px;background:var(--ui-surface);}
 #root .circle-dialog .ar-metrics dt {color:var(--ui-muted);font-size:13px;}
 #root .circle-dialog .activity-reports .ar-metrics dd {color:var(--ui-rail);font:600 25px/32px var(--ui-title-font);margin-top:4px;}
 #root .circle-dialog .activity-reports .ar-row {border-bottom:1px solid var(--ui-line);padding:14px 0;}
 #root .circle-dialog .activity-reports .ar-row>:not(:first-child) {display:block;margin-top:6px;}
-#root .circle-dialog .activity-reports .ar-row>.ar-actions {display:flex;margin-top:14px;}
 #root .circle-dialog .ar-tag {padding:3px 7px;border-radius:4px;background:var(--ui-selected);color:var(--ui-action);font-size:13px;}
 #root .circle-dialog .ar-tag[data-on=true] {color:var(--ar-check);background:#e6f3ef;}
 #root .circle-dialog .activity-reports summary {color:var(--ui-action);cursor:pointer;}
@@ -38,38 +36,8 @@
 #root .circle-dialog .ar-answers dt {font-weight:600;}
 #root .circle-dialog .ar-answers>div+div {margin-top:8px;}
 #root .circle-dialog .activity-reports .ar-empty {text-align:center;padding:32px 0;color:var(--ui-muted);}
-#root .circle-dialog .ar-box {padding:16px;margin:16px 0 22px;border:1px solid var(--ui-line);border-radius:8px;}
-#root .circle-dialog .activity-reports .ar-key {margin:10px 0;color:var(--ui-muted);font-size:13px;}
-#root .circle-dialog .ar-key span::before {content:'';display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:var(--ui-action);}
-#root .circle-dialog .ar-key span+span::before {background:var(--ar-check);}
-#root .circle-dialog .ar-chart {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:32px 0 12px;text-align:center;}
-#root .circle-dialog .ar-bars {display:flex;align-items:end;justify-content:center;gap:4px;height:112px;border-bottom:1px solid var(--ui-line);}
-#root .circle-dialog .ar-bars span {
-  display:flex;justify-content:center;align-items:start;
-  width:min(20px,40%);background:var(--ui-action);color:var(--ui-muted);
-  font-size:12px;line-height:18px;text-indent:0;position:relative;border-radius:3px 3px 0 0;
-}
-#root .circle-dialog .ar-bars span+span {background:var(--ar-check);}
-#root .circle-dialog .ar-bars span b {position:absolute;bottom:100%;font-weight:500;}
-#root .circle-dialog .activity-reports .ar-chart small {display:block;font-size:12px;margin-top:6px;}
-#root .circle-dialog .activity-reports :is(input:not([type=checkbox]),textarea) {
-  min-width:0;width:100%;padding:8px 10px;border:1px solid var(--ui-line);background:var(--ui-input);border-radius:5px;
-  color:var(--ui-ink);font:400 14px/22px var(--ui-body-font);
-}
-#root .circle-dialog .activity-reports .ar-heading input[type=search] {max-width:240px;}
-#root .circle-dialog .ar-form {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:16px;}
-#root .circle-dialog .ar-form label:not(.ar-check) {display:grid;gap:6px;font-size:14px;}
-#root .circle-dialog .ar-form input[type=checkbox] {accent-color:var(--ui-action);}
-#root .circle-dialog .activity-reports .ar-form textarea {resize:vertical;font-family:monospace;}
-#root .circle-dialog .ar-form .ar-actions {justify-content:flex-end;}
-#root .circle-dialog .ar-preview {padding:14px 16px;background:var(--ui-surface);border-radius:8px;}
-#root .circle-dialog .ar-preview strong {font-size:16px;}
-#root .circle-dialog .activity-reports .ar-preview p {white-space:pre-line;margin-top:6px;}
-#root .circle-dialog .activity-reports [role=alert] {color:#9e423b;margin-top:8px;}
 @container report (max-width:470px) {
   #root .circle-dialog .activity-reports .ar-metrics {grid-template-columns:repeat(2,1fr);gap:6px;}
   #root .circle-dialog .ar-metrics>div {padding:9px 12px;}
   #root .circle-dialog .activity-reports button {padding-inline:8px;font-size:13px;}
-  #root .circle-dialog .ar-box {padding:12px 8px;}
-  #root .circle-dialog .activity-reports .ar-chart small {font-size:11px;}
 }
